@@ -1,0 +1,98 @@
+# Incident Investigator
+
+A multi-agent system that investigates production incidents: it plans an investigation, queries logs,
+metrics, traces, deployments, config and flag changes, tickets and past incidents, works through
+contradictory and missing data, and writes an evidence-backed report with ranked hypotheses, computed
+confidence, facts kept apart from assumptions, and an honest "inconclusive" when the evidence is not there.
+
+- **Seven agents**, each a real [A2A](https://a2a-protocol.org) 1.0 server: orchestrator, observability,
+  change & dependency, reconciler, reasoning, critic, reporter. Built on Microsoft Agent Framework (MAF).
+- **Every claim goes through a tool call.** A fact must cite evidence ids that a tool returned in this run;
+  anything else is refused and the agent retries within a cap.
+- **Confidence is computed, not guessed**: the model labels evidence, a fixed function turns labels into
+  probabilities, and "none of the above" keeps probability when the evidence is weak.
+- **A live console** to start runs, watch them, and replay any past run step by step.
+- **A blind evaluation** on 14 scored scenarios against a single-agent baseline that has the same tools.
+
+architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · results: [`docs/EVAL_RESULTS.md`](docs/EVAL_RESULTS.md) ·
+
+## Setup
+
+Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/). An LLM key is needed only for live runs.
+
+```bash
+uv sync
+cp .env.example .env        # then set LLM_API_KEY (any OpenAI-compatible endpoint works)
+uv run pytest               # 60+ tests, offline, no key needed
+```
+
+## Use
+
+```bash
+uv run investigator investigate dev-01             # one investigation; report under runs/<id>/
+uv run investigator investigate dev-01 --system single-agent
+uv run investigator console                        # opens the console at http://127.0.0.1:8765
+uv run investigator eval --batch mine --repeats 1  # scored scenarios, both systems, graded
+```
+
+Each run writes `runs/<run_id>/`: `events.jsonl` (everything that happened), `report.json` / `report.md`,
+`state.json` (final shared state), `slack.json` (messages posted) and `faults.json` (injected tool failures).
+Agent and tool spans (OpenTelemetry GenAI conventions) go to `runs/traces.jsonl`.
+
+### Configuration (`.env`)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `LLM_BASE_URL` | BytePlus ModelArk | Any OpenAI-compatible chat-completions endpoint |
+| `LLM_API_KEY` | — | Required for live runs |
+| `LLM_MODEL` | `deepseek-v4-1-flash-261017` | Model id at that endpoint |
+| `LLM_MODE` | `live` | `record` stores every response; `replay` serves them back with no key |
+| `LLM_THINKING` | provider default | `disabled` is about 2x faster; `enabled` reasons before each answer |
+| `FIRECRAWL_API_KEY` | — | Optional: gated web search for unfamiliar errors (2 searches per run) |
+| `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID` | — | Optional: post to real Slack; otherwise a local synthetic Slack |
+
+## Repository layout
+
+```
+src/incident_investigator/
+  domain/          pure logic: incident, evidence, ledger + gate, hypotheses, confidence, task graph, events, report
+  application/     agents (roster, prompts, A2A hosting, intent extension), tools, middleware, orchestrator, baseline
+  infrastructure/  connectors (Prometheus, Loki, GitHub, Slack, Firecrawl MCP, fixture-backed sources), LLM client,
+                   record/replay, DeepSeek tool-call repair, telemetry, run store
+  simulation/      scenario worlds and vendor-shaped synthetic upstreams with fault injection
+  evaluation/      grader and batch runner
+  interface/       CLI and the console (FastAPI + server-sent events)
+data/scenarios/    3 development + 14 scored scenario worlds (no answers inside)
+data/ground_truth/ answer sheets, read only by the grader
+scripts/scenarios/ the scripts that generate the worlds and answer sheets
+tests/             mirrors the source layout
+```
+
+## Limitations
+
+- **Data is simulated.** Connectors speak the real Prometheus, Loki, GitHub and Slack APIs, but against
+  synthetic upstreams that support only the query subset the connectors generate. Traces, feature flags,
+  tickets, past incidents and system context are fixture-backed behind the same interface.
+- **System context is a snapshot assumed to be current.** Keeping it fresh (knowledge sync) is designed, not built.
+- **Tuned on three development scenarios with thinking disabled.** Prompts and confidence weights were fixed
+  before the scored runs.
+- **One model for everything.** The deterministic grader avoids an LLM judge sharing the model's blind spots.
+- **DeepSeek tool calls sometimes leak as text** on ModelArk. A middleware repairs complete calls;
+  truncated ones are lost and recovered by a nudge.
+- **LangWatch export is a stub.** Traces go to a local JSONL file.
+- **Not multi-replica.** One process holds a run's state in memory.
+
+## External dependencies
+
+| Dependency | Used for | Needed for |
+|---|---|---|
+| An OpenAI-compatible LLM endpoint (default: DeepSeek V4.1 Flash on BytePlus ModelArk) | all agents | live runs (not tests, not replay) |
+| Firecrawl MCP server (`mcp.firecrawl.dev`) | gated web search | optional |
+| Slack Web API | report delivery | optional |
+
+Python libraries are pinned in `pyproject.toml`: `agent-framework-core`, `-openai` and `-a2a` (MAF slim install),
+`a2a-sdk`, `mcp`, `fastapi`, `uvicorn`, `httpx`, `pydantic`, `pydantic-settings`, `slack-sdk`,
+`opentelemetry-sdk`, `tenacity` (retries), `purgatory` (circuit breakers).
+
+## Built with an AI coding assistant
+
