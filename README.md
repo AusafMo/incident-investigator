@@ -105,7 +105,7 @@ set is 30 held-out worlds that no system has seen. They are generated at the fre
 SHA as the seed, so nobody picks the instances:
 
 ```bash
-uv run python scripts/scenarios/heldout.py --seed <tag-sha>   # data/scenarios/hx-01..30 + answer sheets
+uv run python scripts/scenarios/heldout.py --seed ab3f229fc9ae3d4142b59da53f34f8ac7e6adaf6   # hx-01..30 + answer sheets
 uv run python scripts/scenarios/validate.py                   # scale, realism, matrix and evidence reachability
 uv run python scripts/scenarios/scale.py                      # sx-*: the 14 scored scenarios inside a large system
 uv run python scripts/analyze_final.py docs/eval/<batch>       # pre-registered statistics and decisions
@@ -113,7 +113,12 @@ uv run python scripts/analyze_final.py docs/eval/<batch>       # pre-registered 
 
 Each held-out world has 40-60 services, 20k+ log lines, about 600 per-pod metric series, symptom propagation
 through callers, noise, unrelated "movers", near-miss decoys, flaky tools and, in a fifth of them, a source
-returning no data. Generated worlds are not committed; the same seed regenerates them byte for byte.
+returning no data. The generated worlds are kept out of git but included in this folder; the same seed
+regenerates them byte for byte, and `data/ground_truth/MANIFEST.sha256` checks the answer sheets.
+
+**What you can and can't verify from this folder.** You can check that the seed reproduces the 30 worlds and that
+the answer sheets match the manifest. The folder has no git history, so you can't check from it that the seed commit
+(`eval-final-code`) was made before the run. The repository, with its history and tags, is available on request.
 
 ## Repository layout
 
