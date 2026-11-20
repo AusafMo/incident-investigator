@@ -34,6 +34,15 @@ def build_parser() -> argparse.ArgumentParser:
     inv.add_argument("--rounds", type=int, default=3, help="Round cap (multi-agent)")
     inv.add_argument("--tool-calls", type=int, default=40, help="Tool-call cap")
 
+    ev = sub.add_parser("eval", help="Run the scored scenarios on both systems and grade them.")
+    ev.add_argument("--batch", required=True, help="Batch name; results go to docs/eval/<batch>/")
+    ev.add_argument("--scenarios", help="Comma-separated scenario names (default: all sc-*)")
+    ev.add_argument("--systems", default="multi-agent,single-agent")
+    ev.add_argument("--repeats", type=int, default=1)
+    ev.add_argument("--concurrency", type=int, default=4)
+    ev.add_argument("--mode", choices=["live", "record", "replay"], default="record",
+                    help="record (default) stores LLM responses so the batch can be replayed offline")
+
     con = sub.add_parser("console", help="Open the live investigation console in the browser.")
     con.add_argument("--port", type=int, default=8765)
     con.add_argument("--no-browser", action="store_true")
@@ -64,6 +73,32 @@ async def _investigate(args) -> None:
     print(f"rounds={usage.rounds} tool_calls={usage.tool_calls} tokens={usage.tokens} wall={usage.wall_seconds:.0f}s")
 
 
+async def _eval(args) -> None:
+    from incident_investigator.evaluation.runner import run_batch, scored_scenarios
+
+    settings = _settings(args)
+    scenarios = args.scenarios.split(",") if args.scenarios else scored_scenarios()
+    systems = args.systems.split(",")
+    total = len(scenarios) * len(systems) * args.repeats
+    print(f"{total} runs: {len(scenarios)} scenarios x {systems} x {args.repeats} repeats, mode={settings.llm_mode}")
+    done = []
+
+    def progress(g) -> None:
+        done.append(g)
+        print(f"  [{len(done)}/{total}] {g.scenario} {g.system}: {g.outcome} ({g.verdict}) "
+              f"tokens={g.input_tokens + g.output_tokens} {g.latency_s:.0f}s")
+
+    await run_batch(args.batch, scenarios, systems, args.repeats, settings, concurrency=args.concurrency,
+                    on_done=progress)
+    print((Path("docs/eval") / args.batch / "results.md").read_text())
+
+
+def _tracing(settings: Settings) -> None:
+    from incident_investigator.infrastructure.telemetry import setup_tracing
+
+    setup_tracing(settings.runs_dir / "traces.jsonl")
+
+
 def _console(args) -> None:
     import threading
     import webbrowser
@@ -84,8 +119,12 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("agent_framework").setLevel(logging.CRITICAL)
+    if args.command in ("investigate", "eval", "console"):
+        _tracing(Settings())
     if args.command == "investigate":
         asyncio.run(_investigate(args))
+    elif args.command == "eval":
+        asyncio.run(_eval(args))
     elif args.command == "console":
         _console(args)
     else:

@@ -61,6 +61,8 @@ class RunContext:
     current_task: dict[str, str] = field(default_factory=dict)
     # task id -> what the agent submitted through its submit tool
     submissions: dict[str, Any] = field(default_factory=dict)
+    # agent -> state view frozen when a parallel round was dispatched (keeps prompts independent of timing)
+    frozen_views: dict[str, str] = field(default_factory=dict)
     started: float = field(default_factory=time.monotonic)
 
     def tick_wall(self) -> None:

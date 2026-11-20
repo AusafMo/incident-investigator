@@ -1,0 +1,130 @@
+"""Runs scenarios × systems × repeats, grades every run, and writes the comparison.
+
+Output for a batch:
+    docs/eval/<batch>/grades.jsonl   one Grade per run
+    docs/eval/<batch>/summary.json   aggregates per system and per scenario
+    docs/eval/<batch>/results.md     the comparison table
+Recorded runs (LLM_MODE=record) can be replayed offline with LLM_MODE=replay and no API key.
+"""
+
+import asyncio
+import json
+import statistics
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from incident_investigator.application.baseline import run_single_agent
+from incident_investigator.application.service import investigate, run_multi_agent
+from incident_investigator.config import Settings
+from incident_investigator.domain.budget import BudgetCaps
+from incident_investigator.evaluation.grader import Grade, grade_run
+
+SCENARIOS = Path("data/scenarios")
+RUNNERS = {"multi-agent": run_multi_agent, "single-agent": run_single_agent}
+
+
+def scored_scenarios() -> list[str]:
+    return sorted(p.name for p in SCENARIOS.iterdir() if p.name.startswith("sc-"))
+
+
+async def run_batch(batch: str, scenarios: list[str], systems: list[str], repeats: int, settings: Settings, *,
+                    concurrency: int = 4, caps: BudgetCaps | None = None, on_done=None) -> list[Grade]:
+    out_dir = Path("docs/eval") / batch
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sem = asyncio.Semaphore(concurrency)
+    grades: list[Grade] = []
+    jobs = [(sc, system, r) for r in range(1, repeats + 1) for sc in scenarios for system in systems]
+
+    async def one(sc: str, system: str, r: int) -> None:
+        async with sem:
+            run_id = f"{batch}-{sc}-{system}-r{r}"
+            try:
+                result = await investigate(SCENARIOS / sc, settings, system=system, runner=RUNNERS[system],
+                                           caps=caps, run_id=run_id)
+                grade = grade_run(result.run_dir)
+            except Exception as exc:  # a crashed run is recorded, never silently dropped
+                print(f"  {run_id}: crashed: {type(exc).__name__}: {exc}")
+                return
+            grades.append(grade)
+            with (out_dir / "grades.jsonl").open("a") as f:
+                f.write(grade.model_dump_json() + "\n")
+            if on_done:
+                on_done(grade)
+
+    await asyncio.gather(*(one(*job) for job in jobs))
+    summary = summarise(grades)
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+    (out_dir / "results.md").write_text(to_markdown(batch, summary))
+    return grades
+
+
+def _mean(values: list[float | None]) -> float | None:
+    values = [v for v in values if v is not None]
+    return round(statistics.fmean(values), 3) if values else None
+
+
+def summarise(grades: list[Grade]) -> dict:
+    by_system: dict[str, list[Grade]] = defaultdict(list)
+    by_cell: dict[tuple[str, str], list[Grade]] = defaultdict(list)
+    for g in grades:
+        by_system[g.system].append(g)
+        by_cell[(g.scenario, g.system)].append(g)
+    systems = {}
+    for system, gs in sorted(by_system.items()):
+        majority = []
+        for (sc, sy), cell in by_cell.items():
+            if sy == system:
+                majority.append(statistics.median(g.score for g in cell))
+        systems[system] = {
+            "runs": len(gs),
+            "accuracy_mean": _mean([g.score for g in gs]),
+            "accuracy_median_of_repeats": _mean(majority),
+            "outcomes": dict(sorted(Counter(g.outcome for g in gs).items())),
+            "chain_coverage": _mean([g.chain_coverage for g in gs]),
+            "grounding_precision": _mean([g.grounding_precision for g in gs]),
+            "key_evidence_recall": _mean([g.key_evidence_recall for g in gs]),
+            "tool_calls": _mean([g.tool_calls for g in gs]),
+            "model_calls": _mean([g.model_calls for g in gs]),
+            "input_tokens": _mean([g.input_tokens for g in gs]),
+            "cached_tokens": _mean([g.cached_tokens for g in gs]),
+            "output_tokens": _mean([g.output_tokens for g in gs]),
+            "latency_s": _mean([g.latency_s for g in gs]),
+            "failed_tasks": _mean([g.failed_tasks for g in gs]),
+        }
+    scenarios = {}
+    for (sc, system), cell in sorted(by_cell.items()):
+        scenarios.setdefault(sc, {})[system] = {
+            "outcomes": [g.outcome for g in cell], "score": _mean([g.score for g in cell]),
+            "root_causes": [g.root_cause for g in cell], "expected": cell[0].expected_root_cause,
+            "expected_verdict": cell[0].expected_verdict, "verdicts": [g.verdict for g in cell],
+            "tokens": _mean([g.input_tokens + g.output_tokens for g in cell]), "latency_s": _mean([g.latency_s for g in cell]),
+        }
+    return {"systems": systems, "scenarios": scenarios}
+
+
+def to_markdown(batch: str, summary: dict) -> str:
+    rows = [("Root-cause accuracy (mean score)", "accuracy_mean", "{:.2f}"),
+            ("Accuracy, median of repeats per scenario", "accuracy_median_of_repeats", "{:.2f}"),
+            ("Causal-chain coverage", "chain_coverage", "{:.2f}"),
+            ("Grounding precision (cited ids that tools returned)", "grounding_precision", "{:.3f}"),
+            ("Key-evidence recall", "key_evidence_recall", "{:.2f}"),
+            ("Tool calls per run", "tool_calls", "{:.1f}"), ("Model calls per run", "model_calls", "{:.1f}"),
+            ("Input tokens per run", "input_tokens", "{:,.0f}"), ("of which cached", "cached_tokens", "{:,.0f}"),
+            ("Output tokens per run", "output_tokens", "{:,.0f}"), ("Latency per run (s)", "latency_s", "{:.0f}"),
+            ("Failed agent tasks per run", "failed_tasks", "{:.2f}")]
+    systems = list(summary["systems"])
+    out = [f"# Evaluation results: {batch}", "", "| Metric | " + " | ".join(systems) + " |",
+           "|---|" + "---|" * len(systems)]
+    for label, key, fmt in rows:
+        cells = [(fmt.format(summary["systems"][s][key]) if summary["systems"][s][key] is not None else "-") for s in systems]
+        out.append(f"| {label} | " + " | ".join(cells) + " |")
+    out.append("| Outcomes | " + " | ".join(", ".join(f"{k} {v}" for k, v in summary["systems"][s]["outcomes"].items())
+                                          for s in systems) + " |")
+    out += ["", "## Per scenario", "", "| Scenario | Expected | " + " | ".join(systems) + " |", "|---|---|" + "---|" * len(systems)]
+    for sc, cells in summary["scenarios"].items():
+        any_cell = next(iter(cells.values()))
+        exp = any_cell["expected"]
+        expected = f"{exp['category']} on {exp['service']}" if exp else any_cell["expected_verdict"]
+        out.append(f"| {sc} | {expected} | " + " | ".join(
+            " ".join(cells[s]["outcomes"]) if s in cells else "-" for s in systems) + " |")
+    return "\n".join(out) + "\n"

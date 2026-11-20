@@ -133,12 +133,17 @@ class Orchestrator:
         ]
 
     async def _dispatch(self, plan: list[dict[str, Any]]) -> None:
+        view = assessment.describe_state(self.state)
+        self.ctx.frozen_views = {item["ask"]: view for item in plan}
         jobs = []
         for item in plan:
             intent = self._request(item["ask"], item["question"], item["discriminates"], item["expected_output"],
                                    item["done_criteria"], tool_calls=item.get("tool_calls", 6))
             jobs.append(self._ask(intent, purpose=item["question"][:80]))
-        await asyncio.gather(*jobs)
+        try:
+            await asyncio.gather(*jobs)
+        finally:
+            self.ctx.frozen_views = {}
 
     async def _reconcile(self) -> None:
         open_items = [c for c in self.state.ledger.contradictions.values() if c.status == ResolutionStatus.OPEN]

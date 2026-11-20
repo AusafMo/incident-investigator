@@ -252,7 +252,15 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
 
     def view_state() -> str:
         """The current investigation: evidence, facts, contradictions, hypotheses with computed probabilities."""
-        return assessment.describe_state(st)
+        frozen = ctx.frozen_views.get(agent)
+        if frozen is None:
+            return assessment.describe_state(st)
+        # In a parallel round: the state as planned, plus this agent's own writes (never a peer's in-flight work).
+        own = [f"  {f.id}: {f.claim} [{', '.join(f.evidence_ids)}]" for f in lg.facts.values()
+               if f.recorded_by == agent and f.round == st.round]
+        own += [f"  {c.id} [{c.status}] {c.description}" for c in lg.contradictions.values()
+                if c.recorded_by == agent and c.round == st.round]
+        return frozen + (("\n\nYOUR WORK THIS ROUND\n" + "\n".join(own)) if own else "")
 
     def read_evidence(evidence_ids: EvidenceIds) -> str:
         """The full text of evidence items (view_state shows only an excerpt)."""
