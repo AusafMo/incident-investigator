@@ -123,3 +123,9 @@ Not changed, deliberately: the confidence function, thresholds (0.60 / 0.25), pr
   categories whose origin logs little itself: DNS, certificate, quota, pipeline stall, noisy neighbour and exporter
   outage, where the errors appear in callers. This matches real incidents, so it is kept. In hard worlds a mover
   outranks the origin as specified.
+- **A4. Sample run.** Time constraints: the reported result is a sample run under this frozen
+  protocol, with the held-out set at 2 repeats (240 runs) and ITBench at 1 repeat (64 runs); the sx set is skipped.
+  Design, data, caps, grading, decision rules and analysis are unchanged. The expected CI half-width is about ±0.10
+  (Holm-adjusted), so the rules may return "inconclusive" where the full run (§2.5) could decide. The result is
+  reported as a sample run, and the full run is listed as the next step. The 5-repeat headline set is regenerated
+  from the same seed, so the sample can later be extended to the full run without changing any world.

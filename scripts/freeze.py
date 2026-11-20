@@ -53,7 +53,12 @@ def main() -> None:
     digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
     hx = ",".join(f"hx-{i:02d}" for i in range(1, 31))
     sx = ",".join(f"sx-{i:02d}" for i in range(1, 15))
-    commands = (f"```bash\n{ENV} uv run investigator eval --batch final-hx --scenarios {hx} --systems {ARMS} "
+    commands = (f"Sample run (amendment A4):\n\n```bash\n"
+                f"{ENV} uv run investigator eval --batch sample-hx --scenarios {hx} --systems {ARMS} "
+                f"--repeats 2 --concurrency 16 {CAPS}\n"
+                f"{ENV} uv run investigator itbench run {' '.join(map(str, itb))} --batch sample-itb --systems {ARMS} "
+                f"--repeats 1 --concurrency 16 {CAPS}\n```\n\nFull run (as §2.5, later):\n\n```bash\n"
+                f"{ENV} uv run investigator eval --batch final-hx --scenarios {hx} --systems {ARMS} "
                 f"--repeats 5 --concurrency 16 {CAPS}\n"
                 f"{ENV} uv run investigator itbench run {' '.join(map(str, itb))} --batch final-itb --systems {ARMS} "
                 f"--repeats 3 --concurrency 16 {CAPS}\n"
