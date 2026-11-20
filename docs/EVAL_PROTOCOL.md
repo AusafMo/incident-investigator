@@ -156,14 +156,51 @@ Not changed, deliberately: the confidence function, thresholds (0.60 / 0.25), pr
 Sample run (amendment A4):
 
 ```bash
-LLM_THINKING=enabled LLM_REASONING_EFFORT=high FIRECRAWL_API_KEY= KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch sample-hx --scenarios hx-01,hx-02,hx-03,hx-04,hx-05,hx-06,hx-07,hx-08,hx-09,hx-10,hx-11,hx-12,hx-13,hx-14,hx-15,hx-16,hx-17,hx-18,hx-19,hx-20,hx-21,hx-22,hx-23,hx-24,hx-25,hx-26,hx-27,hx-28,hx-29,hx-30 --systems multi-agent,single-agent,single-verified,hybrid --repeats 2 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
-LLM_THINKING=enabled LLM_REASONING_EFFORT=high FIRECRAWL_API_KEY= KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch sample-itb --systems multi-agent,single-agent,single-verified,hybrid --repeats 1 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch sample-hx --scenarios hx-01,hx-02,hx-03,hx-04,hx-05,hx-06,hx-07,hx-08,hx-09,hx-10,hx-11,hx-12,hx-13,hx-14,hx-15,hx-16,hx-17,hx-18,hx-19,hx-20,hx-21,hx-22,hx-23,hx-24,hx-25,hx-26,hx-27,hx-28,hx-29,hx-30 --systems multi-agent,single-agent,single-verified,hybrid --repeats 2 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch sample-itb --systems multi-agent,single-agent,single-verified,hybrid --repeats 1 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
 ```
 
 Full run (as §2.5, later):
 
 ```bash
-LLM_THINKING=enabled LLM_REASONING_EFFORT=high FIRECRAWL_API_KEY= KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch final-hx --scenarios hx-01,hx-02,hx-03,hx-04,hx-05,hx-06,hx-07,hx-08,hx-09,hx-10,hx-11,hx-12,hx-13,hx-14,hx-15,hx-16,hx-17,hx-18,hx-19,hx-20,hx-21,hx-22,hx-23,hx-24,hx-25,hx-26,hx-27,hx-28,hx-29,hx-30 --systems multi-agent,single-agent,single-verified,hybrid --repeats 5 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
-LLM_THINKING=enabled LLM_REASONING_EFFORT=high FIRECRAWL_API_KEY= KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch final-itb --systems multi-agent,single-agent,single-verified,hybrid --repeats 3 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
-LLM_THINKING=enabled LLM_REASONING_EFFORT=high FIRECRAWL_API_KEY= KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch final-sx --scenarios sx-01,sx-02,sx-03,sx-04,sx-05,sx-06,sx-07,sx-08,sx-09,sx-10,sx-11,sx-12,sx-13,sx-14 --systems multi-agent,single-agent,single-verified,hybrid --repeats 3 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch final-hx --scenarios hx-01,hx-02,hx-03,hx-04,hx-05,hx-06,hx-07,hx-08,hx-09,hx-10,hx-11,hx-12,hx-13,hx-14,hx-15,hx-16,hx-17,hx-18,hx-19,hx-20,hx-21,hx-22,hx-23,hx-24,hx-25,hx-26,hx-27,hx-28,hx-29,hx-30 --systems multi-agent,single-agent,single-verified,hybrid --repeats 5 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch final-itb --systems multi-agent,single-agent,single-verified,hybrid --repeats 3 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch final-sx --scenarios sx-01,sx-02,sx-03,sx-04,sx-05,sx-06,sx-07,sx-08,sx-09,sx-10,sx-11,sx-12,sx-13,sx-14 --systems multi-agent,single-agent,single-verified,hybrid --repeats 3 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
 ```
+- **A7. Sign-off corrections (from the independent review, before launch).**
+  1. **Launch environment.** `FIRECRAWL_API_KEY=` has no effect (empty values are ignored), and `--web-searches`
+     only sets a budget field that nothing enforces. Web search is turned off by `WEB_SEARCHES_PER_RUN=0` plus an
+     LLM-only `.env` (no web key) in the run worktree. `LLM_MODE=record` is set in the environment, because
+     `itbench run` has no mode flag. Slack posts go to the local synthetic Slack.
+  2. **Run location.** The run executes from a git worktree at this commit (code identical to `eval-final-code`).
+     The 30 held-out worlds were regenerated there from the same seed. Their answer sheets match the manifest, and
+     every world file is byte-identical to the main checkout's.
+  3. **Power, corrected.** The figures in §2.5 and A4 came from the lenient score. On the strict primary metric
+     (round 1: ±0.238 at 14 × 3), the sample run (30 × 2) has a CI half-width of about ±0.20 at 95% (±0.24 with
+     Holm), so only effects of about 0.25 or more can register, and "equivalent" (δ = 0.15) is out of reach. Even
+     the full run (30 × 5) gives about ±0.13 at 95%, with roughly 50-60% power for δ = 0.15. **Commitment:** the
+     full §2.5 run will be done whatever the sample shows, as a fresh 5-repeat batch (not by adding repeats to
+     this one), so stopping here cannot be optional stopping.
+  4. **ITBench reporting.**
+     - itb-001 is excluded from the totals. It has no application alert, its answer is "To be specified", and its
+       fault entity (load-generator) is dropped by the importer; strictly, it fails the selection rule.
+     - The 4 contaminated scenarios (016, 021, 034, 080) are reported separately from the 11 new ones.
+     - Results are split by whether the imported impact time is before or after the injected change (A6). That
+       comes from import data, not from how any arm behaved.
+     - Two trivial floors are reported: the alert-service floor, and the flagd floor (always answering
+       "flagd, feature_flag, conclusive" would match 11 scenarios). A stricter hit rate counts only the service
+       the flag acts on.
+     - For itb-080, hits are reported per entity (checkout or kafka).
+  5. **hx-26 sensitivity row.** Its retry constants ship in a deploy, so `config_change` is defensible under D-45,
+     but the answer sheet does not accept it. The answer sheet is not changed; the strict score is also reported
+     with hx-26 counting `config_change` on the origin as correct.
+  6. **Known deviations that affect every arm equally (not blocking):**
+     - The missing-evidence check accepts any tool that failed anywhere in the run, not only for the leader's
+       service. With web search off, `search_error` always fails, so it can be cited.
+     - The under-claim rule has no final-round counterpart.
+     - A `no_incident` verdict on an inconclusive truth can PASS through the keyword check.
+     - Crash grades carry grounding precision 1.0.
+     - ITBench `meta.json` lacks `truth_manifest_sha`.
+  7. **Abort metric.** Provider-error rate = AGENT_FAILED events per 1,000 model calls (llm_usage events), taken
+     from `events.jsonl`. The run uses concurrency 16 (the pilot verified 8) under the §2.8 rule: abort and keep
+     the batch as `<batch>-aborted` if the rate exceeds 2% of model calls.
