@@ -1,0 +1,1 @@
+{"service": "iam", "base": "policy-409", "head": "policy-410", "files": [{"filename": "policies/analytics.yaml", "status": "modified", "patch": "@@ -4 +4 @@\n-  role: analytics-ro-v1\n+  role: analytics-ro-v2"}], "commits": []}

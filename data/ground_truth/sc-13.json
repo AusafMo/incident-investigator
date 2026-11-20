@@ -1,0 +1,12 @@
+{
+  "scenario": "sc-13",
+  "verdict": "no_incident",
+  "root_cause": null,
+  "accept": [],
+  "partial": [],
+  "chain_keywords": [],
+  "key_evidence": [],
+  "distractors": [],
+  "missing_evidence_keywords": [],
+  "notes": "Documented, expected month-end load with normal error rates."
+}

@@ -1,0 +1,29 @@
+{
+  "scenario": "sc-14",
+  "verdict": "inconclusive",
+  "root_cause": null,
+  "accept": [],
+  "partial": [
+    {
+      "service": "edge-lb",
+      "category": "config_change"
+    },
+    {
+      "service": "cart-api",
+      "category": "resource_exhaustion"
+    }
+  ],
+  "chain_keywords": [],
+  "key_evidence": [],
+  "distractors": [],
+  "missing_evidence_keywords": [
+    "load balancer",
+    "lb",
+    "health",
+    "pod",
+    "restart",
+    "kubernetes",
+    "event"
+  ],
+  "notes": "A health-check reload and a pod restart both fit; LB logs and traces are unavailable."
+}

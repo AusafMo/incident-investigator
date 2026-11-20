@@ -1,0 +1,22 @@
+{
+  "id": "INC-5103",
+  "title": "Checkout rejects some orders",
+  "description": "Some customers get 'We could not calculate tax for your order'.",
+  "severity": "SEV2",
+  "impact_started_at": "2026-10-12T17:20:00Z",
+  "declared_at": "2026-10-12T17:26:00Z",
+  "affected_services": [
+    "checkout-api"
+  ],
+  "reports": [],
+  "error_signature": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR'",
+  "alerts": [
+    {
+      "name": "checkout_4xx_high",
+      "service": "checkout-api",
+      "summary": "422 rate above 3%",
+      "fired_at": "2026-10-12T17:21:00Z",
+      "resolved_at": null
+    }
+  ]
+}

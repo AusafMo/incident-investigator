@@ -1,0 +1,40 @@
+{
+  "scenario": "sc-10",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "session-svc",
+    "category": "clock_skew"
+  },
+  "accept": [
+    {
+      "service": "ntp",
+      "category": "clock_skew"
+    }
+  ],
+  "partial": [
+    {
+      "service": "session-svc",
+      "category": "config_change"
+    }
+  ],
+  "chain_keywords": [
+    "clock",
+    "node-b",
+    "future"
+  ],
+  "key_evidence": [
+    {
+      "kind": "metrics",
+      "contains": "clock_offset"
+    },
+    {
+      "kind": "logs",
+      "contains": "free-running"
+    }
+  ],
+  "distractors": [
+    "token leeway config change"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": "node-b's clock is four minutes ahead; its log lines appear before the config change. The leeway change made a latent skew visible but does not explain a four-minute offset."
+}

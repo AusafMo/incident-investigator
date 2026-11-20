@@ -1,0 +1,23 @@
+{
+  "id": "INC-5104",
+  "title": "New sign-ups failing",
+  "description": "New users cannot finish sign-up; the form spins and then errors.",
+  "severity": "SEV2",
+  "impact_started_at": "2026-10-15T11:15:00Z",
+  "declared_at": "2026-10-15T11:25:00Z",
+  "affected_services": [
+    "signup-web",
+    "accounts-api"
+  ],
+  "reports": [],
+  "error_signature": null,
+  "alerts": [
+    {
+      "name": "signup_errors_high",
+      "service": "accounts-api",
+      "summary": "POST /signup error rate 35%",
+      "fired_at": "2026-10-15T11:16:00Z",
+      "resolved_at": null
+    }
+  ]
+}

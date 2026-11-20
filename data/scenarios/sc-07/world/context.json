@@ -1,0 +1,37 @@
+{
+  "services": [
+    {
+      "name": "payouts-api",
+      "owner": "payments",
+      "tier": 1,
+      "repo": "example/payouts-api",
+      "depends_on": [
+        "bank-connector"
+      ]
+    },
+    {
+      "name": "bank-connector",
+      "owner": "payments",
+      "tier": 1,
+      "repo": "example/bank-connector",
+      "depends_on": []
+    },
+    {
+      "name": "iam",
+      "owner": "security",
+      "tier": 1,
+      "repo": "example/iam",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "payouts-api": {
+      "http_error_rate_pct": 0.1
+    },
+    "bank-connector": {
+      "tls_handshake_failures_per_min": 0
+    }
+  },
+  "runbooks": {}
+}

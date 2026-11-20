@@ -1,0 +1,9 @@
+[
+  {
+    "source": "logs",
+    "kind": "partial",
+    "times": null,
+    "coverage": 0.4,
+    "match": {}
+  }
+]

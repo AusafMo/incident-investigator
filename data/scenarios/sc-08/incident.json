@@ -1,0 +1,22 @@
+{
+  "id": "INC-5108",
+  "title": "Card payments declined",
+  "description": "A large share of card payments are declined with a generic error.",
+  "severity": "SEV1",
+  "impact_started_at": "2026-10-27T13:05:00Z",
+  "declared_at": "2026-10-27T13:09:00Z",
+  "affected_services": [
+    "payments-core"
+  ],
+  "reports": [],
+  "error_signature": "dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host",
+  "alerts": [
+    {
+      "name": "payment_declines_high",
+      "service": "payments-core",
+      "summary": "declines 60%",
+      "fired_at": "2026-10-27T13:06:00Z",
+      "resolved_at": null
+    }
+  ]
+}

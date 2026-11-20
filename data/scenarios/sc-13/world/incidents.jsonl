@@ -1,0 +1,1 @@
+{"id": "INC-4801", "title": "Ledger latency alert", "date": "2026-10-01T00:00:00Z", "services": ["ledger-api"], "summary": "Latency alert at 00:02 on the 1st.", "root_cause": "Expected month-end close load; no action."}

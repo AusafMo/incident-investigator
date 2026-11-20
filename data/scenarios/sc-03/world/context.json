@@ -1,0 +1,42 @@
+{
+  "services": [
+    {
+      "name": "checkout-api",
+      "owner": "commerce",
+      "tier": 1,
+      "repo": "example/checkout-api",
+      "depends_on": [
+        "tax-svc",
+        "payments-gw"
+      ]
+    },
+    {
+      "name": "tax-svc",
+      "owner": "finance-eng",
+      "tier": 1,
+      "repo": "example/tax-svc",
+      "depends_on": []
+    },
+    {
+      "name": "payments-gw",
+      "owner": "payments",
+      "tier": 1,
+      "repo": "example/payments-gw",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "checkout-api": {
+      "http_error_rate_pct": 0.4
+    },
+    "tax-svc": {
+      "http_error_rate_pct": 0.1,
+      "latency_p99_ms": 70
+    },
+    "payments-gw": {
+      "http_error_rate_pct": 0.2
+    }
+  },
+  "runbooks": {}
+}

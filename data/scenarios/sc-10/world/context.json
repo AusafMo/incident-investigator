@@ -1,0 +1,34 @@
+{
+  "services": [
+    {
+      "name": "session-svc",
+      "owner": "identity",
+      "tier": 1,
+      "repo": "example/session-svc",
+      "depends_on": [
+        "session-store"
+      ]
+    },
+    {
+      "name": "session-store",
+      "owner": "platform",
+      "tier": 1,
+      "repo": "example/session-store",
+      "depends_on": []
+    },
+    {
+      "name": "ntp",
+      "owner": "platform",
+      "tier": 0,
+      "repo": "example/ntp",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "session-svc": {
+      "token_rejections_per_min": 2
+    }
+  },
+  "runbooks": {}
+}

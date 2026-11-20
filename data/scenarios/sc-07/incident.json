@@ -1,0 +1,22 @@
+{
+  "id": "INC-5107",
+  "title": "Payouts rejected by partner bank",
+  "description": "All payouts to the partner bank fail since midnight.",
+  "severity": "SEV1",
+  "impact_started_at": "2026-10-24T00:00:00Z",
+  "declared_at": "2026-10-24T00:12:00Z",
+  "affected_services": [
+    "payouts-api"
+  ],
+  "reports": [],
+  "error_signature": "403 Forbidden: client certificate rejected by peer (remote error: tls: bad certificate)",
+  "alerts": [
+    {
+      "name": "payouts_failing",
+      "service": "payouts-api",
+      "summary": "100% of payouts failing",
+      "fired_at": "2026-10-24T00:01:00Z",
+      "resolved_at": null
+    }
+  ]
+}

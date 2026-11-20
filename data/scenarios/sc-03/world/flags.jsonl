@@ -1,0 +1,3 @@
+{"flag": "tax_engine_v2", "service": "tax-svc", "at": "2026-09-28T17:00:00Z", "action": "created", "rollout_percent": 0, "note": "new tax engine behind a flag"}
+{"flag": "tax_engine_v2", "service": "tax-svc", "at": "2026-10-11T17:00:00Z", "action": "rollout", "rollout_percent": 5, "note": "canary"}
+{"flag": "tax_engine_v2", "service": "tax-svc", "at": "2026-10-12T17:19:00Z", "action": "rollout", "rollout_percent": 100, "note": "full rollout"}

@@ -1,0 +1,31 @@
+{
+  "scenario": "sc-02",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "inventory-svc",
+    "category": "config_change"
+  },
+  "accept": [],
+  "partial": [],
+  "chain_keywords": [
+    "ttl",
+    "cache",
+    "database"
+  ],
+  "key_evidence": [
+    {
+      "kind": "config",
+      "contains": "ttl"
+    },
+    {
+      "kind": "metrics",
+      "contains": "cache_hit"
+    }
+  ],
+  "distractors": [
+    "search-ui v12.4.0 deploy five minutes earlier",
+    "ticket blaming the search box change"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": ""
+}

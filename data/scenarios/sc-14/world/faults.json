@@ -1,0 +1,18 @@
+[
+  {
+    "source": "traces",
+    "kind": "no_data",
+    "times": null,
+    "coverage": 0.6,
+    "match": {}
+  },
+  {
+    "source": "logs",
+    "kind": "no_data",
+    "times": null,
+    "coverage": 0.6,
+    "match": {
+      "app": "edge-lb"
+    }
+  }
+]

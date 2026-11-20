@@ -1,0 +1,55 @@
+{
+  "services": [
+    {
+      "name": "signup-web",
+      "owner": "growth",
+      "tier": 1,
+      "repo": "example/signup-web",
+      "depends_on": [
+        "accounts-api"
+      ]
+    },
+    {
+      "name": "accounts-api",
+      "owner": "identity",
+      "tier": 1,
+      "repo": "example/accounts-api",
+      "depends_on": [
+        "accounts-db",
+        "mail-relay"
+      ]
+    },
+    {
+      "name": "accounts-db",
+      "owner": "data",
+      "tier": 1,
+      "repo": "example/accounts-db",
+      "depends_on": []
+    },
+    {
+      "name": "mail-relay",
+      "owner": "platform",
+      "tier": 2,
+      "repo": "example/mail-relay",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "signup-web": {
+      "http_error_rate_pct": 0.3
+    },
+    "accounts-api": {
+      "http_error_rate_pct": 0.2,
+      "latency_p99_ms": 300
+    },
+    "accounts-db": {
+      "query_latency_p99_ms": 5
+    },
+    "mail-relay": {
+      "smtp_send_success_ratio": 0.999,
+      "latency_p99_ms": 400
+    }
+  },
+  "runbooks": {}
+}

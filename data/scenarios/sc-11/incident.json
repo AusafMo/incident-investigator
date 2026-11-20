@@ -1,0 +1,16 @@
+{
+  "id": "INC-5111",
+  "title": "New products missing from search",
+  "description": "Merchandisers say products published this morning do not appear in search.",
+  "severity": "SEV3",
+  "impact_started_at": "2026-11-05T06:00:00Z",
+  "declared_at": "2026-11-05T10:00:00Z",
+  "affected_services": [
+    "search-api"
+  ],
+  "reports": [
+    "Merchandising: products added since about 06:00 cannot be found in search."
+  ],
+  "error_signature": null,
+  "alerts": []
+}

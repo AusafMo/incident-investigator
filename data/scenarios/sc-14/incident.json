@@ -1,0 +1,23 @@
+{
+  "id": "INC-5114",
+  "title": "Brief burst of 502s on cart",
+  "description": "For about six minutes customers saw 502 errors adding to cart; it recovered on its own.",
+  "severity": "SEV3",
+  "impact_started_at": "2026-11-11T19:10:00Z",
+  "declared_at": "2026-11-11T19:30:00Z",
+  "affected_services": [
+    "cart-api",
+    "edge-lb"
+  ],
+  "reports": [],
+  "error_signature": null,
+  "alerts": [
+    {
+      "name": "cart_502",
+      "service": "edge-lb",
+      "summary": "502s on /cart",
+      "fired_at": "2026-11-11T19:10:00Z",
+      "resolved_at": "2026-11-11T19:16:00Z"
+    }
+  ]
+}

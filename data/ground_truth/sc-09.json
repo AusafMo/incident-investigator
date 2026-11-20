@@ -1,0 +1,40 @@
+{
+  "scenario": "sc-09",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "api-gateway",
+    "category": "retry_storm"
+  },
+  "accept": [
+    {
+      "service": "api-gateway",
+      "category": "config_change"
+    }
+  ],
+  "partial": [
+    {
+      "service": "auth-svc",
+      "category": "bad_deploy"
+    }
+  ],
+  "chain_keywords": [
+    "retr",
+    "backoff",
+    "load"
+  ],
+  "key_evidence": [
+    {
+      "kind": "config",
+      "contains": "attempts"
+    },
+    {
+      "kind": "metrics",
+      "contains": "retries"
+    }
+  ],
+  "distractors": [
+    "auth-svc v7.1.0 (already rolled back)"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": "The release triggered a brief failure; 5 retries with no backoff keep auth-svc saturated."
+}

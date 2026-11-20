@@ -1,0 +1,36 @@
+{
+  "scenario": "sc-11",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "search-indexer",
+    "category": "data_pipeline_failure"
+  },
+  "accept": [
+    {
+      "service": "catalog-admin",
+      "category": "schema_change"
+    }
+  ],
+  "partial": [],
+  "chain_keywords": [
+    "preorder",
+    "consumer",
+    "paused"
+  ],
+  "key_evidence": [
+    {
+      "kind": "logs",
+      "contains": "deserialize"
+    },
+    {
+      "kind": "metrics",
+      "contains": "consumer_lag"
+    }
+  ],
+  "distractors": [
+    "search-cluster upgrade the day before",
+    "search-api is healthy"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": ""
+}

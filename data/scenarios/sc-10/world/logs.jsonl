@@ -1,0 +1,91 @@
+{"ts": "2026-11-02T07:08:00Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:08:18Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:08:36Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:08:54Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:09:12Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:09:30Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:09:48Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:10:06Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:10:24Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:10:42Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:11:00Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:11:18Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:11:36Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:11:54Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:12:12Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:12:30Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:12:48Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:13:06Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:13:24Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:13:42Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:14:00Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:14:18Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:14:36Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:14:54Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:15:12Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:15:30Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:15:48Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:16:06Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:16:24Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:16:42Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:17:00Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:17:18Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:17:36Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:17:54Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:18:12Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:18:30Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:18:48Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:19:06Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:19:24Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:19:42Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:20:00Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:20:18Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:20:36Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:20:54Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:21:12Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:21:30Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:21:48Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:22:06Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:22:24Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:22:42Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:23:00Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:23:18Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:23:36Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:23:54Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:24:12Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:24:30Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:24:48Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:25:06Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:25:24Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:25:42Z", "service": "session-svc", "level": "ERROR", "message": "token rejected: iat is in the future (issued_at > now + leeway 30s)", "labels": {"node": "node-b"}}
+{"ts": "2026-11-02T07:09:00Z", "service": "ntp", "level": "WARN", "message": "node-b: chrony lost all time sources; free-running", "labels": {}}
+{"ts": "2026-11-02T07:00:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:01:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:02:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:03:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:04:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:05:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:06:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:07:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:08:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:09:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:10:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:11:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:12:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:13:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:14:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:15:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:16:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:17:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:18:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:19:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:20:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:21:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:22:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:23:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:24:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:25:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:26:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:27:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:28:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}
+{"ts": "2026-11-02T07:29:00Z", "service": "session-svc", "level": "INFO", "message": "token issued", "labels": {"node": "node-a"}}

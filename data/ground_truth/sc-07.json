@@ -1,0 +1,31 @@
+{
+  "scenario": "sc-07",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "bank-connector",
+    "category": "certificate_expiry"
+  },
+  "accept": [],
+  "partial": [],
+  "chain_keywords": [
+    "certificate",
+    "expired",
+    "tls"
+  ],
+  "key_evidence": [
+    {
+      "kind": "logs",
+      "contains": "notafter"
+    },
+    {
+      "kind": "logs",
+      "contains": "bad certificate"
+    }
+  ],
+  "distractors": [
+    "iam policy-410 change 30 minutes earlier",
+    "the word 'Forbidden'"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": ""
+}

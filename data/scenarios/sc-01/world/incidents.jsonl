@@ -1,0 +1,1 @@
+{"id": "INC-4630", "title": "Orders slow during flash sale", "date": "2026-07-08T14:00:00Z", "services": ["orders-api", "orders-db"], "summary": "Order latency rose during a sale.", "root_cause": "orders-db connection limit reached."}

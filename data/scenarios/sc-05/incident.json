@@ -1,0 +1,22 @@
+{
+  "id": "INC-5105",
+  "title": "Image uploads failing intermittently",
+  "description": "Users report profile picture uploads failing about a third of the time.",
+  "severity": "SEV3",
+  "impact_started_at": "2026-10-18T02:20:00Z",
+  "declared_at": "2026-10-18T02:35:00Z",
+  "affected_services": [
+    "media-api"
+  ],
+  "reports": [],
+  "error_signature": null,
+  "alerts": [
+    {
+      "name": "resizer_restarts",
+      "service": "image-resizer",
+      "summary": "container restarts",
+      "fired_at": "2026-10-18T02:22:00Z",
+      "resolved_at": null
+    }
+  ]
+}

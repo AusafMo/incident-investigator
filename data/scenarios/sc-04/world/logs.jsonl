@@ -1,0 +1,180 @@
+{"ts": "2026-10-15T11:15:00Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1000 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:15:18Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1001 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:15:36Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1002 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:15:54Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1003 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:16:12Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1004 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:16:30Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1005 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:16:48Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1006 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:17:06Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1007 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:17:24Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1008 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:17:42Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1009 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:18:00Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1010 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:18:18Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1011 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:18:36Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1012 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:18:54Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1013 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:19:12Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1014 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:19:30Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1015 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:19:48Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1016 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:20:06Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1017 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:20:24Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1018 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:20:42Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1019 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:21:00Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1020 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:21:18Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1021 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:21:36Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1022 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:21:54Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1023 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:22:12Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1024 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:22:30Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1025 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:22:48Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1026 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:23:06Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1027 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:23:24Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1028 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:23:42Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1029 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:24:00Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1030 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:24:18Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1031 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:24:36Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1032 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:24:54Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1033 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:25:12Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1034 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:25:30Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1035 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:25:48Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1036 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:26:06Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1037 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:26:24Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1038 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:26:42Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1039 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:27:00Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1040 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:27:18Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1041 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:27:36Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1042 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:27:54Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1043 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:28:12Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1044 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:28:30Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1045 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:28:48Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1046 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:29:06Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1047 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:29:24Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1048 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:29:42Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1049 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:30:00Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1050 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:30:18Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1051 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:30:36Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1052 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:30:54Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1053 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:31:12Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1054 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:31:30Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1055 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:31:48Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1056 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:32:06Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1057 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:32:24Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1058 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:32:42Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1059 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:33:00Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1060 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:33:18Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1061 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:33:36Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1062 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:33:54Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1063 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:34:12Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1064 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:34:30Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1065 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:34:48Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1066 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:35:06Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1067 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:35:24Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1068 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:35:42Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1069 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:36:00Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1070 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:36:18Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1071 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:36:36Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1072 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:36:54Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1073 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:37:12Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1074 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:37:30Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1075 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:37:48Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1076 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:38:06Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1077 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:38:24Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1078 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:38:42Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1079 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:39:00Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1080 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:39:18Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1081 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:39:36Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1082 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:39:54Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1083 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:40:12Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1084 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:40:30Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1085 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:40:48Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1086 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:41:06Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1087 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:41:24Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1088 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:41:42Z", "service": "accounts-api", "level": "ERROR", "message": "signup 1089 failed: timed out sending verification email after 30s", "labels": {}}
+{"ts": "2026-10-15T11:14:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:14:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:15:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:15:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:16:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:16:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:17:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:17:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:18:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:18:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:19:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:19:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:20:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:20:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:21:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:21:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:22:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:22:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:23:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:23:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:24:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:24:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:25:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:25:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:26:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:26:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:27:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:27:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:28:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:28:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:29:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:29:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:30:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:30:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:31:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:31:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:32:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:32:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:33:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:33:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:34:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:34:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:35:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:35:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:36:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:36:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:37:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:37:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:38:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:38:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:39:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:39:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:40:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:40:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:41:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:41:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:42:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:42:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:43:00Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T11:43:30Z", "service": "mail-relay", "level": "ERROR", "message": "upstream SMTP provider: 421 4.7.0 Service not available, closing transmission channel", "labels": {}}
+{"ts": "2026-10-15T10:40:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T10:42:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T10:44:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T10:46:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T10:48:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T10:50:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T10:52:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T10:54:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T10:56:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T10:58:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:00:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:02:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:04:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:06:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:08:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:10:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:12:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:14:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:16:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:18:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:20:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:22:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:24:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:26:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:28:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:30:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:32:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:34:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:36:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}
+{"ts": "2026-10-15T11:38:00Z", "service": "accounts-api", "level": "INFO", "message": "login ok", "labels": {}}

@@ -1,0 +1,62 @@
+{
+  "services": [
+    {
+      "name": "catalog-api",
+      "owner": "catalog",
+      "tier": 1,
+      "repo": "example/catalog-api",
+      "depends_on": [
+        "inventory-svc"
+      ]
+    },
+    {
+      "name": "inventory-svc",
+      "owner": "supply",
+      "tier": 1,
+      "repo": "example/inventory-svc",
+      "depends_on": [
+        "inventory-db",
+        "inventory-cache"
+      ]
+    },
+    {
+      "name": "inventory-db",
+      "owner": "data",
+      "tier": 1,
+      "repo": "example/inventory-db",
+      "depends_on": []
+    },
+    {
+      "name": "inventory-cache",
+      "owner": "platform",
+      "tier": 1,
+      "repo": "example/inventory-cache",
+      "depends_on": []
+    },
+    {
+      "name": "search-ui",
+      "owner": "web",
+      "tier": 2,
+      "repo": "example/search-ui",
+      "depends_on": [
+        "catalog-api"
+      ]
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "catalog-api": {
+      "latency_p99_ms": 180,
+      "http_error_rate_pct": 0.2
+    },
+    "inventory-svc": {
+      "latency_p99_ms": 90,
+      "cache_hit_ratio": 0.94
+    },
+    "inventory-db": {
+      "cpu_pct": 35,
+      "query_latency_p99_ms": 12
+    }
+  },
+  "runbooks": {}
+}

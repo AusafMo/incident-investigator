@@ -1,0 +1,31 @@
+{
+  "scenario": "sc-03",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "tax-svc",
+    "category": "feature_flag"
+  },
+  "accept": [],
+  "partial": [],
+  "chain_keywords": [
+    "tax_engine_v2",
+    "100",
+    "jurisdiction"
+  ],
+  "key_evidence": [
+    {
+      "kind": "flags",
+      "contains": "tax_engine_v2"
+    },
+    {
+      "kind": "logs",
+      "contains": "taxenginev2error"
+    }
+  ],
+  "distractors": [
+    "checkout-api v8.8.0 deploy (two days earlier)",
+    "payments-gw (INC-4880)"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": ""
+}

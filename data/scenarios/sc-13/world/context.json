@@ -1,0 +1,39 @@
+{
+  "services": [
+    {
+      "name": "ledger-api",
+      "owner": "finance-eng",
+      "tier": 2,
+      "repo": "example/ledger-api",
+      "depends_on": [
+        "ledger-db"
+      ]
+    },
+    {
+      "name": "ledger-db",
+      "owner": "data",
+      "tier": 2,
+      "repo": "example/ledger-db",
+      "depends_on": []
+    },
+    {
+      "name": "month-end-close",
+      "owner": "finance-eng",
+      "tier": 3,
+      "repo": "example/month-end-close",
+      "depends_on": [
+        "ledger-api"
+      ]
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "ledger-api": {
+      "latency_p99_ms": 400,
+      "http_error_rate_pct": 0.1
+    }
+  },
+  "runbooks": {
+    "ledger-api": "Month-end close runs at 00:00 UTC on the 1st for about 45 minutes; p99 latency up to 3.5s is expected and needs no action if errors stay below 0.5%."
+  }
+}

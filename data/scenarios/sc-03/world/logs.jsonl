@@ -1,0 +1,100 @@
+{"ts": "2026-10-12T17:20:00Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1000)", "labels": {}}
+{"ts": "2026-10-12T17:20:24Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1001)", "labels": {}}
+{"ts": "2026-10-12T17:20:48Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1002)", "labels": {}}
+{"ts": "2026-10-12T17:21:12Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1003)", "labels": {}}
+{"ts": "2026-10-12T17:21:36Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1004)", "labels": {}}
+{"ts": "2026-10-12T17:22:00Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1005)", "labels": {}}
+{"ts": "2026-10-12T17:22:24Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1006)", "labels": {}}
+{"ts": "2026-10-12T17:22:48Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1007)", "labels": {}}
+{"ts": "2026-10-12T17:23:12Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1008)", "labels": {}}
+{"ts": "2026-10-12T17:23:36Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1009)", "labels": {}}
+{"ts": "2026-10-12T17:24:00Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1010)", "labels": {}}
+{"ts": "2026-10-12T17:24:24Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1011)", "labels": {}}
+{"ts": "2026-10-12T17:24:48Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1012)", "labels": {}}
+{"ts": "2026-10-12T17:25:12Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1013)", "labels": {}}
+{"ts": "2026-10-12T17:25:36Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1014)", "labels": {}}
+{"ts": "2026-10-12T17:26:00Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1015)", "labels": {}}
+{"ts": "2026-10-12T17:26:24Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1016)", "labels": {}}
+{"ts": "2026-10-12T17:26:48Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1017)", "labels": {}}
+{"ts": "2026-10-12T17:27:12Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1018)", "labels": {}}
+{"ts": "2026-10-12T17:27:36Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1019)", "labels": {}}
+{"ts": "2026-10-12T17:28:00Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1020)", "labels": {}}
+{"ts": "2026-10-12T17:28:24Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1021)", "labels": {}}
+{"ts": "2026-10-12T17:28:48Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1022)", "labels": {}}
+{"ts": "2026-10-12T17:29:12Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1023)", "labels": {}}
+{"ts": "2026-10-12T17:29:36Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1024)", "labels": {}}
+{"ts": "2026-10-12T17:30:00Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1025)", "labels": {}}
+{"ts": "2026-10-12T17:30:24Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1026)", "labels": {}}
+{"ts": "2026-10-12T17:30:48Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1027)", "labels": {}}
+{"ts": "2026-10-12T17:31:12Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1028)", "labels": {}}
+{"ts": "2026-10-12T17:31:36Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1029)", "labels": {}}
+{"ts": "2026-10-12T17:32:00Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1030)", "labels": {}}
+{"ts": "2026-10-12T17:32:24Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1031)", "labels": {}}
+{"ts": "2026-10-12T17:32:48Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1032)", "labels": {}}
+{"ts": "2026-10-12T17:33:12Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1033)", "labels": {}}
+{"ts": "2026-10-12T17:33:36Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1034)", "labels": {}}
+{"ts": "2026-10-12T17:34:00Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1035)", "labels": {}}
+{"ts": "2026-10-12T17:34:24Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1036)", "labels": {}}
+{"ts": "2026-10-12T17:34:48Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1037)", "labels": {}}
+{"ts": "2026-10-12T17:35:12Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1038)", "labels": {}}
+{"ts": "2026-10-12T17:35:36Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1039)", "labels": {}}
+{"ts": "2026-10-12T17:36:00Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1040)", "labels": {}}
+{"ts": "2026-10-12T17:36:24Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1041)", "labels": {}}
+{"ts": "2026-10-12T17:36:48Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1042)", "labels": {}}
+{"ts": "2026-10-12T17:37:12Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1043)", "labels": {}}
+{"ts": "2026-10-12T17:37:36Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1044)", "labels": {}}
+{"ts": "2026-10-12T17:38:00Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1045)", "labels": {}}
+{"ts": "2026-10-12T17:38:24Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1046)", "labels": {}}
+{"ts": "2026-10-12T17:38:48Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1047)", "labels": {}}
+{"ts": "2026-10-12T17:39:12Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1048)", "labels": {}}
+{"ts": "2026-10-12T17:39:36Z", "service": "tax-svc", "level": "ERROR", "message": "TaxEngineV2Error: unsupported jurisdiction code 'GB-NIR' (request 1049)", "labels": {}}
+{"ts": "2026-10-12T17:20:00Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:20:24Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:20:48Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:21:12Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:21:36Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:22:00Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:22:24Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:22:48Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:23:12Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:23:36Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:24:00Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:24:24Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:24:48Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:25:12Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:25:36Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:26:00Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:26:24Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:26:48Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:27:12Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:27:36Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:28:00Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:28:24Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:28:48Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:29:12Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:29:36Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:30:00Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:30:24Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:30:48Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:31:12Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:31:36Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:32:00Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:32:24Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:32:48Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:33:12Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:33:36Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:34:00Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:34:24Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:34:48Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:35:12Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:35:36Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:36:00Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:36:24Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:36:48Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:37:12Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:37:36Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:38:00Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:38:24Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:38:48Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:39:12Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}
+{"ts": "2026-10-12T17:39:36Z", "service": "checkout-api", "level": "WARN", "message": "tax calculation failed, returning 422", "labels": {}}

@@ -1,0 +1,2 @@
+{"id": 55, "service": "billing-api", "ref": "v5.5.0", "sha": "e7d066c0dbd4", "created_at": "2026-11-08T12:57:00Z", "creator": "ci-bot", "description": "", "statuses": [{"state": "in_progress", "at": "2026-11-08T12:58:00Z"}, {"state": "success", "at": "2026-11-08T12:59:00Z"}]}
+{"id": 54, "service": "billing-api", "ref": "v5.4.9", "sha": "6d6b5ac8a135", "created_at": "2026-10-29T21:40:00Z", "creator": "ci-bot", "description": "", "statuses": [{"state": "in_progress", "at": "2026-10-29T21:41:00Z"}, {"state": "success", "at": "2026-10-29T21:50:00Z"}]}

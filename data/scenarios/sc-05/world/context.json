@@ -1,0 +1,39 @@
+{
+  "services": [
+    {
+      "name": "media-api",
+      "owner": "media",
+      "tier": 2,
+      "repo": "example/media-api",
+      "depends_on": [
+        "image-resizer"
+      ]
+    },
+    {
+      "name": "image-resizer",
+      "owner": "media",
+      "tier": 2,
+      "repo": "example/image-resizer",
+      "depends_on": []
+    },
+    {
+      "name": "batch-reports",
+      "owner": "finance-eng",
+      "tier": 3,
+      "repo": "example/batch-reports",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "media-api": {
+      "http_error_rate_pct": 0.2
+    },
+    "image-resizer": {
+      "memory_used_pct": 55,
+      "restarts_per_10m": 0,
+      "request_size_p99_mb": 4
+    }
+  },
+  "runbooks": {}
+}

@@ -1,0 +1,31 @@
+{
+  "services": [
+    {
+      "name": "report-builder",
+      "owner": "analytics",
+      "tier": 2,
+      "repo": "example/report-builder",
+      "depends_on": [
+        "blob-gateway"
+      ]
+    },
+    {
+      "name": "blob-gateway",
+      "owner": "platform",
+      "tier": 1,
+      "repo": "example/blob-gateway",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "report-builder": {
+      "jobs_failed_per_10m": 0
+    },
+    "blob-gateway": {
+      "write_requests_per_s": 180,
+      "write_quota_per_s": 400
+    }
+  },
+  "runbooks": {}
+}

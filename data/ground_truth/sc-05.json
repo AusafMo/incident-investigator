@@ -1,0 +1,30 @@
+{
+  "scenario": "sc-05",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "image-resizer",
+    "category": "resource_exhaustion"
+  },
+  "accept": [],
+  "partial": [],
+  "chain_keywords": [
+    "memory",
+    "oom",
+    "large"
+  ],
+  "key_evidence": [
+    {
+      "kind": "logs",
+      "contains": "oomkilled"
+    },
+    {
+      "kind": "metrics",
+      "contains": "memory"
+    }
+  ],
+  "distractors": [
+    "batch-reports CPU on node-7 (INC-4410)"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": ""
+}

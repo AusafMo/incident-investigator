@@ -1,0 +1,171 @@
+{"ts": "2026-10-27T13:05:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1000: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:05:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1001: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:05:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1002: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:05:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1003: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:05:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1004: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:06:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1005: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:06:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1006: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:06:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1007: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:06:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1008: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:06:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1009: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:07:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1010: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:07:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1011: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:07:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1012: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:07:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1013: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:07:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1014: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:08:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1015: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:08:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1016: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:08:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1017: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:08:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1018: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:08:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1019: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:09:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1020: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:09:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1021: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:09:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1022: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:09:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1023: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:09:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1024: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:10:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1025: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:10:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1026: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:10:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1027: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:10:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1028: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:10:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1029: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:11:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1030: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:11:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1031: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:11:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1032: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:11:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1033: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:11:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1034: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:12:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1035: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:12:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1036: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:12:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1037: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:12:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1038: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:12:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1039: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:13:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1040: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:13:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1041: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:13:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1042: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:13:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1043: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:13:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1044: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:14:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1045: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:14:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1046: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:14:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1047: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:14:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1048: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:14:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1049: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:15:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1050: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:15:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1051: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:15:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1052: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:15:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1053: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:15:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1054: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:16:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1055: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:16:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1056: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:16:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1057: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:16:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1058: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:16:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1059: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:17:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1060: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:17:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1061: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:17:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1062: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:17:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1063: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:17:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1064: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:18:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1065: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:18:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1066: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:18:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1067: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:18:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1068: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:18:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1069: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:19:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1070: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:19:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1071: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:19:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1072: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:19:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1073: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:19:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1074: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:20:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1075: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:20:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1076: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:20:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1077: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:20:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1078: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:20:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1079: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:21:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1080: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:21:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1081: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:21:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1082: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:21:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1083: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:21:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1084: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:22:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1085: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:22:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1086: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:22:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1087: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:22:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1088: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:22:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1089: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:23:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1090: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:23:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1091: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:23:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1092: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:23:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1093: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:23:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1094: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:24:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1095: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:24:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1096: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:24:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1097: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:24:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1098: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:24:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1099: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:25:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1100: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:25:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1101: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:25:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1102: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:25:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1103: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:25:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1104: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:26:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1105: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:26:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1106: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:26:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1107: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:26:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1108: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:26:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1109: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:27:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1110: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:27:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1111: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:27:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1112: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:27:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1113: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:27:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1114: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:28:00Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1115: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:28:12Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1116: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:28:24Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1117: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:28:36Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1118: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T13:28:48Z", "service": "payments-core", "level": "ERROR", "message": "fraud check failed for payment 1119: dial tcp: lookup fraud-check.svc.internal on 10.0.0.2:53: no such host", "labels": {}}
+{"ts": "2026-10-27T12:40:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:41:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:42:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:43:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:44:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:45:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:46:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:47:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:48:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:49:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:50:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:51:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:52:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:53:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:54:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:55:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:56:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:57:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:58:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T12:59:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:00:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:01:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:02:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:03:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:04:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:05:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:06:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:07:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:08:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:09:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:10:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:11:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:12:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:13:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:14:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:15:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:16:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:17:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:18:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:19:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:20:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:21:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:22:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:23:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:24:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:25:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:26:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:27:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:28:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:29:00Z", "service": "fraud-check", "level": "INFO", "message": "score computed", "labels": {}}
+{"ts": "2026-10-27T13:04:00Z", "service": "internal-dns", "level": "INFO", "message": "zone svc.internal reloaded: 212 records (was 213)", "labels": {}}

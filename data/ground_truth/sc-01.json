@@ -1,0 +1,35 @@
+{
+  "scenario": "sc-01",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "orders-api",
+    "category": "bad_deploy"
+  },
+  "accept": [
+    {
+      "service": "orders-api",
+      "category": "code_defect"
+    }
+  ],
+  "partial": [],
+  "chain_keywords": [
+    "v4.2.0",
+    "null",
+    "coupon"
+  ],
+  "key_evidence": [
+    {
+      "kind": "config",
+      "contains": "coupon"
+    },
+    {
+      "kind": "logs",
+      "contains": "nullpointer"
+    }
+  ],
+  "distractors": [
+    "orders-db connection limit (INC-4630)"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": ""
+}

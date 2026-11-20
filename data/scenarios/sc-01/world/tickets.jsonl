@@ -1,0 +1,1 @@
+{"id": "SUP-7001", "title": "Can't check out with no coupon", "body": "Checkout fails when no coupon code is entered.", "created_at": "2026-10-06T14:09:00Z", "labels": ["orders"]}

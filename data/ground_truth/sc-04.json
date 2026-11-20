@@ -1,0 +1,31 @@
+{
+  "scenario": "sc-04",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "mail-relay",
+    "category": "dependency_outage"
+  },
+  "accept": [],
+  "partial": [],
+  "chain_keywords": [
+    "mail",
+    "smtp",
+    "verification"
+  ],
+  "key_evidence": [
+    {
+      "kind": "logs",
+      "contains": "421"
+    },
+    {
+      "kind": "metrics",
+      "contains": "smtp"
+    }
+  ],
+  "distractors": [
+    "accounts-api v15.5.0 (deployed the day before)",
+    "ticket blaming the password meter"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": ""
+}

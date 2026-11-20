@@ -1,0 +1,4 @@
+{"ts": "2026-11-11T19:09:00Z", "service": "cart-api", "level": "WARN", "message": "slow cart-cache response 900ms", "labels": {}}
+{"ts": "2026-11-11T19:12:00Z", "service": "cart-api", "level": "WARN", "message": "slow cart-cache response 900ms", "labels": {}}
+{"ts": "2026-11-11T19:11:00Z", "service": "cart-api", "level": "INFO", "message": "pod cart-api-7f9c restarted (reason: unknown)", "labels": {}}
+{"ts": "2026-11-11T19:09:00Z", "service": "edge-lb", "level": "INFO", "message": "health check config reloaded", "labels": {}}

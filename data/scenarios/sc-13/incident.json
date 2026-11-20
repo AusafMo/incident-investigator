@@ -1,0 +1,22 @@
+{
+  "id": "INC-5113",
+  "title": "Ledger latency alert at midnight",
+  "description": "Latency alert fired on ledger-api.",
+  "severity": "SEV3",
+  "impact_started_at": "2026-11-01T00:02:00Z",
+  "declared_at": "2026-11-01T00:10:00Z",
+  "affected_services": [
+    "ledger-api"
+  ],
+  "reports": [],
+  "error_signature": null,
+  "alerts": [
+    {
+      "name": "ledger_latency_high",
+      "service": "ledger-api",
+      "summary": "p99 > 2s",
+      "fired_at": "2026-11-01T00:02:00Z",
+      "resolved_at": null
+    }
+  ]
+}

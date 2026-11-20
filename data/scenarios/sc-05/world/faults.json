@@ -1,0 +1,9 @@
+[
+  {
+    "source": "metrics",
+    "kind": "timeout",
+    "times": 2,
+    "coverage": 0.6,
+    "match": {}
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "source": "tickets",
+    "kind": "timeout",
+    "times": 1,
+    "coverage": 0.6,
+    "match": {}
+  },
+  {
+    "source": "incidents",
+    "kind": "server_error",
+    "times": null,
+    "coverage": 0.6,
+    "match": {}
+  }
+]

@@ -1,0 +1,87 @@
+{"ts": "2026-10-18T02:20:00Z", "service": "image-resizer", "level": "ERROR", "message": "Container killed: OOMKilled (memory limit 2Gi)", "labels": {}}
+{"ts": "2026-10-18T02:23:00Z", "service": "image-resizer", "level": "ERROR", "message": "Container killed: OOMKilled (memory limit 2Gi)", "labels": {}}
+{"ts": "2026-10-18T02:26:00Z", "service": "image-resizer", "level": "ERROR", "message": "Container killed: OOMKilled (memory limit 2Gi)", "labels": {}}
+{"ts": "2026-10-18T02:29:00Z", "service": "image-resizer", "level": "ERROR", "message": "Container killed: OOMKilled (memory limit 2Gi)", "labels": {}}
+{"ts": "2026-10-18T02:32:00Z", "service": "image-resizer", "level": "ERROR", "message": "Container killed: OOMKilled (memory limit 2Gi)", "labels": {}}
+{"ts": "2026-10-18T02:35:00Z", "service": "image-resizer", "level": "ERROR", "message": "Container killed: OOMKilled (memory limit 2Gi)", "labels": {}}
+{"ts": "2026-10-18T02:17:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:17:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:18:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:18:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:19:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:19:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:20:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:20:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:21:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:21:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:22:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:22:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:23:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:23:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:24:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:24:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:25:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:25:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:26:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:26:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:27:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:27:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:28:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:28:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:29:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:29:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:30:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:30:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:31:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:31:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:32:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:32:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:33:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:33:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:34:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:34:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:35:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:35:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:36:00Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:36:30Z", "service": "image-resizer", "level": "INFO", "message": "resizing upload size=46MB format=png", "labels": {}}
+{"ts": "2026-10-18T02:15:00Z", "service": "batch-reports", "level": "INFO", "message": "monthly ledger export started on node-7", "labels": {}}
+{"ts": "2026-10-18T02:20:00Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:20:24Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:20:48Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:21:12Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:21:36Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:22:00Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:22:24Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:22:48Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:23:12Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:23:36Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:24:00Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:24:24Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:24:48Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:25:12Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:25:36Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:26:00Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:26:24Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:26:48Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:27:12Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:27:36Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:28:00Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:28:24Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:28:48Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:29:12Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:29:36Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:30:00Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:30:24Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:30:48Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:31:12Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:31:36Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:32:00Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:32:24Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:32:48Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:33:12Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:33:36Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:34:00Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:34:24Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:34:48Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:35:12Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}
+{"ts": "2026-10-18T02:35:36Z", "service": "media-api", "level": "ERROR", "message": "upstream image-resizer reset connection", "labels": {}}

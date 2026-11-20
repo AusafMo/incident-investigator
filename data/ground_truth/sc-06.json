@@ -1,0 +1,40 @@
+{
+  "scenario": "sc-06",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "blob-gateway",
+    "category": "quota_limit"
+  },
+  "accept": [
+    {
+      "service": "report-builder",
+      "category": "quota_limit"
+    }
+  ],
+  "partial": [
+    {
+      "service": "report-builder",
+      "category": "feature_flag"
+    }
+  ],
+  "chain_keywords": [
+    "quota",
+    "429",
+    "write"
+  ],
+  "key_evidence": [
+    {
+      "kind": "logs",
+      "contains": "429"
+    },
+    {
+      "kind": "metrics",
+      "contains": "quota"
+    }
+  ],
+  "distractors": [
+    "report-builder v2.3.0 release (a week earlier)"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": "The region-split flag tripled writes, but the failure mechanism is the write quota."
+}

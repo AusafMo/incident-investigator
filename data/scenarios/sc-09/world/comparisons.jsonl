@@ -1,0 +1,2 @@
+{"service": "auth-svc", "base": "v7.0.3-orig", "head": "v7.1.0", "files": [{"filename": "src/token/cache.go", "status": "modified", "patch": "@@ -40,3 +40,6 @@\n+// warm cache lazily\n+cache.Warm(false)"}], "commits": []}
+{"service": "api-gateway", "base": "gw-200", "head": "gw-201", "files": [{"filename": "routes/auth.yaml", "status": "modified", "patch": "@@ -6,4 +6,4 @@\n   retries:\n-    attempts: 2\n-    backoff_ms: 200\n+    attempts: 5\n+    backoff_ms: 0"}], "commits": [{"sha": "eae9344", "message": "Retry auth more aggressively for resilience", "author": "dev"}]}

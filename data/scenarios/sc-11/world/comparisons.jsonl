@@ -1,0 +1,1 @@
+{"service": "catalog-admin", "base": "v6.11.3", "head": "v6.12.0", "files": [{"filename": "src/models/availability.ts", "status": "modified", "patch": "@@ -1,4 +1,5 @@\n export enum Availability {\n   IN_STOCK = 'IN_STOCK',\n   OUT_OF_STOCK = 'OUT_OF_STOCK',\n+  PREORDER = 'PREORDER',\n }"}], "commits": []}

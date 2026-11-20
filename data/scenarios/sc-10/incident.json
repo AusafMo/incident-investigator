@@ -1,0 +1,22 @@
+{
+  "id": "INC-5110",
+  "title": "Users logged out unexpectedly",
+  "description": "Some users are logged out right after signing in.",
+  "severity": "SEV2",
+  "impact_started_at": "2026-11-02T07:12:00Z",
+  "declared_at": "2026-11-02T07:22:00Z",
+  "affected_services": [
+    "session-svc"
+  ],
+  "reports": [],
+  "error_signature": null,
+  "alerts": [
+    {
+      "name": "token_rejections_high",
+      "service": "session-svc",
+      "summary": "token rejections spike",
+      "fired_at": "2026-11-02T07:13:00Z",
+      "resolved_at": null
+    }
+  ]
+}

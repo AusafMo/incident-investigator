@@ -1,0 +1,16 @@
+{
+  "id": "INC-5106",
+  "title": "Scheduled reports not delivered",
+  "description": "Customers did not receive their 09:00 scheduled reports.",
+  "severity": "SEV3",
+  "impact_started_at": "2026-10-21T09:10:00Z",
+  "declared_at": "2026-10-21T09:40:00Z",
+  "affected_services": [
+    "report-builder"
+  ],
+  "reports": [
+    "Support: three enterprise customers say the 09:00 report never arrived."
+  ],
+  "error_signature": null,
+  "alerts": []
+}

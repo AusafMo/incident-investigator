@@ -1,0 +1,44 @@
+{
+  "scenario": "sc-12",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "billing-api",
+    "category": "telemetry_gap"
+  },
+  "accept": [
+    {
+      "service": "billing-api",
+      "category": "bad_deploy"
+    },
+    {
+      "service": "billing-api",
+      "category": "code_defect"
+    }
+  ],
+  "partial": [
+    {
+      "service": "metrics-agent",
+      "category": "telemetry_gap"
+    }
+  ],
+  "chain_keywords": [
+    "metrics",
+    "v5.5.0",
+    "invoice"
+  ],
+  "key_evidence": [
+    {
+      "kind": "metrics",
+      "contains": "scrape"
+    },
+    {
+      "kind": "logs",
+      "contains": "deadlock"
+    }
+  ],
+  "distractors": [
+    "the dashboard's zero error rate"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": "v5.5.0 both disabled the exporter (hiding errors) and introduced the invoice deadlock."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "INC-5109",
+  "title": "Logins slow and failing after rollback",
+  "description": "Logins failed after an auth release; the release was rolled back at 16:18 but logins are still failing.",
+  "severity": "SEV1",
+  "impact_started_at": "2026-10-30T16:10:00Z",
+  "declared_at": "2026-10-30T16:14:00Z",
+  "affected_services": [
+    "auth-svc",
+    "api-gateway"
+  ],
+  "reports": [],
+  "error_signature": null,
+  "alerts": [
+    {
+      "name": "auth_errors",
+      "service": "auth-svc",
+      "summary": "auth 5xx above 20%",
+      "fired_at": "2026-10-30T16:10:00Z",
+      "resolved_at": null
+    }
+  ]
+}

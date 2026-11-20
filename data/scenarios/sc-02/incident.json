@@ -1,0 +1,22 @@
+{
+  "id": "INC-5102",
+  "title": "Product pages slow to load",
+  "description": "Product pages take several seconds to load; some time out.",
+  "severity": "SEV2",
+  "impact_started_at": "2026-10-09T08:42:00Z",
+  "declared_at": "2026-10-09T08:50:00Z",
+  "affected_services": [
+    "catalog-api"
+  ],
+  "reports": [],
+  "error_signature": null,
+  "alerts": [
+    {
+      "name": "catalog_latency_high",
+      "service": "catalog-api",
+      "summary": "p99 > 2s",
+      "fired_at": "2026-10-09T08:43:00Z",
+      "resolved_at": null
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"service": "session-svc", "base": "config-8", "head": "config-9", "files": [{"filename": "env/production.env", "status": "modified", "patch": "@@ -2 +2 @@\n-TOKEN_LEEWAY_SECONDS=60\n+TOKEN_LEEWAY_SECONDS=30"}], "commits": [{"sha": "886272d", "message": "Tighten token leeway", "author": "dev"}]}

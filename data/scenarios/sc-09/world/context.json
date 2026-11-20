@@ -1,0 +1,32 @@
+{
+  "services": [
+    {
+      "name": "api-gateway",
+      "owner": "platform",
+      "tier": 0,
+      "repo": "example/api-gateway",
+      "depends_on": [
+        "auth-svc"
+      ]
+    },
+    {
+      "name": "auth-svc",
+      "owner": "identity",
+      "tier": 0,
+      "repo": "example/auth-svc",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "api-gateway": {
+      "upstream_requests_per_s": 2000,
+      "retries_per_s": 15
+    },
+    "auth-svc": {
+      "request_rate_rps": 2000,
+      "cpu_pct": 45
+    }
+  },
+  "runbooks": {}
+}

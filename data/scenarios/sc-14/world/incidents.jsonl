@@ -1,0 +1,2 @@
+{"id": "INC-4702", "title": "cart 502 burst", "date": "2026-09-22T19:00:00Z", "services": ["edge-lb"], "summary": "502s for 4 minutes.", "root_cause": "LB health checks flapped."}
+{"id": "INC-4555", "title": "cart errors", "date": "2026-07-14T19:00:00Z", "services": ["cart-api"], "summary": "Errors for 5 minutes.", "root_cause": "A pod restart dropped in-flight requests."}

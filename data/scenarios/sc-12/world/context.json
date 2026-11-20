@@ -1,0 +1,34 @@
+{
+  "services": [
+    {
+      "name": "billing-api",
+      "owner": "billing",
+      "tier": 1,
+      "repo": "example/billing-api",
+      "depends_on": [
+        "billing-db"
+      ]
+    },
+    {
+      "name": "billing-db",
+      "owner": "data",
+      "tier": 1,
+      "repo": "example/billing-db",
+      "depends_on": []
+    },
+    {
+      "name": "metrics-agent",
+      "owner": "platform",
+      "tier": 1,
+      "repo": "example/metrics-agent",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "billing-api": {
+      "http_error_rate_pct": 0.3
+    }
+  },
+  "runbooks": {}
+}

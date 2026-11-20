@@ -1,0 +1,1 @@
+{"id": "INC-4880", "title": "Checkout 422s after a payments change", "date": "2026-08-03T17:00:00Z", "services": ["checkout-api", "payments-gw"], "summary": "Card payments rejected with 422.", "root_cause": "payments-gw rejected a new card network."}

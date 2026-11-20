@@ -1,0 +1,55 @@
+{
+  "services": [
+    {
+      "name": "storefront",
+      "owner": "web",
+      "tier": 1,
+      "repo": "example/storefront",
+      "depends_on": [
+        "orders-api"
+      ]
+    },
+    {
+      "name": "orders-api",
+      "owner": "commerce",
+      "tier": 1,
+      "repo": "example/orders-api",
+      "depends_on": [
+        "orders-db",
+        "promotions-svc"
+      ]
+    },
+    {
+      "name": "orders-db",
+      "owner": "data",
+      "tier": 1,
+      "repo": "example/orders-db",
+      "depends_on": []
+    },
+    {
+      "name": "promotions-svc",
+      "owner": "growth",
+      "tier": 2,
+      "repo": "example/promotions-svc",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "storefront": {
+      "http_error_rate_pct": 0.2
+    },
+    "orders-api": {
+      "http_error_rate_pct": 0.3,
+      "latency_p99_ms": 240,
+      "request_rate_rps": 90
+    },
+    "orders-db": {
+      "query_latency_p99_ms": 6
+    },
+    "promotions-svc": {
+      "latency_p99_ms": 40
+    }
+  },
+  "runbooks": {}
+}

@@ -1,0 +1,38 @@
+{
+  "services": [
+    {
+      "name": "payments-core",
+      "owner": "payments",
+      "tier": 1,
+      "repo": "example/payments-core",
+      "depends_on": [
+        "fraud-check",
+        "internal-dns"
+      ]
+    },
+    {
+      "name": "fraud-check",
+      "owner": "risk",
+      "tier": 1,
+      "repo": "example/fraud-check",
+      "depends_on": []
+    },
+    {
+      "name": "internal-dns",
+      "owner": "platform",
+      "tier": 0,
+      "repo": "example/internal-dns",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "payments-core": {
+      "http_error_rate_pct": 0.2
+    },
+    "fraud-check": {
+      "latency_p99_ms": 80
+    }
+  },
+  "runbooks": {}
+}

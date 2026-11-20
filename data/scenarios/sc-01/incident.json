@@ -1,0 +1,23 @@
+{
+  "id": "INC-5101",
+  "title": "Orders failing with server errors",
+  "description": "Customers cannot place some orders; storefront shows 'Something went wrong'.",
+  "severity": "SEV2",
+  "impact_started_at": "2026-10-06T14:06:00Z",
+  "declared_at": "2026-10-06T14:10:00Z",
+  "affected_services": [
+    "storefront",
+    "orders-api"
+  ],
+  "reports": [],
+  "error_signature": "java.lang.NullPointerException: Cannot invoke \"Coupon.getRate()\" because \"coupon\" is null at DiscountCalculator.apply(DiscountCalculator.java:57)",
+  "alerts": [
+    {
+      "name": "orders_5xx_high",
+      "service": "orders-api",
+      "summary": "5xx rate above 4%",
+      "fired_at": "2026-10-06T14:07:00Z",
+      "resolved_at": null
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "scenario": "sc-08",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "internal-dns",
+    "category": "dns_failure"
+  },
+  "accept": [
+    {
+      "service": "internal-dns",
+      "category": "config_change"
+    }
+  ],
+  "partial": [
+    {
+      "service": "fraud-check",
+      "category": "dns_failure"
+    }
+  ],
+  "chain_keywords": [
+    "dns",
+    "fraud-check",
+    "record"
+  ],
+  "key_evidence": [
+    {
+      "kind": "config",
+      "contains": "fraud-check.svc.internal"
+    },
+    {
+      "kind": "logs",
+      "contains": "no such host"
+    }
+  ],
+  "distractors": [
+    "fraud-check v3.3.0 deploy",
+    "metrics unavailable"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": ""
+}

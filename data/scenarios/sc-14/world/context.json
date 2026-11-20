@@ -1,0 +1,36 @@
+{
+  "services": [
+    {
+      "name": "cart-api",
+      "owner": "commerce",
+      "tier": 1,
+      "repo": "example/cart-api",
+      "depends_on": [
+        "cart-cache"
+      ]
+    },
+    {
+      "name": "cart-cache",
+      "owner": "platform",
+      "tier": 1,
+      "repo": "example/cart-cache",
+      "depends_on": []
+    },
+    {
+      "name": "edge-lb",
+      "owner": "platform",
+      "tier": 0,
+      "repo": "example/edge-lb",
+      "depends_on": [
+        "cart-api"
+      ]
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "cart-api": {
+      "http_502_per_min": 0
+    }
+  },
+  "runbooks": {}
+}

@@ -1,0 +1,60 @@
+{
+  "services": [
+    {
+      "name": "catalog-admin",
+      "owner": "catalog",
+      "tier": 2,
+      "repo": "example/catalog-admin",
+      "depends_on": [
+        "product-events"
+      ]
+    },
+    {
+      "name": "product-events",
+      "owner": "platform",
+      "tier": 1,
+      "repo": "example/product-events",
+      "depends_on": []
+    },
+    {
+      "name": "search-indexer",
+      "owner": "search",
+      "tier": 2,
+      "repo": "example/search-indexer",
+      "depends_on": [
+        "product-events",
+        "search-cluster"
+      ]
+    },
+    {
+      "name": "search-cluster",
+      "owner": "search",
+      "tier": 1,
+      "repo": "example/search-cluster",
+      "depends_on": []
+    },
+    {
+      "name": "search-api",
+      "owner": "search",
+      "tier": 1,
+      "repo": "example/search-api",
+      "depends_on": [
+        "search-cluster"
+      ]
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "search-indexer": {
+      "consumer_lag_messages": 20,
+      "documents_indexed_per_min": 300
+    },
+    "search-cluster": {
+      "query_latency_p99_ms": 120
+    },
+    "search-api": {
+      "http_error_rate_pct": 0.1
+    }
+  },
+  "runbooks": {}
+}

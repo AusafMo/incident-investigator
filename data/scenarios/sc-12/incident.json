@@ -1,0 +1,16 @@
+{
+  "id": "INC-5112",
+  "title": "Billing error dashboard flat and invoices failing",
+  "description": "The billing error-rate dashboard shows exactly zero for the last two hours, yet finance says invoice generation is failing.",
+  "severity": "SEV2",
+  "impact_started_at": "2026-11-08T14:00:00Z",
+  "declared_at": "2026-11-08T15:00:00Z",
+  "affected_services": [
+    "billing-api"
+  ],
+  "reports": [
+    "Finance: invoice runs since 13:00 end with errors; dashboard says 0% errors."
+  ],
+  "error_signature": null,
+  "alerts": []
+}

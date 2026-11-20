@@ -1,0 +1,1 @@
+{"id": "INC-4410", "title": "Uploads failing at night", "date": "2026-09-08T02:00:00Z", "services": ["image-resizer"], "summary": "Uploads failed during batch jobs.", "root_cause": "batch-reports saturated CPU on a shared node."}
