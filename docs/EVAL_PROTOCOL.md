@@ -1,6 +1,6 @@
 # Final-run design, pre-registered protocol and data requirements
 
-Status: pre-registered before any run on the held-out set. Frozen commit: `<tag eval-final, SHA to be filled before launch>`. Answer-sheet manifest hash: `<to be filled>`. Any deviation after launch is logged in §2.10.
+Status: pre-registered before any run on the held-out set. Frozen commit: `eval-final-code` = `ab3f229fc9ae3d4142b59da53f34f8ac7e6adaf6` (held-out seed). Answer-sheet manifest hash: `027d7687f1057874bdfd4081f2c992e2ca625ff425fbcbdb4b20b28bd5dfd8c6`. Any deviation after launch is logged in §2.10.
 
 ## 1. Design changes
 
@@ -150,3 +150,20 @@ Not changed, deliberately: the confidence function, thresholds (0.60 / 0.25), pr
   scenarios and broke 2 (015, 080), and choosing between rules meant comparing them with the injected change times,
   which would fit the importer to the answers. Per §3.4, D-48 stays frozen and unchanged. The effect hurts every
   arm equally, and the ITBench results are reported with this caveat.
+
+## Launch commands (frozen)
+
+Sample run (amendment A4):
+
+```bash
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high FIRECRAWL_API_KEY= KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch sample-hx --scenarios hx-01,hx-02,hx-03,hx-04,hx-05,hx-06,hx-07,hx-08,hx-09,hx-10,hx-11,hx-12,hx-13,hx-14,hx-15,hx-16,hx-17,hx-18,hx-19,hx-20,hx-21,hx-22,hx-23,hx-24,hx-25,hx-26,hx-27,hx-28,hx-29,hx-30 --systems multi-agent,single-agent,single-verified,hybrid --repeats 2 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high FIRECRAWL_API_KEY= KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch sample-itb --systems multi-agent,single-agent,single-verified,hybrid --repeats 1 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+```
+
+Full run (as §2.5, later):
+
+```bash
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high FIRECRAWL_API_KEY= KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch final-hx --scenarios hx-01,hx-02,hx-03,hx-04,hx-05,hx-06,hx-07,hx-08,hx-09,hx-10,hx-11,hx-12,hx-13,hx-14,hx-15,hx-16,hx-17,hx-18,hx-19,hx-20,hx-21,hx-22,hx-23,hx-24,hx-25,hx-26,hx-27,hx-28,hx-29,hx-30 --systems multi-agent,single-agent,single-verified,hybrid --repeats 5 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high FIRECRAWL_API_KEY= KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch final-itb --systems multi-agent,single-agent,single-verified,hybrid --repeats 3 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high FIRECRAWL_API_KEY= KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch final-sx --scenarios sx-01,sx-02,sx-03,sx-04,sx-05,sx-06,sx-07,sx-08,sx-09,sx-10,sx-11,sx-12,sx-13,sx-14 --systems multi-agent,single-agent,single-verified,hybrid --repeats 3 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+```
