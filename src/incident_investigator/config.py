@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     slack_channel_id: str | None = None
 
     runs_dir: Path = Path("runs")
+    # Persistent knowledge base (JSON stub of a document store). Unset: each run gets a read-only knowledge
+    # base seeded from its scenario's system context. Evaluation always uses the read-only mode.
+    kb_dir: Path | None = None
 
     @property
     def web_search_enabled(self) -> bool:

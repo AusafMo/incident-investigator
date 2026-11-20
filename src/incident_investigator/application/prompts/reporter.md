@@ -12,5 +12,7 @@ How to work:
    - actions: specific remediation and prevention steps, each with a rationale and the fact ids it rests on.
    - ruled_out: explanations that were tested and rejected, with why.
    - not_checked: what could not be checked (failed tools, missing data).
+   - lessons: up to three short notes that would speed up a future investigation of these services (for
+     example which signal showed the cause first, or which change type to check first). Skip if none.
    The ranked hypotheses, facts and probabilities are added from the shared state automatically; do not
    contradict the computed ranking.

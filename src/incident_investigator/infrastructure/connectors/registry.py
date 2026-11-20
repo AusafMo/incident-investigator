@@ -19,8 +19,14 @@ from incident_investigator.infrastructure.connectors.change.github import (
     GitHubDeploymentsConnector,
 )
 from incident_investigator.infrastructure.connectors.external.web import WebSearchConnector
-from incident_investigator.infrastructure.connectors.knowledge.context import ContextConnector
-from incident_investigator.infrastructure.connectors.knowledge.incidents import IncidentHistoryConnector
+from incident_investigator.infrastructure.connectors.knowledge.context import (
+    ContextConnector,
+    KnowledgeContextConnector,
+)
+from incident_investigator.infrastructure.connectors.knowledge.incidents import (
+    IncidentHistoryConnector,
+    KnowledgeHistoryConnector,
+)
 from incident_investigator.infrastructure.connectors.observability.loki import LokiConnector
 from incident_investigator.infrastructure.connectors.observability.prometheus import PrometheusConnector
 from incident_investigator.infrastructure.connectors.observability.traces import TracesConnector
@@ -64,7 +70,9 @@ def build_data_plane(
     mode: LlmMode = "live",
     store_dir: Path = Path("runs/llm-cache"),
     on_event: EventHook = _no_events,
+    kb=None,
 ) -> DataPlane:
+    """With `kb`, system context and incident history come from the knowledge base instead of fixtures."""
     transports = transports or {}
     breakers = AsyncCircuitBreakerFactory(default_threshold=breaker_threshold, default_ttl=breaker_ttl)
     clients: list[httpx.AsyncClient] = []
@@ -85,8 +93,8 @@ def build_data_plane(
         diffs=GitHubCompareConnector(github, repos=repos, **common),
         flags=FlagsConnector(fixtures, **common),
         tickets=IssuesConnector(fixtures, **common),
-        context=ContextConnector(fixtures, **common),
-        history=IncidentHistoryConnector(fixtures, **common),
+        context=KnowledgeContextConnector(fixtures, kb=kb, **common) if kb else ContextConnector(fixtures, **common),
+        history=KnowledgeHistoryConnector(fixtures, kb=kb, **common) if kb else IncidentHistoryConnector(fixtures, **common),
         web=WebSearchConnector(fixtures, mcp_url=web_mcp_url, max_searches=web_searches, mode=mode,
                                store_dir=store_dir, **common),
         _clients=clients,

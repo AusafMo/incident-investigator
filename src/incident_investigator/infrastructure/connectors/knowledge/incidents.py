@@ -26,3 +26,33 @@ class IncidentHistoryConnector(Connector):
                                  completeness=Completeness.PARTIAL if coverage < 1.0 else Completeness.COMPLETE)
 
         return await self.run("similar_incidents", args, fetch)
+
+
+class KnowledgeHistoryConnector(Connector):
+    """Similar incidents and lessons from the knowledge base. Still a hint, never proof."""
+
+    name = "incident-history"
+    category = "knowledge/incidents"
+    kind = SourceKind.HISTORY
+    tags = IncidentHistoryConnector.tags
+
+    def __init__(self, *args, kb, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.kb = kb
+
+    async def similar_incidents(self, query: str, service: str | None = None) -> ToolResult:
+        args = {"query": query, "service": service}
+
+        async def fetch() -> Evidence | None:
+            from incident_investigator.infrastructure.knowledge.base import describe_investigation
+
+            items = await self.kb.similar(query, service)
+            lessons = await self.kb.lessons(service) if service else []
+            if not items and not lessons:
+                return None
+            lines = [describe_investigation(d) for d in items]
+            lines += [f"lesson for {l['service']} (from {l['incident_id']}): {l['lesson']}" for l in lessons]
+            records = [{k: v for k, v in d.items() if not k.startswith("_")} for d in items + lessons]
+            return self.evidence(query=args, summary="\n".join(lines), records=records)
+
+        return await self.run("similar_incidents", args, fetch)

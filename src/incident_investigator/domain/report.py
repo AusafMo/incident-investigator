@@ -46,6 +46,11 @@ class Action(BaseModel):
     fact_ids: list[str] = Field(default_factory=list)
 
 
+class Lesson(BaseModel):
+    service: str
+    lesson: str
+
+
 class Report(BaseModel):
     incident_id: str
     system: str
@@ -63,5 +68,6 @@ class Report(BaseModel):
     open_questions: list[str] = Field(default_factory=list)
     actions: list[Action] = Field(default_factory=list)
     missing_evidence: list[str] = Field(default_factory=list)
+    lessons: list[Lesson] = Field(default_factory=list)
     termination_reason: str
     termination_checks: dict[str, bool] = Field(default_factory=dict)

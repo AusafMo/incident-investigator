@@ -16,6 +16,7 @@ from incident_investigator.domain.report import (
     ReportAssumption,
     ReportContradiction,
     ReportFact,
+    Lesson,
     RootCause,
 )
 from incident_investigator.domain.taxonomy import Verdict
@@ -77,6 +78,7 @@ def build_report(state: InvestigationState, *, system: str, narrative: dict[str,
         open_questions=[q.question for q in lg.questions.values()],
         actions=[Action(**a) for a in narrative.get("actions") or []],
         missing_evidence=missing if verdict != Verdict.CONCLUSIVE else [],
+        lessons=[Lesson(**l) for l in narrative.get("lessons") or []],
         termination_reason=termination_reason, termination_checks=check.checks,
     )
 
