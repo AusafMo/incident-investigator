@@ -52,7 +52,7 @@ async def test_deployments_show_rollout_start_and_pipeline_completion(tmp_path):
     diff = await plane.diffs.compare_versions("payments-api", "v2.13.2", "v2.14.0")
     unknown = await plane.deploys.list_deployments("no-such-service", **WINDOW)
     await plane.aclose()
-    assert "in_progress 10:01, success 10:09" in r.evidence.summary
+    assert "in_progress 2026-11-20 10:01, success 2026-11-20 10:09" in r.evidence.summary
     assert "+pool_size: 10" in diff.evidence.summary and diff.evidence.id.startswith("ev:cfg-")
     assert unknown.status == ToolStatus.NO_DATA
 

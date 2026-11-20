@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from statistics import fmean
 
 from incident_investigator.domain.evidence import Completeness, Evidence, SourceKind, ToolResult
-from incident_investigator.infrastructure.connectors.base import Connector, hhmm
+from incident_investigator.infrastructure.connectors.base import Connector, hhmm, spans_days
 
 
 def _largest_shift(points: list[tuple[datetime, float]]) -> tuple[datetime, float, float] | None:
@@ -25,12 +25,13 @@ def _largest_shift(points: list[tuple[datetime, float]]) -> tuple[datetime, floa
 
 def summarise_series(name: str, labels: dict[str, str], points: list[tuple[datetime, float]]) -> str:
     values = [v for _, v in points]
+    dated = spans_days(points[0][0], points[-1][0])
     sel = ",".join(f"{k}={v}" for k, v in sorted(labels.items()) if k != "__name__")
-    line = (f"{name}{{{sel}}} {hhmm(points[0][0])}-{hhmm(points[-1][0])} n={len(values)} "
+    line = (f"{name}{{{sel}}} {hhmm(points[0][0], with_date=dated)} to {hhmm(points[-1][0], with_date=dated)} n={len(values)} "
             f"min={min(values):g} max={max(values):g} mean={fmean(values):.4g} last={values[-1]:g}")
     shift = _largest_shift(points)
     if shift and abs(shift[2] - shift[1]) > 0.2 * max(abs(shift[1]), 1e-9):
-        line += f"; shift at {hhmm(shift[0])} from ~{shift[1]:.4g} to ~{shift[2]:.4g}"
+        line += f"; shift at {hhmm(shift[0], with_date=dated)} from ~{shift[1]:.4g} to ~{shift[2]:.4g}"
     return line
 
 

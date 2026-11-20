@@ -5,7 +5,7 @@ from collections import Counter
 from datetime import UTC, datetime
 
 from incident_investigator.domain.evidence import Completeness, Evidence, SourceKind, ToolResult
-from incident_investigator.infrastructure.connectors.base import Connector, hhmm
+from incident_investigator.infrastructure.connectors.base import Connector, hhmm, spans_days
 
 _VOLATILE = re.compile(r"\b(?:[0-9a-f]{8,}|\d+(?:\.\d+)?)\b")
 
@@ -21,9 +21,10 @@ def summarise_lines(lines: list[tuple[datetime, dict[str, str], str]], limit: in
     for ts, _, msg in lines:
         groups.setdefault(template(msg), []).append(ts)
     top = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:6]
+    dated = spans_days(lines[0][0], lines[-1][0])
     out = [f"{len(lines)} lines (limit {limit}); by level: " + ", ".join(f"{k}={v}" for k, v in sorted(by_level.items()))]
     for tmpl, times in top:
-        out.append(f"  x{len(times)} {hhmm(min(times))}-{hhmm(max(times))}  {tmpl}")
+        out.append(f"  x{len(times)} {hhmm(min(times), with_date=dated)} to {hhmm(max(times), with_date=dated)}  {tmpl}")
     return "\n".join(out)
 
 

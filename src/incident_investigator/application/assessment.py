@@ -44,12 +44,11 @@ def describe_state(state: InvestigationState, *, evidence: bool = True) -> str:
     inc, lg = state.incident, state.ledger
     out = [f"INCIDENT {inc.id} [{inc.severity}] {inc.title}",
            f"impact started {inc.impact_started_at.isoformat()}, declared {inc.declared_at.isoformat()}",
-           f"round {state.round}, phase {state.phase}"]
+           f"round {state.round} of {state.caps.rounds}, phase {state.phase}"]
     if evidence and lg.evidence:
-        out.append("\nEVIDENCE (id, source, completeness: first line)")
+        out.append("\nEVIDENCE (id, source, completeness: summary; read_evidence gives the full text)")
         for ev in sorted(lg.evidence.values(), key=lambda e: e.id):
-            first = ev.summary.splitlines()[0][:160] if ev.summary else ""
-            out.append(f"  {ev.id} {ev.source} {ev.completeness}: {first}")
+            out.append(f"  {ev.id} {ev.source} {ev.completeness}: {_excerpt(ev.summary)}")
     if lg.facts:
         out.append("\nFACTS")
         out += [f"  {f.id}: {f.claim} [{', '.join(f.evidence_ids)}]" for f in lg.facts.values()]
@@ -84,3 +83,19 @@ def describe_state(state: InvestigationState, *, evidence: bool = True) -> str:
         out.append("\nFAILURES")
         out += [f"  {f.get('what')}: {f.get('error')}" for f in state.failures]
     return "\n".join(out)
+
+
+def _excerpt(summary: str, lines: int = 4, chars: int = 420) -> str:
+    rows = (summary or "").splitlines()
+    text = " / ".join(r.strip() for r in rows[:lines])
+    more = len(rows) > lines or len(text) > chars
+    return text[:chars] + (" ..." if more else "")
+
+
+def read_evidence(state: InvestigationState, ids: list[str]) -> str:
+    out = []
+    for eid in ids:
+        ev = state.ledger.evidence.get(eid)
+        out.append(f"{eid}: unknown evidence id" if ev is None else
+                   f"{eid} ({ev.source}, {ev.connector}, completeness={ev.completeness})\n{ev.summary}")
+    return "\n\n".join(out)

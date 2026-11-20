@@ -6,7 +6,7 @@ from pydantic import BaseModel
 class BudgetCaps(BaseModel):
     rounds: int = 3
     tool_calls: int = 40
-    tokens: int = 150_000
+    tokens: int = 800_000
     wall_seconds: float = 600.0
     web_searches: int = 2
 

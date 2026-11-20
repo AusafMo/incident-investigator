@@ -157,9 +157,13 @@ class Connector:
                               summary=summary, records=records, completeness=completeness)
 
 
-def hhmm(ts) -> str:
-    """Compact UTC time for summaries shown to the model."""
-    return ts.strftime("%H:%M")
+def hhmm(ts, *, with_date: bool = False) -> str:
+    """Compact UTC time for summaries shown to the model. Include the date whenever a window spans days."""
+    return ts.strftime("%Y-%m-%d %H:%M") if with_date else ts.strftime("%H:%M")
+
+
+def spans_days(first, last) -> bool:
+    return (last - first).total_seconds() > 20 * 3600 or first.date() != last.date()
 
 
 def iso(ts) -> str:

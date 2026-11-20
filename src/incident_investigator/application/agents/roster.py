@@ -7,7 +7,7 @@ OBSERVABILITY_DATA = frozenset({"observability/metrics", "observability/logs", "
                                 "knowledge/context", "external/web"})
 CHANGE_DATA = frozenset({"change/deploys", "change/config", "change/flags", "knowledge/context",
                          "knowledge/incidents", "work/issues"})
-FINDINGS_TOOLS = frozenset({"view_state", "record_fact", "record_assumption", "flag_contradiction",
+FINDINGS_TOOLS = frozenset({"view_state", "read_evidence", "record_fact", "record_assumption", "flag_contradiction",
                             "add_open_question", "submit_findings"})
 
 
@@ -30,15 +30,16 @@ ROLES: dict[str, Role] = {r.name: r for r in (
          CHANGE_DATA, FINDINGS_TOOLS, 14),
     Role("reconciler", "Works out why seemingly irreconcilable evidence disagrees.",
          OBSERVABILITY_DATA | CHANGE_DATA,
-         frozenset({"view_state", "record_fact", "flag_contradiction", "resolve_contradiction", "add_open_question",
+         frozenset({"view_state", "read_evidence", "record_fact", "flag_contradiction", "resolve_contradiction",
+                    "add_open_question",
                     "submit_findings"}), 14),
     Role("reasoning", "Develops and compares competing root-cause hypotheses.",
-         frozenset(), frozenset({"view_state", "propose_hypothesis", "label_evidence", "set_hypothesis_status",
+         frozenset(), frozenset({"view_state", "read_evidence", "propose_hypothesis", "label_evidence", "set_hypothesis_status",
                                  "record_inference", "record_assumption", "flag_contradiction", "submit_ranking"}), 60),
     Role("critic", "Challenges conclusions and decides whether the evidence is sufficient.",
-         frozenset(), frozenset({"view_state", "add_open_question", "submit_verdict"}), 6),
+         frozenset(), frozenset({"view_state", "read_evidence", "add_open_question", "submit_verdict"}), 8),
     Role("reporter", "Writes the final report and remediation recommendations.",
-         frozenset(), frozenset({"view_state", "record_fact", "record_inference", "record_assumption",
+         frozenset(), frozenset({"view_state", "read_evidence", "record_fact", "record_inference", "record_assumption",
                                  "submit_report"}), 24),
 )}
 

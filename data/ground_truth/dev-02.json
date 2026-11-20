@@ -1,0 +1,41 @@
+{
+  "scenario": "dev-02",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "pricing-svc",
+    "category": "schema_change"
+  },
+  "accept": [
+    {
+      "service": "analytics-etl",
+      "category": "data_pipeline_failure"
+    }
+  ],
+  "partial": [],
+  "chain_keywords": [
+    "string",
+    "skip",
+    "dashboard"
+  ],
+  "key_evidence": [
+    {
+      "kind": "logs",
+      "contains": "skipped"
+    },
+    {
+      "kind": "config",
+      "contains": "amount"
+    },
+    {
+      "kind": "metrics",
+      "contains": "captured"
+    }
+  ],
+  "distractors": [
+    "eu_rounding_v2 flag",
+    "ticket about 0.00 prices",
+    "late ETL (INC-1980)"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": "No revenue was lost; the dashboard undercounts because rows were skipped."
+}

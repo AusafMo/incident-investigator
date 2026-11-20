@@ -31,15 +31,15 @@ A_ROUND2 = [
 ]
 
 
-def test_walkthrough_a_rises_from_066_to_083_after_round_two():
+def test_walkthrough_a_rises_from_066_to_079_after_round_two():
     r1 = run(A_HYPS, A_ROUND1, partial={"ev:trc-0012"})
     r2 = run(A_HYPS, A_ROUND1 + A_ROUND2, partial={"ev:trc-0012"})
     assert r1.top.hypothesis_id == r2.top.hypothesis_id == "H1"
     assert r1.top.probability == pytest.approx(0.66, abs=0.005)
-    assert r2.top.probability == pytest.approx(0.83, abs=0.005)
+    assert r2.top.probability == pytest.approx(0.79, abs=0.005)
 
 
-def test_walkthrough_b_ends_at_094():
+def test_walkthrough_b_ends_at_092():
     hyps = [hyp("H1", F.FEATURE_FLAG), hyp("H2", F.DATA_PIPELINE_FAILURE), hyp("H3", F.DEMAND_CHANGE),
             hyp("H4", F.DATA_PIPELINE_FAILURE)]
     labels = [
@@ -54,7 +54,7 @@ def test_walkthrough_b_ends_at_094():
     ]
     board = run(hyps, labels)
     assert board.top.hypothesis_id == "H2"
-    assert board.top.probability == pytest.approx(0.94, abs=0.005)
+    assert board.top.probability == pytest.approx(0.92, abs=0.005)
 
 
 def test_walkthrough_c_stays_level_with_unexplained_and_is_inconclusive():
@@ -91,3 +91,11 @@ def test_failed_evidence_carries_no_weight():
     labels = [label("ev:cfg-0001", "H1", +1, "direct", "strong")]
     failed = score(hyps, labels, {"ev:cfg-0001": evidence("ev:cfg-0001", Completeness.FAILED)})
     assert failed.rows[0].score == pytest.approx(0.40)
+
+
+def test_repeated_evidence_from_one_source_has_diminishing_returns():
+    hyps = [hyp("H1", F.CONFIG_CHANGE)]
+    one = run(hyps, [label("ev:met-0001", "H1", +1, "direct", "strong")])
+    three = run(hyps, [label(f"ev:met-000{i}", "H1", +1, "direct", "strong") for i in (1, 2, 3)])
+    # 0.9 + 0.45 + 0.225: the second and third metric add half and a quarter, not a full 0.9 each.
+    assert three.rows[0].score - one.rows[0].score == pytest.approx(0.675)

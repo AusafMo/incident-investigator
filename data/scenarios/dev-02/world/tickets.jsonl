@@ -1,0 +1,2 @@
+{"id": "SUP-4510", "title": "EU prices show 0.00 sometimes", "body": "A customer saw a price of 0.00 on a product page, refresh fixed it.", "created_at": "2026-11-18T08:00:00Z", "labels": ["pricing", "eu"]}
+{"id": "FIN-221", "title": "Revenue dashboard 18% low", "body": "Yesterday's revenue on the dashboard is 18% below forecast.", "created_at": "2026-11-19T08:50:00Z", "labels": ["finance", "dashboard"]}

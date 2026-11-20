@@ -131,6 +131,16 @@ class PlannedRequest(BaseModel):
     tool_calls: int = Field(default=6, ge=1, le=12)
 
 
+class LabelInput(BaseModel):
+    evidence_id: str
+    hypothesis_id: str
+    relation: Literal["supports", "contradicts"]
+    directness: Literal["direct", "correlated", "temporal"] = Field(
+        description="direct: shows the mechanism itself; correlated: co-occurs with it; temporal: timing only")
+    strength: Literal["strong", "moderate", "weak"]
+    rationale: str = Field(min_length=5, description="One sentence on why")
+
+
 class ActionInput(BaseModel):
     action: str = Field(min_length=8, description="What to do, as an instruction")
     rationale: str = Field(min_length=8, description="Why, in one sentence")
@@ -196,7 +206,8 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
         return f"recorded {q.id}"
 
     def propose_hypothesis(statement: Annotated[str, Field(description="A specific, testable root-cause claim")],
-                           service: Service,
+                           service: Annotated[str, Field(description="Where the cause originates (the changed or failing "
+                                                                     "service), not where the symptom appears")],
                            category: Annotated[FaultCategory, Field(description="Fault category")]) -> str:
         """Add a competing root-cause hypothesis. Its prior comes from the category, not from you."""
         h = st.board.propose(statement, service, category, by=agent, round=st.round)
@@ -204,21 +215,29 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
         scores()
         return f"proposed {h.id} ({h.family} family)"
 
-    def label_evidence(evidence_id: str, hypothesis_id: str,
-                       relation: Annotated[Literal["supports", "contradicts"], Field(description="Direction")],
-                       directness: Annotated[Literal["direct", "correlated", "temporal"],
-                                             Field(description="direct: shows the mechanism; correlated: co-occurs; temporal: only timing")],
-                       strength: Annotated[Literal["strong", "moderate", "weak"], Field(description="How strongly")],
-                       rationale: Annotated[str, Field(description="One sentence on why")]) -> str:
-        """Label how one piece of evidence bears on one hypothesis. Confidence is computed from these labels.
-        Omit pairs where the evidence is irrelevant."""
-        label = EvidenceLabel(evidence_id=evidence_id, hypothesis_id=hypothesis_id, relation=Relation(relation),
-                              directness=Directness(directness), strength=Strength(strength), rationale=rationale,
-                              labelled_by=agent, round=st.round)
-        st.board.label(label, set(lg.evidence))
-        bus.emit(EventType.EVIDENCE_LABELLED, agent=agent, label=label.model_dump(mode="json"))
-        scores()
-        return f"labelled {evidence_id} {relation} {hypothesis_id}"
+    def label_evidence(labels: Annotated[list[LabelInput], Field(description="All labels for this pass, in one call")]) -> str:
+        """Label how pieces of evidence bear on hypotheses, all in one call. Confidence is computed from these labels.
+        Omit pairs where the evidence is irrelevant. Re-labelling a pair replaces the earlier label."""
+        done, refused = [], []
+        for raw in labels:
+            try:
+                item = LabelInput.model_validate(raw)
+                label = EvidenceLabel(evidence_id=item.evidence_id, hypothesis_id=item.hypothesis_id,
+                                      relation=Relation(item.relation), directness=Directness(item.directness),
+                                      strength=Strength(item.strength), rationale=item.rationale,
+                                      labelled_by=agent, round=st.round)
+                st.board.label(label, set(lg.evidence))
+            except (GateError, ValidationError) as exc:
+                refused.append(f"{getattr(raw, 'evidence_id', None) or (raw.get('evidence_id') if isinstance(raw, dict) else '?')}: "
+                               f"{str(exc).splitlines()[0][:160]}")
+                continue
+            done.append(label)
+            bus.emit(EventType.EVIDENCE_LABELLED, agent=agent, label=label.model_dump(mode="json"))
+        if done:
+            scores()
+        if not done and refused:
+            raise GateError("No labels applied. " + " | ".join(refused))
+        return f"labelled {len(done)}" + (f"; refused {len(refused)}: " + " | ".join(refused) if refused else "")
 
     def set_hypothesis_status(hypothesis_id: str, status: Literal["active", "refuted", "merged"],
                               merged_into: str | None = None) -> str:
@@ -230,6 +249,10 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
     def view_state() -> str:
         """The current investigation: evidence, facts, contradictions, hypotheses with computed probabilities."""
         return assessment.describe_state(st)
+
+    def read_evidence(evidence_ids: EvidenceIds) -> str:
+        """The full text of evidence items (view_state shows only an excerpt)."""
+        return assessment.read_evidence(st, evidence_ids[:8])
 
     def submit_findings(answer: Annotated[str, Field(description="Direct answer to the question you were asked")],
                         reasoning: Annotated[str, Field(description="How the evidence leads to the answer")],
@@ -330,7 +353,7 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
 
     available = {f.__name__: f for f in (
         record_fact, record_inference, record_assumption, flag_contradiction, resolve_contradiction, add_open_question,
-        propose_hypothesis, label_evidence, set_hypothesis_status, view_state, submit_findings, submit_ranking,
+        propose_hypothesis, label_evidence, set_hypothesis_status, view_state, read_evidence, submit_findings, submit_ranking,
         submit_verdict, submit_report, submit_plan)}
     unknown = allowed - set(available)
     if unknown:

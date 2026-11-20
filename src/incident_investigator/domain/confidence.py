@@ -1,7 +1,9 @@
 """Deterministic confidence: labels in, probabilities out. The model never writes a number.
 
     w(e,h) = sign · directness · strength · reliability(source) · completeness
-    S(h)   = prior(family) + Σ w(e,h)
+    S(h)   = prior(family) + Σ decay^rank · w(e,h)
+             (rank = position among the same hypothesis's weights from the same source kind and direction,
+              strongest first: correlated evidence from one source does not count as independent)
     P(h)   = exp(S(h)) / (Σ exp(S(j)) + exp(S_UNEXPLAINED))
 
 The unexplained term keeps probability on "none of the above" when evidence is weak, which is what
@@ -35,6 +37,8 @@ PRIORS = {
     Family.CODE_DEFECT: 0.15,
 }
 S_UNEXPLAINED = 0.5
+# Diminishing returns for repeated evidence from one source kind in one direction.
+SAME_SOURCE_DECAY = 0.5
 P_THRESHOLD = 0.60
 MARGIN_THRESHOLD = 0.25
 
@@ -68,14 +72,21 @@ class ScoreBoard:
 
 def score(hypotheses: list[Hypothesis], labels: list[EvidenceLabel], evidence: dict[str, Evidence]) -> ScoreBoard:
     rows = {h.id: ScoreRow(h.id, PRIORS[h.family], PRIORS[h.family], 0.0) for h in hypotheses}
+    groups: dict[tuple[str, str, bool], list[tuple[float, str]]] = {}
     for label in labels:
-        row = rows.get(label.hypothesis_id)
         ev = evidence.get(label.evidence_id)
-        if row is None or ev is None:
+        if label.hypothesis_id not in rows or ev is None:
             continue
         w = label_weight(label, ev)
-        row.score += w
-        (row.supporting if w > 0 else row.contradicting).append((label.evidence_id, round(w, 4)))
+        if w == 0:
+            continue
+        groups.setdefault((label.hypothesis_id, ev.kind.value, w > 0), []).append((w, label.evidence_id))
+    for (hid, _kind, positive), items in sorted(groups.items()):
+        row = rows[hid]
+        for rank, (w, eid) in enumerate(sorted(items, key=lambda x: (-abs(x[0]), x[1]))):
+            effective = w * SAME_SOURCE_DECAY ** rank
+            row.score += effective
+            (row.supporting if positive else row.contradicting).append((eid, round(effective, 4)))
 
     exps = {hid: math.exp(r.score) for hid, r in rows.items()}
     exp_u = math.exp(S_UNEXPLAINED)

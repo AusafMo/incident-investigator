@@ -68,20 +68,20 @@ CHANGE = scripted(
 )
 
 
-def labels_then_rank(m):
-    return [call("view_state")]
-
-
 LABEL = scripted(
     lambda m: call("view_state"),
-    lambda m: call("label_evidence", evidence_id=_ids(m)["cfg"], hypothesis_id="H1", relation="supports",
-                   directness="direct", strength="strong", rationale="The diff sets the failing pool size."),
-    lambda m: call("label_evidence", evidence_id=_ids(m)["met"], hypothesis_id="H1", relation="supports",
-                   directness="correlated", strength="strong", rationale="Saturation at the new cap."),
-    lambda m: call("label_evidence", evidence_id=_ids(m)["dep"], hypothesis_id="H1", relation="supports",
-                   directness="temporal", strength="strong", rationale="Rollout just before errors."),
-    lambda m: call("label_evidence", evidence_id=_ids(m)["cfg"], hypothesis_id="H2", relation="contradicts",
-                   directness="direct", strength="moderate", rationale="The cap explains saturation without slow queries."),
+    lambda m: call("label_evidence", labels=[
+        {"evidence_id": _ids(m)["cfg"], "hypothesis_id": "H1", "relation": "supports", "directness": "direct",
+         "strength": "strong", "rationale": "The diff sets the failing pool size."},
+        {"evidence_id": _ids(m)["met"], "hypothesis_id": "H1", "relation": "supports", "directness": "correlated",
+         "strength": "strong", "rationale": "Saturation at the new cap."},
+        {"evidence_id": _ids(m)["dep"], "hypothesis_id": "H1", "relation": "supports", "directness": "temporal",
+         "strength": "strong", "rationale": "Rollout just before errors."},
+        {"evidence_id": _ids(m)["cfg"], "hypothesis_id": "H2", "relation": "contradicts", "directness": "direct",
+         "strength": "moderate", "rationale": "The cap explains saturation without slow queries."},
+        {"evidence_id": "ev:met-00000000", "hypothesis_id": "H2", "relation": "supports", "directness": "direct",
+         "strength": "strong", "rationale": "An id no tool returned."},
+    ]),
     lambda m: call("submit_ranking", note="H1 leads on direct evidence."),
 )
 

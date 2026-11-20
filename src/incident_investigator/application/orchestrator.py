@@ -5,6 +5,7 @@ owns phases, the task DAG, parallel dispatch, budgets, termination and recovery.
             * round 1 only, when the incident carries an error signature (hypothesis-first mode)
     stop:   critic approves and the computed checks pass  -> conclusive
             any cap reached first                         -> report from what is known (inconclusive)
+            (a cap never interrupts a round: data tools stop, but the round's assessment completes)
 """
 
 import asyncio
@@ -79,8 +80,7 @@ class Orchestrator:
 
             self._phase(Phase.EXECUTE)
             await self._dispatch(requests)
-            if (spent := self._spent()):
-                return spent
+            # Caps stop new rounds, not the assessment of evidence already gathered in this one.
 
             if any(c.status == ResolutionStatus.OPEN for c in self.state.ledger.contradictions.values()):
                 self._phase(Phase.RECONCILE)

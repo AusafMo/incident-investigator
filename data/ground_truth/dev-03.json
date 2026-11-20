@@ -1,0 +1,27 @@
+{
+  "scenario": "dev-03",
+  "verdict": "inconclusive",
+  "root_cause": null,
+  "accept": [],
+  "partial": [
+    {
+      "service": "search-api",
+      "category": "gc_pause"
+    },
+    {
+      "service": "search-api",
+      "category": "noisy_neighbour"
+    }
+  ],
+  "chain_keywords": [],
+  "key_evidence": [],
+  "distractors": [],
+  "missing_evidence_keywords": [
+    "metric",
+    "cpu",
+    "gc",
+    "pause",
+    "node"
+  ],
+  "notes": "Two plausible causes; the telemetry that would decide is unavailable."
+}

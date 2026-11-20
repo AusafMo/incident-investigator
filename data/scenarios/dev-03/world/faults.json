@@ -1,0 +1,23 @@
+[
+  {
+    "source": "metrics",
+    "kind": "timeout",
+    "times": null,
+    "coverage": 0.6,
+    "match": {}
+  },
+  {
+    "source": "logs",
+    "kind": "partial",
+    "times": null,
+    "coverage": 0.35,
+    "match": {}
+  },
+  {
+    "source": "logs",
+    "kind": "rate_limited",
+    "times": 1,
+    "coverage": 0.6,
+    "match": {}
+  }
+]

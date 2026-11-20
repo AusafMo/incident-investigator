@@ -42,7 +42,7 @@ class GitHubDeploymentsConnector(Connector):
             lines, records = [], []
             for d in sorted(in_window, key=lambda d: d["created_at"]):
                 statuses, _ = await self.get_json("list_deployments", f"/repos/{repo}/deployments/{d['id']}/statuses")
-                timeline = ", ".join(f"{s['state']} {hhmm(_dt(s['created_at']))}"
+                timeline = ", ".join(f"{s['state']} {hhmm(_dt(s['created_at']), with_date=True)}"
                                      for s in sorted(statuses, key=lambda s: s["created_at"]))
                 prev = f", previous {previous[d['id']]}" if previous.get(d["id"]) else ""
                 lines.append(f"{d['ref']} ({d['sha'][:7]}{prev}) created {hhmm(_dt(d['created_at']))} by "

@@ -1,0 +1,32 @@
+{
+  "scenario": "dev-01",
+  "verdict": "conclusive",
+  "root_cause": {
+    "service": "payments-api",
+    "category": "config_change"
+  },
+  "accept": [],
+  "partial": [],
+  "chain_keywords": [
+    "pool_size",
+    "10",
+    "saturat"
+  ],
+  "key_evidence": [
+    {
+      "kind": "config",
+      "contains": "pool_size"
+    },
+    {
+      "kind": "metrics",
+      "contains": "db_pool"
+    }
+  ],
+  "distractors": [
+    "slow queries (past incident INC-3870)",
+    "psp-gateway latency",
+    "web-checkout deploy"
+  ],
+  "missing_evidence_keywords": [],
+  "notes": ""
+}

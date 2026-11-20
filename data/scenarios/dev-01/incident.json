@@ -1,0 +1,25 @@
+{
+  "id": "INC-4417",
+  "title": "EU checkout payments failing",
+  "description": "Customers in the EU see 'Payment failed' at checkout.",
+  "severity": "SEV2",
+  "impact_started_at": "2026-11-18T10:02:00Z",
+  "declared_at": "2026-11-18T10:05:00Z",
+  "affected_services": [
+    "web-checkout",
+    "payments-api"
+  ],
+  "reports": [
+    "Support: several EU customers report 'Payment failed'; attached trace shows POST /charge failing after 30s."
+  ],
+  "error_signature": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00",
+  "alerts": [
+    {
+      "name": "checkout_error_rate_high",
+      "service": "web-checkout",
+      "summary": "checkout error rate above 5% (EU)",
+      "fired_at": "2026-11-18T10:03:00Z",
+      "resolved_at": null
+    }
+  ]
+}

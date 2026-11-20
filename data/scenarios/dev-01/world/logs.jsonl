@@ -1,0 +1,224 @@
+{"ts": "2026-11-18T10:02:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1000)", "labels": {}}
+{"ts": "2026-11-18T10:02:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1001)", "labels": {}}
+{"ts": "2026-11-18T10:02:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1002)", "labels": {}}
+{"ts": "2026-11-18T10:02:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1003)", "labels": {}}
+{"ts": "2026-11-18T10:03:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1004)", "labels": {}}
+{"ts": "2026-11-18T10:03:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1005)", "labels": {}}
+{"ts": "2026-11-18T10:03:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1006)", "labels": {}}
+{"ts": "2026-11-18T10:03:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1007)", "labels": {}}
+{"ts": "2026-11-18T10:04:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1008)", "labels": {}}
+{"ts": "2026-11-18T10:04:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1009)", "labels": {}}
+{"ts": "2026-11-18T10:04:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1010)", "labels": {}}
+{"ts": "2026-11-18T10:04:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1011)", "labels": {}}
+{"ts": "2026-11-18T10:05:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1012)", "labels": {}}
+{"ts": "2026-11-18T10:05:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1013)", "labels": {}}
+{"ts": "2026-11-18T10:05:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1014)", "labels": {}}
+{"ts": "2026-11-18T10:05:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1015)", "labels": {}}
+{"ts": "2026-11-18T10:06:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1016)", "labels": {}}
+{"ts": "2026-11-18T10:06:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1017)", "labels": {}}
+{"ts": "2026-11-18T10:06:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1018)", "labels": {}}
+{"ts": "2026-11-18T10:06:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1019)", "labels": {}}
+{"ts": "2026-11-18T10:07:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1020)", "labels": {}}
+{"ts": "2026-11-18T10:07:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1021)", "labels": {}}
+{"ts": "2026-11-18T10:07:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1022)", "labels": {}}
+{"ts": "2026-11-18T10:07:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1023)", "labels": {}}
+{"ts": "2026-11-18T10:08:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1024)", "labels": {}}
+{"ts": "2026-11-18T10:08:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1025)", "labels": {}}
+{"ts": "2026-11-18T10:08:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1026)", "labels": {}}
+{"ts": "2026-11-18T10:08:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1027)", "labels": {}}
+{"ts": "2026-11-18T10:09:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1028)", "labels": {}}
+{"ts": "2026-11-18T10:09:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1029)", "labels": {}}
+{"ts": "2026-11-18T10:09:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1030)", "labels": {}}
+{"ts": "2026-11-18T10:09:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1031)", "labels": {}}
+{"ts": "2026-11-18T10:10:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1032)", "labels": {}}
+{"ts": "2026-11-18T10:10:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1033)", "labels": {}}
+{"ts": "2026-11-18T10:10:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1034)", "labels": {}}
+{"ts": "2026-11-18T10:10:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1035)", "labels": {}}
+{"ts": "2026-11-18T10:11:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1036)", "labels": {}}
+{"ts": "2026-11-18T10:11:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1037)", "labels": {}}
+{"ts": "2026-11-18T10:11:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1038)", "labels": {}}
+{"ts": "2026-11-18T10:11:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1039)", "labels": {}}
+{"ts": "2026-11-18T10:12:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1040)", "labels": {}}
+{"ts": "2026-11-18T10:12:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1041)", "labels": {}}
+{"ts": "2026-11-18T10:12:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1042)", "labels": {}}
+{"ts": "2026-11-18T10:12:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1043)", "labels": {}}
+{"ts": "2026-11-18T10:13:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1044)", "labels": {}}
+{"ts": "2026-11-18T10:13:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1045)", "labels": {}}
+{"ts": "2026-11-18T10:13:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1046)", "labels": {}}
+{"ts": "2026-11-18T10:13:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1047)", "labels": {}}
+{"ts": "2026-11-18T10:14:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1048)", "labels": {}}
+{"ts": "2026-11-18T10:14:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1049)", "labels": {}}
+{"ts": "2026-11-18T10:14:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1050)", "labels": {}}
+{"ts": "2026-11-18T10:14:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1051)", "labels": {}}
+{"ts": "2026-11-18T10:15:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1052)", "labels": {}}
+{"ts": "2026-11-18T10:15:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1053)", "labels": {}}
+{"ts": "2026-11-18T10:15:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1054)", "labels": {}}
+{"ts": "2026-11-18T10:15:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1055)", "labels": {}}
+{"ts": "2026-11-18T10:16:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1056)", "labels": {}}
+{"ts": "2026-11-18T10:16:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1057)", "labels": {}}
+{"ts": "2026-11-18T10:16:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1058)", "labels": {}}
+{"ts": "2026-11-18T10:16:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1059)", "labels": {}}
+{"ts": "2026-11-18T10:17:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1060)", "labels": {}}
+{"ts": "2026-11-18T10:17:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1061)", "labels": {}}
+{"ts": "2026-11-18T10:17:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1062)", "labels": {}}
+{"ts": "2026-11-18T10:17:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1063)", "labels": {}}
+{"ts": "2026-11-18T10:18:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1064)", "labels": {}}
+{"ts": "2026-11-18T10:18:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1065)", "labels": {}}
+{"ts": "2026-11-18T10:18:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1066)", "labels": {}}
+{"ts": "2026-11-18T10:18:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1067)", "labels": {}}
+{"ts": "2026-11-18T10:19:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1068)", "labels": {}}
+{"ts": "2026-11-18T10:19:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1069)", "labels": {}}
+{"ts": "2026-11-18T10:19:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1070)", "labels": {}}
+{"ts": "2026-11-18T10:19:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1071)", "labels": {}}
+{"ts": "2026-11-18T10:20:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1072)", "labels": {}}
+{"ts": "2026-11-18T10:20:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1073)", "labels": {}}
+{"ts": "2026-11-18T10:20:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1074)", "labels": {}}
+{"ts": "2026-11-18T10:20:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1075)", "labels": {}}
+{"ts": "2026-11-18T10:21:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1076)", "labels": {}}
+{"ts": "2026-11-18T10:21:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1077)", "labels": {}}
+{"ts": "2026-11-18T10:21:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1078)", "labels": {}}
+{"ts": "2026-11-18T10:21:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1079)", "labels": {}}
+{"ts": "2026-11-18T10:22:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1080)", "labels": {}}
+{"ts": "2026-11-18T10:22:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1081)", "labels": {}}
+{"ts": "2026-11-18T10:22:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1082)", "labels": {}}
+{"ts": "2026-11-18T10:22:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1083)", "labels": {}}
+{"ts": "2026-11-18T10:23:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1084)", "labels": {}}
+{"ts": "2026-11-18T10:23:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1085)", "labels": {}}
+{"ts": "2026-11-18T10:23:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1086)", "labels": {}}
+{"ts": "2026-11-18T10:23:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1087)", "labels": {}}
+{"ts": "2026-11-18T10:24:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1088)", "labels": {}}
+{"ts": "2026-11-18T10:24:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1089)", "labels": {}}
+{"ts": "2026-11-18T10:24:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1090)", "labels": {}}
+{"ts": "2026-11-18T10:24:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1091)", "labels": {}}
+{"ts": "2026-11-18T10:25:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1092)", "labels": {}}
+{"ts": "2026-11-18T10:25:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1093)", "labels": {}}
+{"ts": "2026-11-18T10:25:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1094)", "labels": {}}
+{"ts": "2026-11-18T10:25:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1095)", "labels": {}}
+{"ts": "2026-11-18T10:26:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1096)", "labels": {}}
+{"ts": "2026-11-18T10:26:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1097)", "labels": {}}
+{"ts": "2026-11-18T10:26:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1098)", "labels": {}}
+{"ts": "2026-11-18T10:26:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1099)", "labels": {}}
+{"ts": "2026-11-18T10:27:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1100)", "labels": {}}
+{"ts": "2026-11-18T10:27:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1101)", "labels": {}}
+{"ts": "2026-11-18T10:27:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1102)", "labels": {}}
+{"ts": "2026-11-18T10:27:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1103)", "labels": {}}
+{"ts": "2026-11-18T10:28:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1104)", "labels": {}}
+{"ts": "2026-11-18T10:28:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1105)", "labels": {}}
+{"ts": "2026-11-18T10:28:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1106)", "labels": {}}
+{"ts": "2026-11-18T10:28:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1107)", "labels": {}}
+{"ts": "2026-11-18T10:29:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1108)", "labels": {}}
+{"ts": "2026-11-18T10:29:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1109)", "labels": {}}
+{"ts": "2026-11-18T10:29:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1110)", "labels": {}}
+{"ts": "2026-11-18T10:29:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1111)", "labels": {}}
+{"ts": "2026-11-18T10:30:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1112)", "labels": {}}
+{"ts": "2026-11-18T10:30:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1113)", "labels": {}}
+{"ts": "2026-11-18T10:30:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1114)", "labels": {}}
+{"ts": "2026-11-18T10:30:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1115)", "labels": {}}
+{"ts": "2026-11-18T10:31:00Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1116)", "labels": {}}
+{"ts": "2026-11-18T10:31:15Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1117)", "labels": {}}
+{"ts": "2026-11-18T10:31:30Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1118)", "labels": {}}
+{"ts": "2026-11-18T10:31:45Z", "service": "payments-api", "level": "ERROR", "message": "sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 0 reached, connection timed out, timeout 30.00 (request 1119)", "labels": {}}
+{"ts": "2026-11-18T08:50:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T08:52:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T08:54:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T08:56:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T08:58:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:00:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:02:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:04:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:06:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:08:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:10:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:12:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:14:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:16:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:18:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:20:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:22:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:24:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:26:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:28:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:30:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:32:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:34:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:36:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:38:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:40:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:42:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:44:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:46:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:48:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:50:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:52:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:54:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:56:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T09:58:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T10:00:00Z", "service": "payments-api", "level": "INFO", "message": "charge succeeded", "labels": {}}
+{"ts": "2026-11-18T06:30:00Z", "service": "payments-api", "level": "WARN", "message": "slow query detected: SELECT * FROM refunds WHERE created_at > ... (1.2s)", "labels": {}}
+{"ts": "2026-11-18T08:15:00Z", "service": "payments-api", "level": "WARN", "message": "slow query detected: SELECT * FROM refunds WHERE created_at > ... (1.2s)", "labels": {}}
+{"ts": "2026-11-18T09:10:00Z", "service": "payments-api", "level": "WARN", "message": "slow query detected: SELECT * FROM refunds WHERE created_at > ... (1.2s)", "labels": {}}
+{"ts": "2026-11-18T10:02:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:03:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:04:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:05:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:06:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:07:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:08:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:09:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:10:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:11:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:12:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:13:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:14:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:15:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:16:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:17:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:18:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:19:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:20:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:21:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:22:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:23:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:24:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:25:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:26:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:27:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:28:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:29:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:30:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T10:31:30Z", "service": "web-checkout", "level": "ERROR", "message": "upstream payments-api returned 504 for POST /charge", "labels": {}}
+{"ts": "2026-11-18T08:50:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T08:53:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T08:56:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T08:59:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:02:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:05:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:08:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:11:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:14:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:17:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:20:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:23:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:26:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:29:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:32:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:35:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:38:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:41:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:44:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:47:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:50:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:53:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:56:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T09:59:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T10:02:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T10:05:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T10:08:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T10:11:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T10:14:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T10:17:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T10:20:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T10:23:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T10:26:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T10:29:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
+{"ts": "2026-11-18T10:32:00Z", "service": "psp-gateway", "level": "INFO", "message": "authorize ok", "labels": {}}
