@@ -40,6 +40,8 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--systems", default="multi-agent,single-agent")
     ev.add_argument("--repeats", type=int, default=1)
     ev.add_argument("--concurrency", type=int, default=4)
+    ev.add_argument("--wall-seconds", type=float, default=600.0, help="Per-run wall-time cap")
+    ev.add_argument("--tokens", type=int, default=800_000, help="Per-run token cap")
     ev.add_argument("--mode", choices=["live", "record", "replay"], default="record",
                     help="record (default) stores LLM responses so the batch can be replayed offline")
 
@@ -88,8 +90,10 @@ async def _eval(args) -> None:
         print(f"  [{len(done)}/{total}] {g.scenario} {g.system}: {g.outcome} ({g.verdict}) "
               f"tokens={g.input_tokens + g.output_tokens} {g.latency_s:.0f}s")
 
+    caps = BudgetCaps(wall_seconds=args.wall_seconds, tokens=args.tokens)
+    print(f"caps: {caps.model_dump()} thinking={settings.llm_thinking}")
     await run_batch(args.batch, scenarios, systems, args.repeats, settings, concurrency=args.concurrency,
-                    on_done=progress)
+                    caps=caps, on_done=progress)
     print((Path("docs/eval") / args.batch / "results.md").read_text())
 
 
