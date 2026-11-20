@@ -16,7 +16,7 @@ flowchart LR
     CH[Change & deps]
     RC[Reconciler]
     RS[Reasoning]
-    CR[Critic]
+    CR[Verifier]
     RP[Reporter]
   end
   subgraph Control["Orchestration (deterministic control loop)"]
@@ -105,7 +105,7 @@ sequenceDiagram
   participant CH as Change & deps
   participant RC as Reconciler
   participant RS as Reasoning
-  participant CR as Critic
+  participant CR as Verifier
   L->>O: REQUEST_EVIDENCE (plan round n)
   O-->>L: submit_plan (≤1 request per specialist)
   par parallel, each sees the state frozen at dispatch
@@ -134,7 +134,7 @@ sequenceDiagram
 | Change & deps | deploys and rollout timelines, diffs, flags, topology, tickets, past incidents | facts, contradictions, assumptions | what changed and how services depend on each other |
 | Reconciler | everything | resolutions, facts | why evidence that looks irreconcilable disagrees: event semantics, clock skew, windows, sampling, staleness, scope |
 | Reasoning | state | hypotheses, evidence labels, inferences | competing explanations and how each piece of evidence bears on them |
-| Critic | state | verdict | whether the conclusion holds, what single question would change it, or that nothing is broken |
+| Verifier (`critic` role) | state | verdict | verifies the leader by default; approves, challenges on one named failed check with evidence, declares the evidence insufficient, or finds nothing broken (D-38) |
 | Reporter | state | facts, assumptions, the report narrative | what the on-call engineer needs to read and do |
 
 ### Confidence
@@ -148,7 +148,7 @@ P(h)   = exp(S(h)) / (Σ exp(S(j)) + exp(0.5))              0.5 = "none of the a
 ```
 
 A run is **conclusive** only when the top P ≥ 0.60, its margin over the runner-up (or "unexplained") is ≥ 0.25,
-no blocking contradiction is open, no rival with P ≥ 5% lacks direct evidence, and the critic approves. Otherwise
+no blocking contradiction is open, no rival with P ≥ 5% lacks direct evidence, and the verifier approves. Otherwise
 the report is inconclusive and must say which evidence would decide it.
 
 ### Reliability

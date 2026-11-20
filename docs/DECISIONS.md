@@ -32,8 +32,8 @@ what it costs. Newest last.
 | D-17 | DeepSeek tool calls that leak as raw `DSML` markup in message text are converted back into function calls by a chat middleware. | 25 of 98 live tasks failed this way; no official provider or library fix exists. | Model-specific adapter to maintain; it parses only complete invocations. |
 | D-18 | A hypothesis must name a service from the system-context catalogue. | The model invented "payments-service DB configuration" as a service. | Requires the catalogue (assumed current). |
 | D-19 | The root-cause service is where the cause originates, not where the symptom shows. Stated in the reasoning prompt and checked by the critic. | dev-02 repeatedly blamed the ETL that skipped rows instead of the service whose schema change caused it. | A prompt rule, not a guarantee. |
-| D-20 | The critic is told to be proportionate and is shown "round N of M". | It kept challenging conclusions already resting on direct evidence until the budget ran out. | A risk of approving too early, still gated by the computed checks. |
-| D-21 | The reasoning agent keeps 2–4 active hypotheses, labels evidence against rivals as well as for its favourite, and merges duplicates instead of restating. | Live runs produced 6–8 hypotheses, near-duplicates, and no contradicting labels. | None. |
+| D-20 | *(Superseded by D-38.)* The critic is told to be proportionate and is shown "round N of M". | It kept challenging conclusions already resting on direct evidence until the budget ran out. | A risk of approving too early, still gated by the computed checks. |
+| D-21 | *(Superseded by D-41.)* The reasoning agent keeps 2–4 active hypotheses, labels evidence against rivals as well as for its favourite, and merges duplicates instead of restating. | Live runs produced 6–8 hypotheses, near-duplicates, and no contradicting labels. | None. |
 | D-22 | `view_state` shows a 4-line excerpt of each evidence item, and `read_evidence` gives the full text. | With first lines only, the config diff showed as "2 commits, 2 files changed" and the actual change was never seen. | More tokens per state view. |
 
 ## Confidence, budgets and reporting

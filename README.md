@@ -5,8 +5,10 @@ metrics, traces, deployments, config and flag changes, tickets and past incident
 contradictory and missing data, and writes an evidence-backed report with ranked hypotheses, computed
 confidence, facts kept apart from assumptions, and an honest "inconclusive" when the evidence is not there.
 
+- **Three systems to compare**: this multi-agent system, a single-agent baseline and a `hybrid` (one
+  investigator with scoped workers and an independent verifier). See [EVAL_RESULTS.md](docs/EVAL_RESULTS.md).
 - **Seven agents**, each a real [A2A](https://a2a-protocol.org) 1.0 server: orchestrator, observability,
-  change & dependency, reconciler, reasoning, critic, reporter. Built on Microsoft Agent Framework (MAF).
+  change & dependency, reconciler, reasoning, verifier, reporter. Built on Microsoft Agent Framework (MAF).
 - **Every claim goes through a tool call.** A fact must cite evidence ids that a tool returned in this run;
   anything else is refused and the agent retries within a cap.
 - **Confidence is computed, not guessed**: the model labels evidence, a fixed function turns labels into
