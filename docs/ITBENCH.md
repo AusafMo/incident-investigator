@@ -1,34 +1,58 @@
 # ITBench-Lite sense check (unscored)
 
-Real telemetry from ITBench-Lite SRE snapshots (Apache-2.0), imported with `investigator itbench import`. One multi-agent run each; no tuning on this data.
+Real telemetry from four ITBench-Lite SRE snapshots (Apache-2.0), imported with `investigator itbench import` and
+run with `investigator itbench run 16 21 34 80 --systems multi-agent,single-agent,hybrid`. There is one run per
+system per scenario, and nothing was tuned on this data. A run "matches" when the service it names contains the
+fault entity's service from ITBench's ground truth. Per-system tables are in [`itbench/`](./itbench/).
 
-| Scenario | Injected fault | Verdict | Named service | Matches fault entity | Category | Tokens | Wall (s) |
-|---|---|---|---|---|---|---|---|
-| itb-016 | Change: QUOTE_ADDR environment variable set to incorrect port 0000 | inconclusive | frontend | no | bad_deploy | 1,046,484 | 707 |
-| itb-021 | Resource: Chaos Mesh stress injecting memory pressure on valkey-cart pods | inconclusive | load | no | demand_change | 861,688 | 633 |
-| itb-034 | Configuration: Password authentication enabled on valkey-cart service without updating car | inconclusive | load | no | demand_change | 1,005,284 | 701 |
-| itb-080 | Network: Chaos Mesh network partition blocking checkout pods from reaching Kafka | inconclusive | otel | no | telemetry_gap | 813,903 | 555 |
+## Results
 
-## What this shows
+| Scenario | Injected fault | Multi-agent | Single agent | Hybrid |
+|---|---|---|---|---|
+| itb-016 | `QUOTE_ADDR` on shipping set to `quote:0000` | ✓ shipping | ✓ shipping | ✓ shipping |
+| itb-021 | memory stress on valkey-cart | ✓ valkey-cart | ✓ valkey-cart | ✗ cart (inconclusive) |
+| itb-034 | password auth enabled on valkey-cart, cart not updated | ✗ cart (inconclusive) | ✗ cart | ✗ cart |
+| itb-080 | network partition between checkout and Kafka | ✗ frontend (inconclusive) | ✓ kafka | ✗ flagd (inconclusive) |
+| **Fault service named** | | **2/4** | **3/4** | **1/4** |
+| Tokens per run | | 1.09–1.69M | 0.28–0.45M | 0.43–1.08M |
+| Wall time per run | | 680–1100 s | 120–210 s | 180–930 s |
 
-**No confident wrong answers.** On real telemetry the system had never seen, all four runs ended inconclusive.
-The critic declined to approve weak leaders, and each report lists the evidence it lacked. That is the intended behaviour when evidence
-is insufficient.
+The single agent was the most accurate and the cheapest on real data. That matches the scored evaluation: the
+deciding step is correlating sources across one timeline, and that works best in one context.
 
-**But it found none of the four faults.** Three reasons, the first two caused by the import rather than the agents:
+## How the data got here
 
-1. **An import artefact created a decoy.** ITBench brings the whole namespace up from zero replicas minutes before
-   injecting the fault. The importer turned those scale-up events into deployment records, so every service looked
-   freshly deployed just before impact, and the agents chased bad-deploy and cold-start theories.
-2. **The deciding evidence was not imported.** Three faults are visible mainly in Kubernetes object specs (a wrong
-   port in an environment variable, password auth enabled on a cache) or in traces (a partition between checkout and
-   Kafka). Both were skipped for size: 44 MB and 460 MB per snapshot.
-3. **No system context.** ITBench has no service catalogue, so the topology had no dependency edges, and the agents
-   could not follow a symptom at the front end back to its origin.
+The first import found none of the four faults. Every run ended inconclusive, and correctly so, because the
+evidence was not in the agents' hands. The importer was fixed in two passes, using general rules only, never the
+answers:
 
-A service-name bug in the importer also turned `otel-collector` into `otel` and `load-generator` into `load`. It is
-fixed for future imports; these runs used the buggy names.
+1. **Missing data** (D-44):
+   - Kubernetes object specs are now imported as versions, and a Deployment whose pod template changed becomes a
+     real rollout with a diff.
+   - Scale-ups are now events, not deploys; they had produced 22–23 fake deploys per scenario.
+   - Topology edges come from trace parent/child spans and from client spans to known hosts. They give the
+     `checkout → kafka`, `shipping → quote` and `cart → valkey-cart` paths.
+   - Window spans are kept: all errors, plus 1 in 20 OK spans.
+   - New tools let agents find what alerts do not point at: fleet-wide `scan_metrics` / `scan_errors`, fuzzy
+     `find_services`, and Kubernetes `describe_object` / `object_changes`.
+   - Result: multi-agent 1/4 (`docs/itbench/multi-agent-pre-burst.md`).
+2. **A misleading impact time** (D-48):
+   - In 3 of 4 snapshots a lone, routine proxy error alert fires 13–17 minutes before the incident. Taking the
+     first alert as the impact start made the real change look like it came after the symptom. In 016 the agents
+     found `QUOTE_ADDR → quote:0000` and correctly rejected it on timing.
+   - The impact start is now the densest 10-minute alert burst, and object changes carry their real write time
+     rather than the time a 5-minute snapshot saw them.
 
-**What it would take.** Import scale-ups as cluster events rather than deployments. Add a Kubernetes connector for
-object specs and recent spec changes. Derive dependency edges from a trace sample. The system's behaviour
-(gathering evidence, refusing to over-claim) carried over to real data; what it lacked was the evidence itself.
+## What the misses show
+
+All three systems had the data for every fault. The remaining misses are about how the agents reasoned:
+
+- **itb-034 (all three systems).** The password was set inside the pod, so no spec change shows it. Even so, cart
+  logs "Wasn't able to connect to redis" 67 times, and the spec and topology say the store is valkey-cart. Every
+  system blamed cart. The multi-agent leader even read "cart's valkey-cart backend became unreachable" but filed
+  it under cart. This is the origin-versus-symptom error, and it is the most common failure across the project.
+- **itb-080 (multi-agent, hybrid).** Neither queried Kafka at all (0 of 40 tool calls each), despite the
+  `checkout → kafka` edge. The multi-agent system chased the front-end symptom, and the hybrid chased flagd. The
+  single agent targeted Kafka 6 times and found the broken broker metadata.
+- **itb-021 (hybrid).** Its worker correctly reported valkey-cart crash-looping from 17:53. The investigator still
+  spread its probability across three theories (0.18–0.21), never asked the verifier, and ran out of tool calls.

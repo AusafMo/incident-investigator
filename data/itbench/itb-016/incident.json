@@ -1,10 +1,10 @@
 {
   "id": "ITB-16",
-  "title": "RequestErrorRate on frontend-proxy",
+  "title": "RequestErrorRate on frontend",
   "severity": "SEV2",
   "description": "Alerts firing in the application namespace: RequestErrorRate on frontend-proxy: Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.02222222222222222); CPUThrottlingHigh on prometheus-kube-prometheus-kubelet: 28.45% throttling of CPU in namespace otel-demo for container frontend in pod frontend-675fd7b5c5-lmznt on cluster .; PendingPodsDetected on cluster: Pods in pending state in namespace otel-demo above 0 (current: 1); RequestErrorRate on frontend: Request error rate in service frontend in namespace otel-demo is above 0 (current: 1.3333333333333333); RequestErrorRate on checkout: Request error rate in service checkout in namespace otel-demo is above 0 (current: 0.8666666666666666); RequestErrorRate on shipping: Request error rate in service shipping in namespace otel-demo is above 0 (current: 0.8666666666666666)",
-  "impact_started_at": "2025-12-15T17:40:07.148307Z",
-  "declared_at": "2025-12-15T17:45:07.148307Z",
+  "impact_started_at": "2025-12-15T17:54:07.148307Z",
+  "declared_at": "2025-12-15T17:59:07.148307Z",
   "affected_services": [
     "frontend-proxy",
     "frontend",

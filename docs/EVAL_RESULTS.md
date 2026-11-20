@@ -1,5 +1,18 @@
 # Evaluation results
 
+Two rounds. **Round 1** compared the multi-agent system with a single-agent baseline (14 scenarios × 3 repeats).
+It found no accuracy gain, and a root-cause analysis ([RCA.md](./RCA.md)) traced the losses to the stop policy
+and to handoffs. **Round 2** tuned both systems, added a third system (`hybrid`) to test why, and re-ran
+everything once.
+
+**Conclusion of both rounds.** Accuracy is the same within noise for every architecture (0.86–0.89), and collaboration
+mainly adds cost. Incident investigation is a cross-source correlation problem: this change, at this time, explains
+that error two hops away. That reasoning needs the whole timeline in one context. Splitting it across peers loses
+detail at every handoff. Collaboration paid off only as a second look at the conclusion, never as parallel retrieval.
+On real ITBench telemetry the single agent was both the most accurate (3/4) and the cheapest.
+
+## Round 1: multi-agent vs single agent (3 repeats)
+
 **Setup**
 - **Scenarios:** 14 scored scenarios (`data/scenarios/sc-*`), each run 3 times on each system, giving 84 runs and no crashes.
 - **Model:** DeepSeek V4.1 Flash on BytePlus ModelArk, thinking enabled.
@@ -10,7 +23,7 @@
   budgets and fault seeds, but no orchestrator, specialists, reconciler, critic or A2A
   ([ARCHITECTURE.md](./ARCHITECTURE.md#single-agent-baseline)).
 
-## Headline
+### Headline
 
 | Metric | Multi-agent | Single-agent |
 |---|---|---|
@@ -31,7 +44,7 @@
 **In one sentence:** on this benchmark the multi-agent system is as accurate as a strong single agent that shares
 its scaffolding, not more accurate, and it costs about 4× the latency and 5× the output tokens.
 
-## Per scenario
+### Per scenario
 
 | Scenario | Expected | Multi-agent | Single-agent |
 |---|---|---|---|
@@ -53,7 +66,7 @@ its scaffolding, not more accurate, and it costs about 4× the latency and 5× t
 By mean score per scenario, multi-agent is better on 3 (sc-04, sc-06, sc-08), the single agent on 3 (sc-05,
 sc-07, sc-11), and they tie on 8.
 
-## What the runs show
+### What the runs show
 
 1. **Grounding comes from the gate, not from collaboration.** Both systems cite only evidence a tool returned
    (precision 1.000 across 84 runs) because both share the evidence gate. That gate turned out to be the strongest
@@ -84,7 +97,7 @@ sc-07, sc-11), and they tie on 8.
 7. **Variance is real.** Only 7 of 14 scenarios gave the same score on all three repeats for either system;
    multi-agent's per-repeat accuracy ranged from 0.71 to 0.86. A single run per system would not have supported any conclusion.
 
-## Caveats
+### Caveats
 
 - **Small benchmark, one model, authored scenarios.** 14 scenarios × 3 repeats is enough to see patterns, not
   enough to rank systems with confidence.
@@ -95,7 +108,7 @@ sc-07, sc-11), and they tie on 8.
   (`docs/eval/replay-proof/`: all 18 report fields reproduced with no API key).
 - **No LLM judge.** Grading is deterministic on structured reports. Free-text quality (summaries, actions) is not scored.
 
-## What would move the numbers
+### What would move the numbers (acted on in round 2)
 
 - **Tie the critic's approval to the computed checks after round 2.** If P ≥ 0.6, the margin holds and no
   contradiction is open, approve automatically unless the critic names a specific rival with direct evidence.
@@ -105,4 +118,93 @@ sc-07, sc-11), and they tie on 8.
 - **A "symptom vs origin" check in the baseline's prompt** would likely close part of its gap on sc-04 and sc-06. It
   is the part of the multi-agent design that paid off.
 
-See also: [ITBENCH.md](./ITBENCH.md) for an unscored run on real ITBench-Lite telemetry.
+## Round 2: tuning and a third system
+
+**What changed (both systems unless noted; [DECISIONS.md](./DECISIONS.md) D-38 to D-49)**
+- **Verifier instead of critic** (multi-agent):
+  - approve by default
+  - challenge only on one named failed check, with evidence
+  - declare the evidence insufficient when no source can decide
+  - no repeated or final-round challenges
+  - a 4th round only when the last one made progress
+- **Convergence** (multi-agent): a falsifier and a next test with every ranking; at most 3 active hypotheses from
+  round 2.
+- **New tools**: fleet-wide `scan_metrics` / `scan_errors`, fuzzy `find_services`, Kubernetes `describe_object` /
+  `object_changes`.
+- **Playbook prompts**: change-first triage, RED/USE, IS/IS-NOT, falsification, decision-first answers. The
+  single agent got the same method plus the verifier's six checks as a self-check.
+- **Fixes found on scored scenarios**, structural and disclosed:
+  - explicit task budgets (D-46)
+  - `no_incident` allowed over expected demand (D-47)
+  - category by what changed, not how it shipped (D-45, found on development scenarios)
+- **`hybrid`, a third system** (D-49; [ARCHITECTURE.md](./ARCHITECTURE.md#hybrid-one-context-scoped-workers-independent-verifier)):
+  - the single agent's investigator, holding the whole investigation in one context
+  - plus `delegate` (scoped deep dives by the observability or change worker over A2A)
+  - plus `verify` (the independent verifier; only its approval allows a conclusive report)
+
+**Batches** (one repeat each, thinking enabled, the same caps as round 1):
+- single agent: `docs/eval/tuned/`
+- multi-agent: `docs/eval/tuned-v2/`, re-run after D-46/D-47; the single agent's code did not change between the two
+- hybrid: `docs/eval/hybrid/`
+
+### Headline
+
+| Metric | Multi-agent | Single agent | Hybrid |
+|---|---|---|---|
+| **Root-cause accuracy** | **0.86** | **0.89** | **0.86** |
+| Outcomes | 8 MATCH, 4 PARTIAL, 2 PASS | 9 MATCH, 3 PARTIAL, 2 PASS | 9 MATCH, 2 PARTIAL, 1 MISMATCH, 2 PASS |
+| Causal-chain coverage | 0.72 | 0.86 | 0.78 |
+| Evidence grounding | 1.000 | 1.000 | 1.000 |
+| Key-evidence recall | 0.88 | 0.79 | 0.83 |
+| Tool calls per run | 26.9 | 30.8 | 36.3 |
+| Model calls per run | 72.1 | 20.9 | 41.6 |
+| Input tokens per run (cached) | 618k (510k) | 241k (225k) | 424k (375k) |
+| Output tokens per run | 88k | 16k | 35k |
+| Latency per run | 499 s | 111 s | 247 s |
+
+### Per scenario
+
+| Scenario | Multi-agent | Single agent | Hybrid |
+|---|---|---|---|
+| sc-01, 02, 03, 04, 08, 09, 11 | MATCH ×7 | MATCH ×7 | MATCH ×7 |
+| sc-05 memory vs noisy neighbour | MATCH | MATCH | MISMATCH |
+| sc-06 quota behind a ticket | PARTIAL | PARTIAL | PARTIAL |
+| sc-07 certificate expiry | PARTIAL | PARTIAL | PARTIAL |
+| sc-10 clock skew | PARTIAL | MATCH | MATCH |
+| sc-12 telemetry gap | PARTIAL | PARTIAL | **MATCH** |
+| sc-13 false alarm | PASS | PASS | PASS |
+| sc-14 genuinely inconclusive | PASS | PASS | PASS |
+
+### What round 2 shows
+
+1. **Tuning fixed the stop policy.** On sc-05, sc-09 and sc-13 the multi-agent system moved from MISMATCH,
+   PARTIAL and FAIL to MATCH, MATCH and PASS. Approvals now come in round 1 or 2 when the gate passes.
+   Latency per run held at about 500 s.
+2. **The verifier can still overreach.** On sc-07 and sc-10 the multi-agent leader was right, but the verifier
+   declared the evidence insufficient. It asked for data no source holds: the certificate's x509 dates and the
+   chrony journal. The hybrid's sc-05 is the same failure from the other side: one open contradiction blocked
+   approval three times until the tool budget ran out.
+3. **Every remaining multi-agent loss happened at a handoff, not in retrieval.** Its key-evidence recall is the
+   highest of the three (0.88). It found the data and then lost the thread between agents.
+4. **The hybrid keeps one context and checks once.** It matched the single agent on accuracy at 1.8× the tokens.
+   It delegated sparingly (25 deep dives in 14 runs) and usually needed one verification. It was the only system
+   to get sc-12: the verifier pushed it from "a config change" to "a telemetry gap caused by a config change".
+5. **What collaboration is worth here.** A second look sometimes helps: sc-12 for the hybrid, sc-09 and sc-13
+   for the multi-agent system. Splitting the theory across peers never helped. Specialists retrieved slightly more
+   evidence but used it no better.
+
+### Caveats
+
+- **Noise.** These are single repeats. One PARTIAL moves the mean by 0.036. Round 1 showed per-repeat swings of
+  0.15 for the same system, so the three systems are indistinguishable on accuracy, and the conclusion rests on
+  cost and on the failure analysis.
+- **Fixes found on scored scenarios.** D-46 and D-47 came from scored runs. Both are structural and not tied to a
+  scenario's content, but they are disclosed.
+- **Scale.** Every scenario fits in one context window. The argued benefit of workers at production scale is
+  compression: a worker reads 10,000 log lines and returns 5. This benchmark cannot measure that.
+
+### Real telemetry (ITBench-Lite, unscored)
+
+Fault service named: multi-agent 2/4, **single agent 3/4**, hybrid 1/4. The single agent was also the cheapest,
+at 0.28–0.45M tokens against 1.1–1.7M for the multi-agent system. Details: [ITBENCH.md](./ITBENCH.md).
+

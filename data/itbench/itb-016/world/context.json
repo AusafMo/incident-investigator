@@ -182,87 +182,87 @@
   "baselines": {
     "accounting": {
       "cpu_cores": 0.005,
-      "memory_working_set_mib": 124.467
+      "memory_working_set_mib": 129.122
     },
     "ad": {
-      "cpu_cores": 0.007,
-      "memory_working_set_mib": 334.529
+      "cpu_cores": 0.006,
+      "memory_working_set_mib": 337.187
     },
     "cart": {
-      "cpu_cores": 0.012,
-      "memory_working_set_mib": 54.374
+      "cpu_cores": 0.011,
+      "memory_working_set_mib": 54.601
     },
     "checkout": {
       "cpu_cores": 0.005,
-      "memory_working_set_mib": 12.425
+      "memory_working_set_mib": 12.585
     },
     "currency": {
       "cpu_cores": 0.003,
-      "memory_working_set_mib": 2.943
+      "memory_working_set_mib": 2.948
     },
     "email": {
       "cpu_cores": 0.004,
-      "memory_working_set_mib": 49.119
+      "memory_working_set_mib": 49.115
     },
     "flagd": {
-      "cpu_cores": 0.004,
-      "memory_working_set_mib": 165.983
+      "cpu_cores": 0.003,
+      "memory_working_set_mib": 174.506
     },
     "fraud-detection": {
-      "cpu_cores": 0.011,
-      "memory_working_set_mib": 333.628
+      "cpu_cores": 0.008,
+      "memory_working_set_mib": 335.782
     },
     "frontend": {
-      "cpu_cores": 0.05,
-      "memory_working_set_mib": 115.994
+      "cpu_cores": 0.049,
+      "memory_working_set_mib": 118.576
     },
     "frontend-proxy": {
       "cpu_cores": 0.012,
-      "memory_working_set_mib": 19.322
+      "memory_working_set_mib": 19.317
     },
     "image-provider": {
       "cpu_cores": 0.001,
-      "memory_working_set_mib": 4.873
+      "memory_working_set_mib": 4.882
     },
     "kafka": {
-      "cpu_cores": 0.019,
-      "memory_working_set_mib": 536.604
+      "cpu_cores": 0.016,
+      "memory_working_set_mib": 562.124
     },
     "load-generator": {
       "cpu_cores": 0.042,
-      "memory_working_set_mib": 70.744
+      "memory_working_set_mib": 71.045
     },
     "otel-collector": {
       "cpu_cores": 0.046,
-      "memory_working_set_mib": 109.758
+      "memory_working_set_mib": 109.96
     },
     "payment": {
       "cpu_cores": 0.007,
-      "memory_working_set_mib": 95.479
+      "memory_working_set_mib": 98.349
     },
     "postgresql": {
       "cpu_cores": 0.003,
-      "memory_working_set_mib": 39.85
+      "memory_working_set_mib": 39.94
     },
     "product-catalog": {
       "cpu_cores": 0.008,
-      "memory_working_set_mib": 12.484
+      "memory_working_set_mib": 12.387
     },
     "quote": {
       "cpu_cores": 0.002,
-      "memory_working_set_mib": 17.072
+      "memory_working_set_mib": 17.8
     },
     "recommendation": {
-      "cpu_cores": 0.011,
-      "memory_working_set_mib": 39.841
+      "cpu_cores": 0.012,
+      "memory_working_set_mib": 40.02
     },
     "shipping": {
       "cpu_cores": 0.001,
-      "memory_working_set_mib": 3.222
+      "memory_working_set_mib": 3.252
     },
     "valkey-cart": {
       "cpu_cores": 0.002,
-      "memory_working_set_mib": 3.504
+      "memory_working_set_mib": 3.614
     }
   },
   "runbooks": {}
