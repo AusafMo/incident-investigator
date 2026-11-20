@@ -43,6 +43,8 @@ WORKER_CALLS = 8
 def collaboration_tools(ctx: RunContext, runtime: AgentRuntime) -> list:
     st = ctx.state
     verifications = 0
+    # No extension round here: the last verification must decide (an unset round_start_leader made one look earned).
+    ctx.extension_used = True
 
     def task(agent: str, purpose: str) -> Task:
         return st.tasks.add(Task(id=st.tasks.new_id(st.round, agent), agent=agent, round=st.round, purpose=purpose))

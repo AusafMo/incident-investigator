@@ -52,3 +52,26 @@ async def test_verification_is_capped_and_insufficient_is_reported(tmp_path):
         assert ctx.state.round == n + 1
     with pytest.raises(GateError, match="maximum"):
         await t["verify"]()
+
+
+async def test_the_last_verification_must_decide(tmp_path):
+    from incident_investigator.application.tools import state_tools
+
+    ctx = await ctx_with_strong_leader(tmp_path)
+    collaboration_tools(ctx, StubRuntime(lambda i: None))
+    ctx.state.round = MAX_VERIFICATIONS
+    verdict = {f.__name__: f for f in state_tools(ctx, "critic", {"submit_verdict"})}["submit_verdict"]
+    with pytest.raises(GateError, match="final round"):
+        verdict("challenge", "H1", failed_check="rival", evidence_ids=["ev:met-22222222"], gap="rival untested",
+                question="Is payments-db slow?", refutes_if="slow queries", ask="observability")
+
+
+async def test_a_conclusive_claim_without_approval_is_downgraded(tmp_path):
+    from incident_investigator.application.report_builder import build_report
+
+    ctx = await ctx_with_strong_leader(tmp_path)
+    narrative = {"summary": "Pool size cut.", "verdict": "conclusive", "causal_chain": ["config", "pool", "errors"],
+                 "actions": [], "missing_evidence": [], "ruled_out": [], "not_checked": [], "lessons": []}
+    assert build_report(ctx.state, system="hybrid", narrative=narrative, termination_reason="t").verdict == "inconclusive"
+    ctx.state.critic_approved = True
+    assert build_report(ctx.state, system="hybrid", narrative=narrative, termination_reason="t").verdict == "conclusive"
