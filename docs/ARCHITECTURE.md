@@ -169,3 +169,70 @@ the report is inconclusive and must say which evidence would decide it.
 One MAF agent with the same data tools, state tools, evidence gate, confidence function, report tool, budgets
 and fault seeds, but no orchestrator, specialists, reconciler, critic or A2A. The comparison therefore isolates
 the effect of collaboration.
+
+## Knowledge base
+
+A document store in the MongoDB idiom (`infrastructure/knowledge/store.py`), stubbed as one JSON file per
+collection with file locks. It can be replaced by `pymongo`, a light Postgres table or a hosted memory service
+without touching agents.
+
+| Collection | Holds | Written by | Read through |
+|---|---|---|---|
+| `services` | owner, tier, repo, dependencies, baselines, SLO, runbook | knowledge sync (stub: the scenario's system context) | `get_topology`, `get_baselines` |
+| `investigations` | symptoms, root cause, key facts, actions, status (`known_cause` / `open` / `historical`) | each finished run (only critic-approved conclusive runs become `known_cause`) | `similar_incidents` |
+| `lessons` | short reusable notes per service | the reporter, via `submit_report` | `similar_incidents` |
+
+Containment: with `KB_DIR` unset, and always during evaluation, each run gets its own read-only copy seeded from
+its scenario, so one scored run can never learn another's answer. History stays a hint (reliability 0.4) whatever
+its source.
+
+## Scaling to many replicas
+
+```mermaid
+flowchart LR
+  subgraph API["Console replicas (stateless)"]
+    C1[console] --- C2[console]
+  end
+  Q[(Run queue<br/>leases)]
+  subgraph Workers["Worker replicas"]
+    W1[worker] --- W2[worker] --- W3[worker]
+  end
+  S[(Run store<br/>events · checkpoints · reports)]
+  KB[(Knowledge base)]
+  subgraph AgentPool["Agent services (A2A over HTTP, optional)"]
+    A1[observability] --- A2[change] --- A3[reasoning] --- A4[critic]
+  end
+  C1 -- enqueue --> Q
+  W1 & W2 & W3 -- "claim / renew / complete" --> Q
+  W1 & W2 & W3 -- "append events, checkpoint each round" --> S
+  W1 & W2 & W3 <--> KB
+  W1 & W2 & W3 -. "A2A intents" .-> AgentPool
+  C1 & C2 -- "tail events (SSE)" --> S
+```
+
+**Built (single host, file-backed stubs):**
+- **One owner per run.** The orchestrator loop is stateful, so a run is leased by exactly one worker at a time
+  (`infrastructure/queue.py`). Leases are renewed every third of their length, and a worker that loses its lease stops
+  reporting completion.
+- **Checkpoint and resume.** At every round boundary the shared state (ledger, hypotheses, labels, tasks, budgets)
+  and the orchestrator's pending challenge are saved atomically. If a worker dies, the lease expires and the next
+  claim resumes the run at the next round. Every id is content-derived, so re-running a round rewrites the same
+  evidence and facts instead of duplicating them. Event numbering continues across workers.
+- **Stateless consoles.** The console tails `events.jsonl` for runs owned by other processes, so any number of
+  console replicas can serve the same runs.
+- **Commands:** `investigator enqueue <scenarios…>` and `investigator worker [--forever]`. Run as many workers as
+  needed.
+
+**Designed, not built:**
+| Concern | Production choice | Why it is easy here |
+|---|---|---|
+| Queue across hosts | Redis streams with consumer groups, SQS with visibility timeouts, or Postgres `FOR UPDATE SKIP LOCKED` | The same five queue methods (enqueue, claim, renew, complete, fail) |
+| Run store across hosts | Object storage for logs and reports, plus a document store for checkpoints | Checkpoints are one JSON document per run |
+| Live events across hosts | Redis pub/sub or NATS, with the log as the durable copy | Consoles already read an append-only stream |
+| Agents as separate services | Each A2A server deployed and scaled on its own; workers call them over HTTP | Agents already speak A2A 1.0; only the transport changes from in-process ASGI to URLs |
+| Shared circuit breakers | `purgatory`'s Redis backend | Breakers are already keyed by source |
+| Provider rate limits | A token bucket per LLM provider shared by all workers | All model calls go through one client factory |
+| Knowledge base | MongoDB (`pymongo` async) with a `$text` or vector index | The store contract is already Mongo-shaped |
+
+Limitations of the stubs: file locks only coordinate processes on one host, and fault-injection counters in the
+synthetic upstreams restart when a run resumes.
