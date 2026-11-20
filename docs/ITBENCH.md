@@ -10,7 +10,8 @@ category class. Data: `docs/itbench/sample-itb/grades.jsonl`.
 | Set | Single | Single + verifier | Hybrid | Multi-agent |
 |---|---|---|---|---|
 | 11 new: strict | 5 | 3 | 5 | 5 |
-| 11 new: names the service the flag acts on (excludes the trivial "flagd" floor) | 2 | 3 | 3 | 3 |
+| 11 new: names the service the flag acts on, any verdict (excludes the trivial "flagd" floor) | 2 | 3 | 3 | 3 |
+| 11 new: the same, strictly (conclusive, matching category) | 2 | 0 | 2 | 2 |
 | 11 new: concluded | 5 | 7 | 8 | 8 |
 | 4 contaminated (016, 021, 034, 080): strict | 3 | 2 | 2 | 1 |
 | Tokens per run | 564k | 682k | 722k | 1,212k |
@@ -22,7 +23,7 @@ Two floors put these numbers in context:
 
 The imported impact time precedes the injected change in about half of the new scenarios (A6), which pushes every
 arm towards rejecting the real cause on timing. **Reading:** on real telemetry no architecture is reliable, and none
-is better than the others. Naming the right affected service is 2-3 in 11 for every arm, while the multi-agent
+is better than the others. Strictly naming the right affected service is 0-2 in 11 for every arm, while the multi-agent
 system costs about twice the tokens.
 
 ---
