@@ -4,17 +4,22 @@ Unscored. It answers one question: does the system hold up on telemetry it was n
 
 Import (streamed; raw files are never stored):
     alerts           app-namespace alerts become the incident (earliest firing time = impact start)
-    k8s events       become logs of service "kubernetes"; ScalingReplicaSet events become deployment records
+    k8s events       become logs of service "kubernetes" (scale-ups and restarts stay events, not deploys)
+    k8s objects      summarised specs (Deployments, Services, ConfigMaps, Secret keys, NetworkPolicies, quotas)
+                     become object versions; a Deployment whose pod template changed becomes a rollout
+                     (a deployment record plus a diff readable with compare_versions)
     otel logs        WARN/ERROR kept, INFO sampled 1 in 100, load generator dropped, capped
+    otel traces      parent/child spans across services and client spans to known hosts become topology
+                     edges; spans in the incident window become trace records (errors kept, OK sampled)
     pod metrics      memory, CPU, restarts and network errors, aggregated per minute per pod
-Not imported: traces (460 MB each), Kubernetes object specs. Anything mentioning the chaos-injection tool is
-dropped, since it would name the fault. ITBench has no deploy diffs, tickets or postmortems, so those tools
-return no data. Source: https://huggingface.co/datasets/ibm-research/ITBench-Lite (Apache-2.0).
+Anything mentioning the chaos-injection tool is dropped, since it would name the fault. ITBench has no
+tickets or postmortems, so those tools return no data.
+Source: https://huggingface.co/datasets/ibm-research/ITBench-Lite (Apache-2.0).
 """
 
 import ast
 import csv
-import io
+import hashlib
 import json
 import re
 import sys
@@ -38,6 +43,12 @@ KEEP_METRICS = {
     "container_network_transmit_errors_total": ("network_transmit_errors_per_min", 60.0, True),
 }
 HOUSEKEEPING_ALERTS = {"InfoInhibitor", "Watchdog"}
+OBJECT_KINDS = {"Deployment", "StatefulSet", "DaemonSet", "Service", "ConfigMap", "Secret", "NetworkPolicy",
+                "ResourceQuota", "LimitRange", "HorizontalPodAutoscaler", "PodDisruptionBudget"}
+SPAN_ATTRIBUTES = ("rpc.service", "rpc.method", "rpc.grpc.status_code", "http.request.method", "http.route",
+                   "http.response.status_code", "server.address", "server.port", "peer.service", "db.system",
+                   "messaging.system", "messaging.destination.name", "app.product.id", "exception.type")
+MAX_SPANS = 15000
 _LEVELS = {"INFORMATION": "INFO", "INFORMATIONAL": "INFO", "WARNING": "WARN", "CRITICAL": "ERROR", "FATAL": "ERROR"}
 # Kubernetes hash suffixes contain a digit; plain words such as "collector" or "generator" must survive.
 _POD_SUFFIX = re.compile(r"-(?=[a-z0-9]*\d)[a-z0-9]{8,10}-[a-z0-9]{5}$|-(?=[a-z0-9]*\d)[a-z0-9]{5}$")
@@ -72,6 +83,141 @@ def _rows(client: httpx.Client, path: str):
     for row in csv.reader(lines, delimiter="\t"):
         if len(row) == len(header):
             yield dict(zip(header, row))
+
+
+def _summarise(obj: dict) -> dict | None:
+    """The parts of an object that can explain a fault, without status, managed fields or other churn."""
+    kind, spec = obj.get("kind"), obj.get("spec") or {}
+    if kind in ("Deployment", "StatefulSet", "DaemonSet"):
+        pod = (spec.get("template") or {}).get("spec") or {}
+        containers = {}
+        for c in pod.get("containers", []):
+            env = {}
+            for e in c.get("env", []):
+                ref = e.get("valueFrom") or {}
+                src = ref.get("secretKeyRef") or ref.get("configMapKeyRef") or ref.get("fieldRef") or {}
+                env[e["name"]] = str(e.get("value", "")) if "value" in e else f"<from {src.get('name') or src.get('fieldPath', 'ref')}>"
+            containers[c["name"]] = {"image": c.get("image"), "env": env, "resources": c.get("resources", {}),
+                                     "ports": [p.get("containerPort") for p in c.get("ports", [])],
+                                     "args": c.get("args", []), "command": c.get("command", [])}
+        return {"replicas": spec.get("replicas"), "containers": containers,
+                "node_selector": pod.get("nodeSelector", {}), "service_account": pod.get("serviceAccountName")}
+    if kind == "Service":
+        return {"type": spec.get("type"), "selector": spec.get("selector", {}),
+                "ports": [{"port": p.get("port"), "target": p.get("targetPort"), "name": p.get("name")}
+                          for p in spec.get("ports", [])]}
+    if kind == "ConfigMap":
+        return {"data": {k: str(v)[:300] for k, v in (obj.get("data") or {}).items()}}
+    if kind == "Secret":
+        return {"keys": sorted((obj.get("data") or {}).keys())}
+    return spec or None
+
+
+def _objects(client: httpx.Client, base: str, until: datetime) -> list[dict]:
+    """Distinct versions of each object in the app namespace, oldest first."""
+    last: dict[tuple[str, str], dict] = {}
+    versions = []
+    for row in _rows(client, f"{base}/k8s_objects_raw.tsv"):
+        try:
+            body = json.loads(row["Body"])
+        except (json.JSONDecodeError, KeyError):
+            continue
+        obj = body.get("object", body) if isinstance(body, dict) else {}
+        meta = obj.get("metadata") or {}
+        if (obj.get("kind") not in OBJECT_KINDS or meta.get("namespace") != NAMESPACE
+                or "chaos" in json.dumps(obj).lower()):
+            continue
+        at = _ts(row["Timestamp"])
+        if at > until:
+            continue
+        spec = _summarise(obj)
+        if spec is None:
+            continue
+        key = (obj["kind"], meta["name"])
+        if last.get(key) == spec:
+            continue
+        last[key] = spec
+        versions.append({"kind": key[0], "name": key[1], "at": _iso(at), "spec": spec})
+    return sorted(versions, key=lambda v: v["at"])
+
+
+def _rollouts(versions: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Deployments whose pod template changed (a real rollout, not a scale), as deploy records and diffs."""
+    from incident_investigator.infrastructure.connectors.infrastructure.kubernetes import (
+        diff_lines,
+    )
+
+    deployments, comparisons, seen = [], [], {}
+    for v in versions:
+        if v["kind"] not in ("Deployment", "StatefulSet", "DaemonSet"):
+            continue
+        prev = seen.get(v["name"])
+        seen[v["name"]] = v
+        if prev is None or prev["spec"]["containers"] == v["spec"]["containers"]:
+            continue
+        n = sum(1 for d in deployments if d["service"] == v["name"])
+        base_ref = f"{v['name']}-r{n}" if n else f"{v['name']}-observed"
+        head_ref = f"{v['name']}-r{n + 1}"
+        at = _ts(v["at"])
+        lines = diff_lines(prev["spec"]["containers"], v["spec"]["containers"])
+        deployments.append({"id": len(deployments) + 1, "service": v["name"], "ref": head_ref,
+                            "sha": hashlib.sha1(head_ref.encode()).hexdigest()[:10], "created_at": _iso(at), "creator": "kubernetes",
+                            "description": f"pod template changed ({len(lines)} lines); previous {base_ref}",
+                            "statuses": [{"state": "in_progress", "at": _iso(at)},
+                                         {"state": "success", "at": _iso(at + timedelta(minutes=1))}]})
+        comparisons.append({"service": v["name"], "base": base_ref, "head": head_ref,
+                            "files": [{"filename": f"k8s/{v['kind'].lower()}/{v['name']}.yaml",
+                                       "patch": "\n".join(lines)}],
+                            "commits": [{"sha": deployments[-1]["sha"], "message": "pod template update"}]})
+    return deployments, comparisons
+
+
+def _traces(client: httpx.Client, base: str, t0: datetime, t1: datetime,
+            hosts: set[str]) -> tuple[dict[str, set[str]], list[dict]]:
+    """Caller -> callee edges from the whole file, and the window's spans (errors kept, OK sampled 1 in 20)."""
+    service_of_span: dict[str, str] = {}
+    child_of: list[tuple[str, str]] = []
+    edges: dict[str, set[str]] = defaultdict(set)
+    spans, ok_seen = [], 0
+    for row in _rows(client, f"{base}/otel_traces_raw.tsv"):
+        svc = row.get("ServiceName", "")
+        if not svc or svc == "load-generator" or "chaos" in row.get("SpanName", "").lower():
+            continue
+        service_of_span[row["SpanId"]] = svc
+        if row.get("ParentSpanId"):
+            child_of.append((row["ParentSpanId"], svc))
+        kind = row.get("SpanKind", "")
+        attrs_raw = row.get("SpanAttributes", "")
+        if kind in ("Client", "Producer") and attrs_raw:
+            for key in ("server.address", "peer.service", "net.peer.name", "messaging.system", "db.system"):
+                m = re.search(rf"'{re.escape(key)}': '([^']+)'", attrs_raw)
+                host = m.group(1).split(":")[0].split(".")[0] if m else ""
+                if host in hosts and host != svc:
+                    edges[svc].add(host)
+        at = _ts(row["Timestamp"])
+        if not t0 <= at <= t1 or len(spans) >= MAX_SPANS:
+            continue
+        error = row.get("StatusCode") == "Error"
+        if not error:
+            ok_seen += 1
+            if ok_seen % 20:
+                continue
+        try:
+            attrs = ast.literal_eval(attrs_raw) if attrs_raw else {}
+        except (ValueError, SyntaxError):
+            attrs = {}
+        keep = {k: str(attrs[k])[:120] for k in SPAN_ATTRIBUTES if k in attrs}
+        if error and row.get("StatusMessage"):
+            keep["status.message"] = row["StatusMessage"][:300]
+        spans.append({"trace_id": row["TraceId"], "span_id": row["SpanId"], "ts": _iso(at), "service": svc,
+                      "operation": row.get("SpanName", "")[:120],
+                      "duration_ms": round(int(row.get("Duration") or 0) / 1e6, 3),
+                      "status": "error" if error else "ok", "attributes": keep})
+    for parent, child in child_of:
+        caller = service_of_span.get(parent)
+        if caller and caller != child:
+            edges[caller].add(child)
+    return edges, spans
 
 
 def import_scenario(n: int, client: httpx.Client | None = None) -> Path:
@@ -111,8 +257,8 @@ def import_scenario(n: int, client: httpx.Client | None = None) -> Path:
     impact = alerts[0]["at"]
     t0, t1 = impact - timedelta(minutes=30), impact + timedelta(minutes=30)
 
-    # Kubernetes events -> logs + deployments
-    logs, deployments = [], []
+    # Kubernetes events -> logs
+    logs = []
     for row in _rows(client, f"{base}/k8s_events_raw.tsv"):
         try:
             obj = json.loads(row["Body"]).get("object", {})
@@ -127,13 +273,6 @@ def import_scenario(n: int, client: httpx.Client | None = None) -> Path:
         msg = f"k8s {obj.get('reason')}: {obj.get('message', '')} ({inv.get('kind')}/{inv.get('name')})"
         logs.append({"ts": _iso(at), "service": "kubernetes", "level": "WARN" if obj.get("type") == "Warning" else "INFO",
                      "message": msg[:500], "labels": {"object": service_of(inv.get("name", ""))}})
-        if obj.get("reason") == "ScalingReplicaSet" and inv.get("kind") == "Deployment" and "Scaled up" in obj.get("message", ""):
-            rs = re.search(r"replica set (\S+)", obj["message"])
-            deployments.append({"id": len(deployments) + 1, "service": inv["name"], "ref": rs.group(1) if rs else "unknown",
-                                "sha": (rs.group(1)[-10:] if rs else "0" * 10), "created_at": _iso(at),
-                                "creator": "kubernetes", "description": obj["message"][:200],
-                                "statuses": [{"state": "in_progress", "at": _iso(at)},
-                                             {"state": "success", "at": _iso(at + timedelta(minutes=1))}]})
 
     # OTel logs
     kept, info_seen = 0, 0
@@ -190,7 +329,13 @@ def import_scenario(n: int, client: httpx.Client | None = None) -> Path:
             metrics.append({"metric": out_name, "labels": {"service": svc, "pod": pod},
                             "points": [[_iso(t), round(v * scale, 4)] for t, v in ordered]})
 
-    services = sorted({m["labels"]["service"] for m in metrics} | {l["service"] for l in logs if l["service"] != "kubernetes"})
+    objects = _objects(client, base, t1)
+    deployments, comparisons = _rollouts(objects)
+    workloads = {o["name"] for o in objects if o["kind"] in ("Deployment", "StatefulSet", "DaemonSet", "Service")}
+    services = sorted({m["labels"]["service"] for m in metrics} | {l["service"] for l in logs if l["service"] != "kubernetes"}
+                      | workloads)
+    edges, spans = _traces(client, base, t0, t1, set(services))
+    services = sorted(set(services) | {sp["service"] for sp in spans} | set(edges))
     baselines = defaultdict(dict)
     for m in metrics:
         early = [v for t, v in m["points"] if _ts(t) < impact - timedelta(minutes=5)]
@@ -210,11 +355,13 @@ def import_scenario(n: int, client: httpx.Client | None = None) -> Path:
         "alerts": [{"name": a["name"], "service": a["service"], "fired_at": _iso(a["at"]), "summary": a["summary"][:300]}
                    for a in alerts[:10]], "reports": [], "error_signature": None}, indent=2))
     (world / "context.json").write_text(json.dumps({
-        "services": [{"name": s, "owner": "otel-demo", "tier": 2, "repo": f"otel-demo/{s}", "depends_on": []} for s in services],
+        "services": [{"name": s, "owner": "otel-demo", "tier": 2, "repo": f"otel-demo/{s}",
+                      "depends_on": sorted(edges.get(s, set()))} for s in services],
         "slos": {}, "baselines": baselines, "runbooks": {}}, indent=2))
-    for name, rows in (("logs.jsonl", logs), ("metrics.jsonl", metrics), ("deployments.jsonl", deployments)):
+    for name, rows in (("logs.jsonl", logs), ("metrics.jsonl", metrics), ("deployments.jsonl", deployments),
+                       ("comparisons.jsonl", comparisons), ("objects.jsonl", objects), ("spans.jsonl", spans)):
         (world / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
-    for name in ("spans.jsonl", "comparisons.jsonl", "flags.jsonl", "tickets.jsonl", "incidents.jsonl"):
+    for name in ("flags.jsonl", "tickets.jsonl", "incidents.jsonl"):
         (world / name).write_text("")
     (world / "faults.json").write_text("[]")
     answers = OUT / "answers"

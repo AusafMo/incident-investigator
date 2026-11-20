@@ -19,6 +19,7 @@ from incident_investigator.infrastructure.connectors.change.github import (
     GitHubDeploymentsConnector,
 )
 from incident_investigator.infrastructure.connectors.external.web import WebSearchConnector
+from incident_investigator.infrastructure.connectors.infrastructure.kubernetes import KubernetesConnector
 from incident_investigator.infrastructure.connectors.knowledge.context import (
     ContextConnector,
     KnowledgeContextConnector,
@@ -45,11 +46,12 @@ class DataPlane:
     context: ContextConnector
     history: IncidentHistoryConnector
     web: WebSearchConnector
+    kubernetes: KubernetesConnector
     _clients: list[httpx.AsyncClient] = field(default_factory=list)
 
     def connectors(self) -> list[Connector]:
         return [self.metrics, self.logs, self.traces, self.deploys, self.diffs, self.flags, self.tickets,
-                self.context, self.history, self.web]
+                self.context, self.history, self.web, self.kubernetes]
 
     async def aclose(self) -> None:
         for client in self._clients:
@@ -97,5 +99,6 @@ def build_data_plane(
         history=KnowledgeHistoryConnector(fixtures, kb=kb, **common) if kb else IncidentHistoryConnector(fixtures, **common),
         web=WebSearchConnector(fixtures, mcp_url=web_mcp_url, max_searches=web_searches, mode=mode,
                                store_dir=store_dir, **common),
+        kubernetes=KubernetesConnector(fixtures, **common),
         _clients=clients,
     )

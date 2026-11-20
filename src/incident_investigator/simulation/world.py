@@ -18,7 +18,7 @@ Ground truth is never stored here.
 import json
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -126,7 +126,16 @@ class Context(BaseModel):
     runbooks: dict[str, str] = Field(default_factory=dict)
 
 
-FaultSource = Literal["metrics", "logs", "traces", "deploys", "compare", "flags", "tickets", "incidents", "context"]
+class ObjectVersion(BaseModel):
+    """One observed version of a Kubernetes object (a summarised spec), for describe and diff tools."""
+    kind: str
+    name: str
+    at: datetime
+    spec: dict[str, Any]
+
+
+FaultSource = Literal["metrics", "logs", "traces", "deploys", "compare", "flags", "tickets", "incidents", "context",
+                      "kubernetes"]
 
 
 class FaultRule(BaseModel):
@@ -151,6 +160,7 @@ class World(BaseModel):
     flags: list[FlagChange] = Field(default_factory=list)
     tickets: list[Ticket] = Field(default_factory=list)
     incidents: list[PastIncident] = Field(default_factory=list)
+    objects: list[ObjectVersion] = Field(default_factory=list)
     faults: list[FaultRule] = Field(default_factory=list)
 
     @classmethod
@@ -177,6 +187,7 @@ class World(BaseModel):
             flags=jsonl("flags.jsonl"),
             tickets=jsonl("tickets.jsonl"),
             incidents=jsonl("incidents.jsonl"),
+            objects=jsonl("objects.jsonl"),
             faults=faults,
         )
 

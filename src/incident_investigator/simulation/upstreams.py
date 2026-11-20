@@ -30,7 +30,7 @@ BASE_URLS = {
 }
 
 _SELECTOR = re.compile(r'^\s*([a-zA-Z_:][a-zA-Z0-9_:]*)?\s*(?:\{(.*)\})?\s*$')
-_MATCHER = re.compile(r'\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*"([^"]*)"\s*')
+_MATCHER = re.compile(r'\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*(=~|!~|!=|=)\s*"([^"]*)"\s*')
 _LOG_FILTER = re.compile(r'\s*(\|=|!=|\|~|!~)\s*"((?:[^"\\]|\\.)*)"')
 
 
@@ -44,16 +44,32 @@ def parse_time(value: str) -> datetime:
     return datetime.fromtimestamp(number, UTC)
 
 
-def _matchers(body: str | None) -> dict[str, str]:
+class Matchers:
+    """PromQL/LogQL label matchers: =, !=, =~ and !~ (regexes fully anchored, as in Prometheus)."""
+
+    def __init__(self, items: list[tuple[str, str, str]]) -> None:
+        self.items = items
+
+    def __call__(self, labels: dict[str, str]) -> bool:
+        for key, op, value in self.items:
+            actual = labels.get(key, "")
+            ok = {"=": actual == value, "!=": actual != value,
+                  "=~": re.fullmatch(value, actual) is not None, "!~": re.fullmatch(value, actual) is None}[op]
+            if not ok:
+                return False
+        return True
+
+
+def _matchers(body: str | None) -> Matchers:
     if not body or not body.strip():
-        return {}
-    out = {}
+        return Matchers([])
+    out = []
     for part in body.split(","):
         m = _MATCHER.fullmatch(part)
         if not m:
             raise ValueError(f"unsupported matcher: {part.strip()!r}")
-        out[m.group(1)] = m.group(2)
-    return out
+        out.append((m.group(1), m.group(2), m.group(3)))
+    return Matchers(out)
 
 
 def _bad(error: str) -> JSONResponse:
@@ -70,7 +86,7 @@ def prometheus_app(world: World) -> FastAPI:
     @app.get("/api/v1/query_range")
     async def query_range(request: Request, query: str, start: str, end: str, step: str = "60s"):
         m = _SELECTOR.fullmatch(query)
-        if not m or not m.group(1):
+        if not m or not (m.group(1) or (m.group(2) or "").strip()):
             return _bad(f"unsupported query (selectors only): {query}")
         try:
             labels = _matchers(m.group(2))
@@ -79,7 +95,7 @@ def prometheus_app(world: World) -> FastAPI:
         t0, t1 = parse_time(start), parse_time(end)
         result, warnings = [], []
         for s in world.series:
-            if s.metric != m.group(1) or any(s.labels.get(k) != v for k, v in labels.items()):
+            if (m.group(1) and s.metric != m.group(1)) or not labels({"__name__": s.metric, **s.labels}):
                 continue
             points = [(ts, v) for ts, v in s.points if _in(ts, t0, t1)]
             points, coverage = apply_fault(request.state, points)
@@ -106,7 +122,7 @@ def prometheus_app(world: World) -> FastAPI:
             except ValueError as exc:
                 return _bad(str(exc))
             for s in world.series:
-                if (m.group(1) in (None, s.metric)) and all(s.labels.get(k) == v for k, v in labels.items()):
+                if (m.group(1) in (None, s.metric)) and labels({"__name__": s.metric, **s.labels}):
                     out.append({"__name__": s.metric, **s.labels})
         return {"status": "success", "data": out}
 
@@ -137,7 +153,7 @@ def loki_app(world: World) -> FastAPI:
 
         def keep(line) -> bool:
             stream = {"service": line.service, "level": line.level, **line.labels}
-            if any(stream.get(k) != v for k, v in labels.items()) or not _in(line.ts, t0, t1):
+            if not labels(stream) or not _in(line.ts, t0, t1):
                 return False
             for op, arg in filters:
                 hit = (arg in line.message) if op in ("|=", "!=") else bool(re.search(arg, line.message))
@@ -295,6 +311,29 @@ def fixtures_app(world: World) -> FastAPI:
         items, coverage = apply_fault(request.state, items)
         return {"incidents": [i.model_dump(mode="json") for i in items[:limit]], "coverage": coverage}
 
+    @app.get("/k8s/objects")
+    async def k8s_objects(request: Request, kind: str, name: str):
+        versions = sorted((o for o in world.objects if o.kind.lower() == kind.lower() and o.name == name), key=lambda o: o.at)
+        if not versions:
+            names = sorted({o.name for o in world.objects if o.kind.lower() == kind.lower()})
+            return JSONResponse({"message": "Not Found", "known": names[:40]}, status_code=404)
+        return {"object": versions[-1].model_dump(mode="json"), "versions": len(versions)}
+
+    @app.get("/k8s/changes")
+    async def k8s_changes(request: Request, start: str, end: str, kind: str | None = None):
+        t0, t1 = window(start, end)
+        by_obj: dict[tuple[str, str], list] = {}
+        for o in sorted(world.objects, key=lambda o: o.at):
+            if kind is None or o.kind.lower() == kind.lower():
+                by_obj.setdefault((o.kind, o.name), []).append(o)
+        changes = []
+        for (k, n), versions in by_obj.items():
+            for prev, cur in zip(versions, versions[1:]):
+                if _in(cur.at, t0, t1) and prev.spec != cur.spec:
+                    changes.append({"kind": k, "name": n, "at": cur.at.isoformat(), "before": prev.spec, "after": cur.spec})
+        changes, coverage = apply_fault(request.state, sorted(changes, key=lambda c: c["at"]))
+        return {"changes": changes, "coverage": coverage}
+
     @app.get("/context/topology")
     async def topology(service: str, depth: int = 1):
         names, frontier = {service}, {service}
@@ -328,7 +367,7 @@ def _source_for(name: str):
         if name == "fixtures":
             head = path.strip("/").split("/")[0]
             return {"traces": "traces", "flags": "flags", "tickets": "tickets",
-                    "incidents": "incidents", "context": "context"}.get(head)
+                    "incidents": "incidents", "context": "context", "k8s": "kubernetes"}.get(head)
         return None
     return pick
 

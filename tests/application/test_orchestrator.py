@@ -94,6 +94,14 @@ def _ids(messages):
     return found
 
 
+def challenge(question, ask="observability", **extra):
+    """A verifier challenge under the structured contract: view state, then name a failed check with evidence."""
+    return scripted(lambda m: call("view_state"),
+                    lambda m: call("submit_verdict", decision="challenge", target="H1", failed_check="rival",
+                                   evidence_ids=[_ids(m)["alert"]], gap="A rival is not excluded.", question=question,
+                                   refutes_if="normal values refute the rival", ask=ask, **extra))
+
+
 APPROVE = scripted(lambda m: call("view_state"), lambda m: call("submit_verdict", decision="approve", target="H1"))
 REPORT_OK = scripted(lambda m: call("submit_report", summary="v2.14.0 cut the DB pool from 50 to 10; payments-api "
                                     "exhausts it.", verdict="conclusive",
@@ -147,9 +155,7 @@ async def test_parallel_dispatch_overlaps(tmp_path):
 
 async def test_critic_challenge_drives_a_second_round(tmp_path):
     critic = by_question({
-        "round 1)": scripted(lambda m: call("submit_verdict", decision="challenge", target="H1",
-                                            gap="H2 untested on query latency", question="Is payments-db query latency normal?",
-                                            refutes_if="normal latency refutes H2", ask="observability")),
+        "round 1)": challenge("Is payments-db query latency normal?", ask="observability"),
         "round 2)": APPROVE,
     })
     plans = []
@@ -168,8 +174,7 @@ async def test_critic_challenge_drives_a_second_round(tmp_path):
 
 
 async def test_tool_failures_and_round_cap_give_an_honest_inconclusive(tmp_path):
-    challenge = scripted(lambda m: call("submit_verdict", decision="challenge", target="H1", gap="no direct evidence",
-                                        question="Can metrics be read now?", refutes_if="no", ask="observability"))
+    critic = challenge("Can metrics be read now?", ask="observability")
     failing_observe = scripted(
         lambda m: call("query_metric", service="payments-api", metric="db_pool_in_use", **WINDOW),
         lambda m: call("submit_findings", answer="Metrics unavailable (timeouts).", reasoning="Every call timed out.",
@@ -180,7 +185,7 @@ async def test_tool_failures_and_round_cap_give_an_honest_inconclusive(tmp_path)
     report = scripted(lambda m: call("submit_report", summary="Could not establish the cause.", verdict="inconclusive",
                                      missing_evidence=["payments-api pool metrics for 09:50-10:30"],
                                      not_checked=["metrics (backend timing out)"]))
-    routes = multi_routes(critic=challenge, observe=failing_observe, reporter=report)
+    routes = multi_routes(critic=critic, observe=failing_observe, reporter=report)
     routes["reasoning"] = by_question({"initial hypotheses": PROPOSE, "label every piece": weak_label})
     world = write_world(tmp_path / "w", faults=[{"source": "metrics", "kind": "timeout"}])
     result = await investigate(world, offline_settings(tmp_path), client_factory=factory(routes),
@@ -206,9 +211,8 @@ async def test_crashing_agent_still_ends_in_a_report(tmp_path):
 
 async def test_conclusive_claim_is_downgraded_when_checks_fail(tmp_path):
     # The reporter claims "conclusive" but the critic never approved: the builder enforces inconclusive.
-    challenge = scripted(lambda m: call("submit_verdict", decision="challenge", target="H1", gap="g",
-                                        question="Is it really the config?", refutes_if="no", ask="change"))
-    routes = multi_routes(critic=challenge)
+    critic = challenge("Is it really the config?", ask="change")
+    routes = multi_routes(critic=critic)
     result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), client_factory=factory(routes),
                                caps=BudgetCaps(rounds=1), connector_timeout=0.05)
     assert result.report.verdict == Verdict.INCONCLUSIVE

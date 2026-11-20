@@ -64,6 +64,24 @@ class RunContext:
     submissions: dict[str, Any] = field(default_factory=dict)
     # agent -> state view frozen when a parallel round was dispatched (keeps prompts independent of timing)
     frozen_views: dict[str, str] = field(default_factory=dict)
+    # Verifier bookkeeping: questions already asked, and whether a progress-earned extra round is still available.
+    challenge_questions: list[str] = field(default_factory=list)
+    round_start_leader: tuple[str | None, float] = (None, 0.0)
+    extension_used: bool = False
+
+    @property
+    def extension_available(self) -> bool:
+        """One extra round is earned only if the current round moved the investigation: the leader changed or its
+        probability rose by at least 0.15. A run that is not converging stops at the round cap."""
+        if self.extension_used:
+            return False
+        from incident_investigator.application import assessment  # local import: assessment imports this module's deps
+
+        board = assessment.board(self.state)
+        if board.top is None:
+            return False
+        leader, p = self.round_start_leader
+        return board.top.hypothesis_id != leader or board.top.probability - p >= 0.15
     started: float = field(default_factory=time.monotonic)
     # Persistence hooks for multi-worker runs (set by the service layer).
     checkpoint: Callable[[dict[str, Any]], Any] | None = None

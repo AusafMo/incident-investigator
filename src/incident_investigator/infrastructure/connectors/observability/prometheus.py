@@ -76,3 +76,40 @@ class PrometheusConnector(Connector):
                                  records=names)
 
         return await self.run("list_metrics", args, fetch)
+
+    async def scan_metrics(self, start: str, end: str, pivot: str, limit: int = 12) -> ToolResult:
+        """Every series of every service, ranked by how far it moved after `pivot` (usually the impact start)."""
+        args = {"start": start, "end": end, "pivot": pivot}
+
+        async def fetch() -> Evidence | None:
+            body, _ = await self.get_json("scan_metrics", "/api/v1/query_range",
+                                          {"query": '{service=~".+"}', "start": start, "end": end, "step": "60s"})
+            p = datetime.fromisoformat(pivot.replace("Z", "+00:00"))
+            ranked = []
+            for series in body.get("data", {}).get("result", []):
+                pts = [(datetime.fromtimestamp(float(t), UTC), float(v)) for t, v in series["values"]]
+                before = [v for t, v in pts if t < p]
+                after = [v for t, v in pts if t >= p]
+                if len(before) < 2 or len(after) < 2:
+                    continue
+                b, a = fmean(before), fmean(after)
+                change = (a - b) / max(abs(b), 1e-6) if abs(b) > 1e-9 else (float("inf") if a > 0 else 0.0)
+                if abs(change) < 0.25:
+                    continue
+                labels = series["metric"]
+                ranked.append((min(abs(change), 1e6), labels.get("service", "?"), labels.get("__name__"), b, a, labels))
+            if not ranked:
+                return None
+            ranked.sort(key=lambda r: (-r[0], r[1], r[2]))
+            lines = [f"series that moved after {hhmm(p)} (mean before -> after), largest relative change first:"]
+            for score, svc, metric, b, a, labels in ranked[:limit]:
+                extra = ",".join(f"{k}={v}" for k, v in sorted(labels.items()) if k not in ("__name__", "service"))
+                ratio = "new" if score >= 1e6 else f"x{a / b:.3g}" if b else "from 0"
+                lines.append(f"  {svc} {metric}{'{' + extra + '}' if extra else ''}: {b:.4g} -> {a:.4g} ({ratio})")
+            if len(ranked) > limit:
+                lines.append(f"  ... {len(ranked) - limit} more series moved")
+            return self.evidence(query={"scan": "metrics", "start": start, "end": end, "pivot": pivot},
+                                 summary="\n".join(lines),
+                                 records=[{"service": r[1], "metric": r[2], "before": r[3], "after": r[4]} for r in ranked[:limit]])
+
+        return await self.run("scan_metrics", args, fetch)

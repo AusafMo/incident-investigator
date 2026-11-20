@@ -19,6 +19,7 @@ from incident_investigator.application.intent import (
     Challenge,
     Inform,
     ProposeHypotheses,
+    Refuse,
     RequestEvidence,
 )
 from incident_investigator.application.render import to_slack
@@ -45,6 +46,8 @@ class Orchestrator:
         self.challenge: Challenge | None = None
         self.approval: Approve | None = None
         self.slack_ts: str | None = None
+        self.insufficient: Refuse | None = None
+        self.last_ranking: ProposeHypotheses | None = None
         self.checkpoint = checkpoint  # callable(dict) persisting a checkpoint, or None
         self.resume_from = resume_from
 
@@ -76,12 +79,21 @@ class Orchestrator:
     async def _loop(self) -> str:
         while True:
             if not self.state.usage.can_start_round(self.state.caps):
-                return f"budget: {self.state.usage.exceeded(self.state.caps) or 'rounds'}"
+                if self.challenge is not None and self.state.usage.exceeded(self.state.caps) is None \
+                        and self.ctx.extension_available:
+                    self.ctx.extension_used = True
+                    self.state.caps.rounds += 1
+                    self.ctx.bus.emit(EventType.BUDGET_TICK, agent=ME, extension="one extra round earned by progress",
+                                      usage=self.state.usage.model_dump(), caps=self.state.caps.model_dump())
+                else:
+                    return f"budget: {self.state.usage.exceeded(self.state.caps) or 'rounds'}"
             self._save_checkpoint()
             self.state.round += 1
             self.state.usage.rounds = self.state.round
             self.state.critic_approved = False
             r = self.state.round
+            start = assessment.board(self.state).top
+            self.ctx.round_start_leader = (start.hypothesis_id, start.probability) if start else (None, 0.0)
 
             if r == 1 and self.state.incident.mode == Mode.HYPOTHESIS_FIRST:
                 self._phase(Phase.HYPOTHESIZE)
@@ -104,6 +116,9 @@ class Orchestrator:
             self._phase(Phase.CRITIQUE)
             verdict = await self._critique(ranking)
             await self._progress_update()
+            if isinstance(verdict, Refuse):
+                self.insufficient = verdict
+                return "verifier: evidence insufficient"
             if isinstance(verdict, Approve) and verdict.target == "no_incident":
                 self.approval = verdict
                 self.state.critic_approved = False
@@ -119,6 +134,9 @@ class Orchestrator:
         r = self.state.round
         hyp_ids = sorted(self.state.board.hypotheses) or ["survey"]
         question = f"Plan round {r}. Mode: {self.state.incident.mode}."
+        if self.last_ranking is not None and self.last_ranking.next_test and self.last_ranking.next_test.lower() != "none":
+            question += (f" The reasoning agent's leading theory is {self.last_ranking.leader}; it would be refuted by: "
+                         f"{self.last_ranking.falsifier}. Its next discriminating test: {self.last_ranking.next_test}.")
         if self.challenge:
             question += (f" The critic challenged {self.challenge.target}: {self.challenge.gap} "
                          f"Question to answer: {self.challenge.question} (refutes if: {self.challenge.refutes_if}; "
@@ -182,7 +200,10 @@ class Orchestrator:
         intent = self._request("reasoning", question, hyp_ids, "hypotheses and evidence labels in the shared state",
                                "ranking submitted", tool_calls=1)
         ranking = await self._ask(intent, purpose="initial hypotheses" if initial else "label and rank")
-        return ranking if isinstance(ranking, ProposeHypotheses) else None
+        if isinstance(ranking, ProposeHypotheses):
+            self.last_ranking = ranking
+            return ranking
+        return None
 
     async def _critique(self, ranking: ProposeHypotheses | None) -> Approve | Challenge | None:
         payload = assessment.scores_payload(self.state)
@@ -199,6 +220,8 @@ class Orchestrator:
         if isinstance(verdict, Approve):
             self.state.critic_approved = verdict.target != "no_incident"
             self.challenge = None
+        elif isinstance(verdict, Refuse):
+            self.challenge = None
         else:
             self.challenge = verdict if isinstance(verdict, Challenge) else None
         return verdict
@@ -211,9 +234,10 @@ class Orchestrator:
             msg = self.approval.model_copy(update={"sender": "critic", "recipient": "reporter", "task_id": task.id})
             narrative = await self._send(msg, task)
         else:
+            missing = f" The verifier named this missing evidence: {self.insufficient.partial}." if self.insufficient else ""
             question = (f"Write the final report for {self.state.incident.id}. The investigation ended without critic "
                         f"approval ({reason}). Use verdict inconclusive (or no_incident if the evidence shows nothing "
-                        f"is broken) and list the missing evidence.")
+                        f"is broken) and list the missing evidence.{missing}")
             intent = self._request("reporter", question, sorted(self.state.board.hypotheses) or ["all"],
                                    "submit_report", "report submitted", tool_calls=1)
             narrative = await self._ask(intent, purpose="write the final report")

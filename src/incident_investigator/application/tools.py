@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from incident_investigator.application import assessment
-from incident_investigator.application.intent import Approve, Challenge, Inform, ProposeHypotheses
+from incident_investigator.application.intent import Approve, Challenge, Inform, ProposeHypotheses, Refuse
 from incident_investigator.application.run_context import RunContext
 from incident_investigator.domain.events import EventType
 from incident_investigator.domain.evidence import ToolResult
@@ -26,7 +26,11 @@ EvidenceIds = Annotated[list[str], Field(description="Evidence ids exactly as re
 
 # Names of tools that query data sources (count against the tool-call budget).
 DATA_TOOLS = {"list_metrics", "query_metric", "query_logs", "search_traces", "list_deployments", "compare_versions",
-              "flag_history", "search_tickets", "get_topology", "get_baselines", "similar_incidents", "search_error"}
+              "flag_history", "search_tickets", "get_topology", "get_baselines", "similar_incidents", "search_error",
+              "scan_metrics", "scan_errors", "find_services", "describe_object", "object_changes"}
+Pivot = Annotated[str, Field(description="When the problem started (usually the incident's impact start), UTC ISO-8601")]
+# From round 2 the board holds a leader and at most two rivals.
+MAX_ACTIVE_FROM_ROUND_2 = 3
 
 
 def _ingest(ctx: RunContext, agent: str, result: ToolResult) -> str:
@@ -56,7 +60,11 @@ def data_tools(ctx: RunContext, agent: str, categories: set[str]) -> list[Callab
                                start: Start, end: End) -> str:
             """One metric for one service over a window: min/max/mean, last value and the largest level shift."""
             return _ingest(ctx, agent, await d.metrics.query_metric(service, metric, start, end))
-        tools += [list_metrics, query_metric]
+        async def scan_metrics(start: Start, end: End, pivot: Pivot) -> str:
+            """Every metric series of every service, ranked by how far it moved after the pivot. Use it first to see
+            WHERE things changed, before querying individual services."""
+            return _ingest(ctx, agent, await d.metrics.scan_metrics(start, end, pivot))
+        tools += [list_metrics, query_metric, scan_metrics]
 
     if "observability/logs" in categories:
         async def query_logs(service: Service, start: Start, end: End,
@@ -64,7 +72,11 @@ def data_tools(ctx: RunContext, agent: str, categories: set[str]) -> list[Callab
                              contains: Annotated[str | None, Field(description="Exact substring to match")] = None) -> str:
             """Log lines for a service over a window, grouped into repeated messages with counts and time spans."""
             return _ingest(ctx, agent, await d.logs.query_logs(service, start, end, level=level, contains=contains))
-        tools.append(query_logs)
+        async def scan_errors(start: Start, end: End, pivot: Pivot) -> str:
+            """WARN and ERROR log lines across every service, counted before and after the pivot, largest increase
+            first, with each service's most common new message. Use it to find which services are actually failing."""
+            return _ingest(ctx, agent, await d.logs.scan_errors(start, end, pivot))
+        tools += [query_logs, scan_errors]
 
     if "observability/traces" in categories:
         async def search_traces(service: Service, start: Start, end: End,
@@ -107,12 +119,30 @@ def data_tools(ctx: RunContext, agent: str, categories: set[str]) -> list[Callab
             """Normal values of key metrics for a service, its SLO and runbook notes."""
             return _ingest(ctx, agent, await d.context.baselines(service))
         tools += [get_topology, get_baselines]
+        if hasattr(d.context, "find_services"):
+            async def find_services(query: Annotated[str, Field(description="A partial or approximate service name")]) -> str:
+                """Find services in the catalogue by partial or approximate name, with their dependencies."""
+                return _ingest(ctx, agent, await d.context.find_services(query))
+            tools.append(find_services)
 
     if "knowledge/incidents" in categories:
         async def similar_incidents(query: Annotated[str, Field(description="Symptoms to match")], service: Service | None = None) -> str:
             """Past incidents with similar symptoms. A hint about where to look, never proof of today's cause."""
             return _ingest(ctx, agent, await d.history.similar_incidents(query, service))
         tools.append(similar_incidents)
+
+    if "infrastructure/kubernetes" in categories:
+        async def describe_object(kind: Annotated[str, Field(description="Deployment, Service, ConfigMap, Secret, "
+                                                                         "NetworkPolicy, ResourceQuota, ...")],
+                                  name: Annotated[str, Field(description="Object name, e.g. the service name")]) -> str:
+            """The current spec of a Kubernetes object: env vars, ports, resources, selectors, quota limits, policies."""
+            return _ingest(ctx, agent, await d.kubernetes.describe_object(kind, name))
+
+        async def object_changes(start: Start, end: End,
+                                 kind: Annotated[str | None, Field(description="Limit to one kind")] = None) -> str:
+            """Kubernetes objects whose spec changed in the window, with a line diff of what changed."""
+            return _ingest(ctx, agent, await d.kubernetes.object_changes(start, end, kind=kind))
+        tools += [describe_object, object_changes]
 
     if "external/web" in categories:
         async def search_error(error: Annotated[str, Field(description="The exact error text, as logged")],
@@ -218,6 +248,11 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
                                                                      "service), not where the symptom appears")],
                            category: Annotated[FaultCategory, Field(description="Fault category")]) -> str:
         """Add a competing root-cause hypothesis. Its prior comes from the category, not from you."""
+        active = [h for h in st.board.hypotheses.values() if h.status == HypothesisStatus.ACTIVE]
+        if st.round >= 2 and len(active) >= MAX_ACTIVE_FROM_ROUND_2:
+            # Convergence: from round 2 a new theory has to displace one, not pile on.
+            raise GateError(f"{len(active)} hypotheses are already active. Refute or merge the weakest "
+                            f"({', '.join(h.id for h in active)}) before proposing another.")
         h = st.board.propose(statement, service, category, by=agent, round=st.round,
                              known_services=st.known_services)
         bus.emit(EventType.HYPOTHESES_PROPOSED, agent=agent, hypothesis=h.model_dump(mode="json"))
@@ -284,28 +319,68 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
         bus.emit(EventType.A2A_MESSAGE, agent=agent, direction="reply", intent=inform.model_dump(mode="json"))
         return "submitted"
 
-    def submit_ranking(note: Annotated[str, Field(description="One or two sentences on the ranking")]) -> str:
-        """Finish your task: submit the ranked hypotheses (ranked by computed probability). Call once, last."""
+    def submit_ranking(note: Annotated[str, Field(description="One or two sentences on the ranking")],
+                       falsifier: Annotated[str, Field(description="The observation that would refute the leading "
+                                                                   "hypothesis")] = "",
+                       next_test: Annotated[str, Field(description="The single test that best separates the leader "
+                                                                   "from its strongest rival, or 'none' if settled")] = "") -> str:
+        """Finish your task: commit to the leading theory (ranked by computed probability), name what would refute it
+        and the next discriminating test. Call once, last."""
         payload = assessment.scores_payload(st)
         ranked = [r["id"] for r in payload["rows"]]
         if not ranked:
             raise GateError("No hypotheses exist yet; propose at least two competing hypotheses first.")
+        if st.round >= 1 and ranked and len(falsifier.strip()) < 10:
+            raise GateError("State the falsifier: the observation that would refute the leading hypothesis.")
         msg = _validated(ProposeHypotheses, sender=agent, recipient="critic", incident_id=st.incident.id,
-                         round=max(st.round, 1), ranked=ranked, untested_competitors=payload["untested"], note=note)
+                         round=max(st.round, 1), ranked=ranked, untested_competitors=payload["untested"], note=note,
+                         leader=ranked[0], falsifier=falsifier.strip(), next_test=next_test.strip())
         ctx.submissions[ctx.task_for(agent)] = msg
         bus.emit(EventType.A2A_MESSAGE, agent=agent, direction="reply", intent=msg.model_dump(mode="json"))
         return "submitted"
 
-    def submit_verdict(decision: Literal["approve", "challenge", "no_incident"],
+    def submit_verdict(decision: Literal["approve", "challenge", "no_incident", "insufficient"],
                        target: Annotated[str, Field(description="Hypothesis id the verdict is about")],
+                       failed_check: Annotated[Literal["mechanism", "timing", "rival", "contradiction", "origin",
+                                                       "effect_size"] | None,
+                                               Field(description="For challenge: the one verification check that fails")] = None,
+                       evidence_ids: Annotated[list[str], Field(description="For challenge: evidence showing the "
+                                                                            "check fails")] = [],  # noqa: B006
+                       missing: Annotated[list[str], Field(description="For insufficient: evidence that would decide it")] = [],  # noqa: B006
                        gap: Annotated[str | None, Field(description="For challenge: what is missing or wrong")] = None,
                        question: Annotated[str | None, Field(description="For challenge: the one concrete question to answer next")] = None,
                        refutes_if: Annotated[str | None, Field(description="For challenge: which answer would refute which hypothesis")] = None,
                        ask: Annotated[Literal["observability", "change", "reconciler"] | None,
                                       Field(description="For challenge: which agent should answer")] = None) -> str:
-        """Finish your task: approve the leading hypothesis, challenge with one targeted request, or conclude there is
-        no incident (the system behaved as expected; give the reason in gap). Call once, last."""
+        """Finish your task. Verify the leading hypothesis: approve it when the checks hold; challenge only on one
+        failed check, with evidence and one test; conclude no_incident if nothing is broken; or declare the evidence
+        insufficient (ends the investigation as inconclusive). Call once, last."""
         common = dict(sender=agent, recipient="orchestrator", incident_id=st.incident.id, round=max(st.round, 1))
+        final_round = st.round >= st.caps.rounds and not ctx.extension_available
+        if decision == "insufficient":
+            if not missing:
+                raise GateError("List the missing evidence that would decide it.")
+            msg = _validated(Refuse, performative="FAILURE", reason="evidence insufficient to conclude",
+                             partial="; ".join(missing), **common)
+            ctx.submissions[ctx.task_for(agent)] = msg
+            bus.emit(EventType.CRITIC_VERDICT, agent=agent, decision=decision, intent=msg.model_dump(mode="json"))
+            return "submitted"
+        if decision == "challenge":
+            computed = assessment.check(st).checks
+            gate_passes = all(v for k, v in computed.items() if k != "critic_approved")
+            if final_round:
+                raise GateError("This is the final round: approve, declare no_incident, or declare the evidence "
+                                "insufficient. A challenge can no longer be answered.")
+            if failed_check is None or not evidence_ids:
+                raise GateError("A challenge must name the failed check and cite the evidence showing it fails.")
+            lg._check_evidence(evidence_ids, usable_only=False)
+            if gate_passes and failed_check not in ("rival", "origin"):
+                raise GateError("The computed checks pass. Approve, unless you can name a rival hypothesis or a "
+                                "different origin service that the evidence supports (failed_check rival/origin).")
+            asked = {q.strip().lower() for q in ctx.challenge_questions}
+            if question and question.strip().lower() in asked:
+                raise GateError("This question was already asked in an earlier round; decide on the evidence instead.")
+            ctx.challenge_questions.append(question or "")
         if decision == "no_incident":
             board = assessment.board(st)
             if board.top is not None and board.top.probability >= 0.6:

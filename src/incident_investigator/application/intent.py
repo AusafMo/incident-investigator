@@ -67,6 +67,9 @@ class ProposeHypotheses(_Envelope):
     ranked: list[str] = Field(min_length=1)
     untested_competitors: list[str] = Field(default_factory=list)
     note: str = ""
+    leader: str | None = None
+    falsifier: str = ""
+    next_test: str = ""
 
 
 class Challenge(_Envelope):

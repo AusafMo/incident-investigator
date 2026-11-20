@@ -88,3 +88,26 @@ class KnowledgeContextConnector(Connector):
             return self.evidence(query=args, summary="\n".join(lines), records=[record])
 
         return await self.run("baselines", args, fetch)
+
+    async def find_services(self, query: str, limit: int = 8) -> ToolResult:
+        """Fuzzy search over the catalogue: exact and partial name matches, then close spellings."""
+        import difflib
+
+        args = {"query": query}
+
+        async def fetch() -> Evidence | None:
+            services = await self.kb.store.find("services", limit=10_000)
+            names = [s["name"] for s in services]
+            q = query.lower().strip()
+            hits = [n for n in names if q in n.lower() or n.lower() in q]
+            hits += [n for n in difflib.get_close_matches(q, names, n=limit, cutoff=0.5) if n not in hits]
+            words = set(q.replace("-", " ").split())
+            hits += [n for n in names if words & set(n.lower().replace("-", " ").split()) and n not in hits]
+            if not hits:
+                return None
+            by_name = {s["name"]: s for s in services}
+            lines = [f"{n} (owner {by_name[n]['owner']}) -> {', '.join(by_name[n].get('depends_on', [])) or 'no known dependencies'}"
+                     for n in hits[:limit]]
+            return self.evidence(query=args, summary="\n".join(lines), records=hits[:limit])
+
+        return await self.run("find_services", args, fetch)

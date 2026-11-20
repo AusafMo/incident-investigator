@@ -8,7 +8,7 @@ from incident_investigator.domain.taxonomy import Verdict
 from incident_investigator.infrastructure.llm.scripted import call
 from incident_investigator.infrastructure.queue import JsonFileQueue
 from tests.application.harness import offline_settings, scripted
-from tests.application.test_orchestrator import APPROVE, by_question, factory, multi_routes
+from tests.application.test_orchestrator import APPROVE, by_question, challenge, factory, multi_routes
 from tests.worlds import write_world
 
 
@@ -28,9 +28,7 @@ async def test_abandoned_run_resumes_from_its_checkpoint(tmp_path):
     q = JsonFileQueue(tmp_path / "queue")
     q.enqueue({"scenario": str(write_world(tmp_path / "w")), "run_id": "job-resume", "system": "multi-agent"})
     critic = by_question({
-        "round 1)": scripted(lambda m: call("submit_verdict", decision="challenge", target="H1", gap="not shown",
-                                            question="Is payments-db query latency normal?", refutes_if="normal refutes H2",
-                                            ask="observability")),
+        "round 1)": challenge("Is payments-db query latency normal?", ask="observability"),
         "round 2)": APPROVE,
     })
     routes = multi_routes(critic=critic)
