@@ -290,6 +290,10 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
                       not_checked: Annotated[list[str], Field(description="Things you could not check")] = []) -> str:  # noqa: B006
         """Finish the investigation: submit the report narrative. Hypotheses, facts and probabilities are taken from
         the shared state automatically. Call once, last."""
+        try:
+            actions = [ActionInput.model_validate(a) for a in actions]
+        except ValidationError as exc:
+            raise GateError(f"Action rejected: {exc.errors()[0]['loc']}: {exc.errors()[0]['msg']}") from exc
         if verdict == "inconclusive" and not missing_evidence:
             raise GateError("An inconclusive report must list the missing evidence that would decide it.")
         if verdict == "conclusive" and not causal_chain:
@@ -307,6 +311,10 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
 
     def submit_plan(requests: Annotated[list[PlannedRequest], Field(description="At most one per specialist")]) -> str:
         """Finish planning: submit this round's requests. They run in parallel. Call once, last."""
+        try:
+            requests = [PlannedRequest.model_validate(r) for r in requests]
+        except ValidationError as exc:
+            raise GateError(f"Plan rejected: {exc.errors()[0]['loc']}: {exc.errors()[0]['msg']}") from exc
         asks = [r.ask for r in requests]
         if not requests:
             raise GateError("A plan needs at least one request.")

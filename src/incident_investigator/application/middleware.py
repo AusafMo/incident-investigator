@@ -3,7 +3,13 @@
 from collections import Counter
 from collections.abc import Awaitable, Callable
 
-from agent_framework import ChatContext, ChatMiddleware, FunctionInvocationContext, FunctionMiddleware
+from agent_framework import (
+    ChatContext,
+    ChatMiddleware,
+    FunctionInvocationContext,
+    FunctionMiddleware,
+    MiddlewareTermination,
+)
 
 from incident_investigator.application.run_context import RunContext, current_agent
 from incident_investigator.application.tools import DATA_TOOLS
@@ -18,7 +24,7 @@ class ToolGuard(FunctionMiddleware):
 
     - Data tools stop once the run budget or the task's own tool budget is spent.
     - A refused ledger write goes back to the model as an error, at most `GATE_RETRIES` times per
-      tool per task; after that the model is told to move on instead of looping.
+      tool per task; then the model is told to move on, and if it still retries, its loop is ended.
     """
 
     def __init__(self, ctx: RunContext, agent: str) -> None:
@@ -48,6 +54,9 @@ class ToolGuard(FunctionMiddleware):
                 self.refusals[(task, name)] += 1
                 self.ctx.bus.emit(EventType.LEDGER_REJECTED, agent=self.agent, tool=name, reason=str(exc),
                                   attempt=self.refusals[(task, name)])
+                if self.refusals[(task, name)] > GATE_RETRIES + 1:
+                    # The model ignored the instruction to move on: end this agent's tool loop.
+                    raise MiddlewareTermination(f"{name} refused {self.refusals[(task, name)]} times") from exc
                 if self.refusals[(task, name)] > GATE_RETRIES:
                     context.result = (f"Refused again: {exc} Stop retrying {name} for this claim; "
                                       f"continue with what you can support.")

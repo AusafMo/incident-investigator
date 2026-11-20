@@ -15,6 +15,8 @@ INTENT_EXTENSION_URI = "urn:incident-investigator:a2a:intent:v1"
 INTENT_MEDIA_TYPE = "application/vnd.incident-investigator.intent+json"
 
 NonEmpty = Annotated[str, Field(min_length=3)]
+# Hypothesis ids (H1), contradiction ids (C-1a2b3c) and other short references.
+Ref = Annotated[str, Field(min_length=2)]
 
 
 class Performative(StrEnum):
@@ -69,7 +71,7 @@ class ProposeHypotheses(_Envelope):
 
 class Challenge(_Envelope):
     performative: Literal[Performative.CHALLENGE] = Performative.CHALLENGE
-    target: NonEmpty
+    target: Ref
     gap: NonEmpty
     question: NonEmpty
     refutes_if: NonEmpty
@@ -78,7 +80,7 @@ class Challenge(_Envelope):
 
 class Approve(_Envelope):
     performative: Literal[Performative.APPROVE] = Performative.APPROVE
-    target: NonEmpty
+    target: Ref
     checks: dict[str, bool | int | float | str]
 
 

@@ -1,0 +1,108 @@
+"""Composition root for one investigation: world, data plane, agents, Slack, run log, orchestrator."""
+
+import contextlib
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from incident_investigator.application.agents.runtime import AgentRuntime, ClientFactory
+from incident_investigator.application.orchestrator import Orchestrator
+from incident_investigator.application.render import to_markdown
+from incident_investigator.application.run_context import EventBus, RunContext
+from incident_investigator.config import Settings
+from incident_investigator.domain.budget import BudgetCaps
+from incident_investigator.domain.graph import InvestigationState
+from incident_investigator.domain.report import Report
+from incident_investigator.infrastructure.connectors.notify.slack import SlackNotifier
+from incident_investigator.infrastructure.connectors.registry import build_data_plane
+from incident_investigator.infrastructure.llm.client import build_chat_client, request_options
+from incident_investigator.infrastructure.run_store import RunStore
+from incident_investigator.simulation.local_server import serve_locally
+from incident_investigator.simulation.upstreams import asgi_transports, build_upstreams, repo_map
+from incident_investigator.simulation.world import World
+
+# Bound to a run context; returns the report. The multi-agent system and the baseline both fit.
+SystemRunner = Callable[[RunContext, ClientFactory, SlackNotifier | None], Any]
+
+
+@dataclass
+class RunResult:
+    run_id: str
+    run_dir: Path
+    report: Report
+    ctx: RunContext
+
+
+def default_client_factory(settings: Settings) -> ClientFactory:
+    def make(role):
+        client, _ = build_chat_client(settings, max_function_calls=role.max_function_calls, max_seconds=300)
+        return client
+    return make
+
+
+async def run_multi_agent(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
+    runtime = AgentRuntime(ctx, client_factory, default_options=request_options(ctx.settings))
+    try:
+        return await Orchestrator(ctx, runtime, slack=slack).run()
+    finally:
+        await runtime.aclose()
+
+
+async def investigate(
+    scenario_dir: Path,
+    settings: Settings,
+    *,
+    system: str = "multi-agent",
+    runner: SystemRunner = run_multi_agent,
+    client_factory: ClientFactory | None = None,
+    caps: BudgetCaps | None = None,
+    run_id: str | None = None,
+    bus: EventBus | None = None,
+    connector_timeout: float = 2.0,
+) -> RunResult:
+    world = World.load(scenario_dir)
+    run_id = run_id or f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{world.incident.id}-{system}"
+    store = RunStore(settings.runs_dir, run_id)
+    bus = bus or EventBus(run_id)
+    bus.run_id = run_id
+    bus.sinks.append(store.write_event)
+    store.write_json("meta.json", {"run_id": run_id, "incident_id": world.incident.id, "system": system,
+                                   "scenario": scenario_dir.name, "title": world.incident.title,
+                                   "started_at": datetime.now(UTC).isoformat(), "llm_mode": settings.llm_mode,
+                                   "model": settings.llm_model})
+
+    upstreams = build_upstreams(world, timeout_delay=connector_timeout + 0.5)
+
+    async def on_event(kind: str, payload: dict) -> None:
+        bus.emit(kind, **payload)
+
+    mcp_url = (settings.firecrawl_mcp_url.format(api_key=settings.firecrawl_api_key.get_secret_value())
+               if settings.web_search_enabled else None)
+    plane = build_data_plane(base_urls=upstreams.base_urls, repos=repo_map(world), transports=asgi_transports(upstreams),
+                             timeout=connector_timeout, web_mcp_url=mcp_url, web_searches=settings.web_searches_per_run,
+                             mode=settings.llm_mode, store_dir=settings.llm_cache_dir / "web", on_event=on_event)
+    state = InvestigationState(world.incident, caps)
+    ctx = RunContext(run_id=run_id, system=system, state=state, data=plane, bus=bus, settings=settings)
+    client_factory = client_factory or default_client_factory(settings)
+
+    async with contextlib.AsyncExitStack() as stack:
+        if settings.slack_bot_token and settings.slack_channel_id:
+            slack = SlackNotifier(token=settings.slack_bot_token.get_secret_value(), channel=settings.slack_channel_id)
+        else:
+            url = await stack.enter_async_context(serve_locally(upstreams.apps["slack"]))
+            slack = SlackNotifier(token="xoxb-synthetic", channel="C-INCIDENTS", base_url=f"{url}/api/")
+        try:
+            report = await runner(ctx, client_factory, slack)
+        finally:
+            await plane.aclose()
+
+    store.write_json("report.json", report.model_dump(mode="json"))
+    store.write_text("report.md", to_markdown(report))
+    store.write_json("state.json", state.snapshot())
+    store.write_json("slack.json", upstreams.slack.messages)
+    store.write_json("faults.json", upstreams.injector.log)
+    store.close()
+    bus.close()
+    return RunResult(run_id=run_id, run_dir=store.dir, report=report, ctx=ctx)

@@ -16,7 +16,8 @@ from agent_framework import ChatContext, ChatMiddleware, ChatResponse, Message
 from incident_investigator.config import LlmMode
 
 # Options that change what the model returns. Everything else is transport detail.
-_KEYED_OPTIONS = ("model", "temperature", "top_p", "max_tokens", "tool_choice", "response_format", "seed")
+_KEYED_OPTIONS = ("model", "temperature", "top_p", "max_tokens", "tool_choice", "response_format", "seed",
+                  "extra_body")
 
 
 class ReplayMissError(RuntimeError):

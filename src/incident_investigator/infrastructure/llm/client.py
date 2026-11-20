@@ -45,3 +45,10 @@ def build_chat_client(
         ),
     )
     return client, replay
+
+
+def request_options(settings: Settings) -> dict[str, Any]:
+    """Per-request options every agent sends. MAF passes unknown keys through to the OpenAI client."""
+    if settings.llm_thinking is None:
+        return {}
+    return {"extra_body": {"thinking": {"type": settings.llm_thinking}}}

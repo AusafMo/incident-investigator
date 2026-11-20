@@ -40,7 +40,7 @@ class _TaskFailed(RuntimeError):
 
 class AgentRuntime:
     def __init__(self, ctx: RunContext, client_factory: ClientFactory, roles: Iterable[str] = tuple(ROLES), *,
-                 timeout: float = 300.0) -> None:
+                 timeout: float = 300.0, default_options: dict[str, Any] | None = None) -> None:
         self.ctx = ctx
         self.timeout = timeout
         self.endpoints: dict[str, AgentEndpoint] = {}
@@ -55,6 +55,7 @@ class AgentRuntime:
                 instructions=instructions(name),
                 tools=data_tools(ctx, name, set(role.data)) + state_tools(ctx, name, set(role.state)),
                 middleware=[guard, UsageTracker(ctx, name)],
+                default_options=dict(default_options or {}),
             )
             card = build_agent_card(name, role.description)
 

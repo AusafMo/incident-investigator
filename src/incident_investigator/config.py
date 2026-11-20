@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     # live: call the model. record: call and store. replay: store only, a miss is an error.
     llm_mode: LlmMode = "live"
     llm_cache_dir: Path = Path("runs/llm-cache")
+    # Provider reasoning switch, sent as ModelArk's `thinking` field. "disabled" is the fastest
+    # (no reasoning tokens, about half the latency); unset uses the provider default.
+    llm_thinking: Literal["enabled", "disabled", "auto"] | None = None
 
     # Web search through the official Firecrawl MCP server. Empty key disables it.
     firecrawl_api_key: SecretStr | None = None
