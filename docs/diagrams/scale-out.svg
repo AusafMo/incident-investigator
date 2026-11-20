@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 310" role="img" aria-label="Scaling out: stateless consoles enqueue runs; workers claim them from a leased queue, write events and checkpoints to the run store, share a knowledge base, and can call agents over A2A." style="color:#1d1d1f">
+<title>Any console can stream any run, because runs live in the store, not in a process. A crashed worker's lease expires and another worker resumes from the last checkpoint.</title><rect width="100%" height="100%" fill="#ffffff"/>
+  <defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="30" width="160" height="230" rx="10" stroke-dasharray="5 4"/>
+    <rect x="35" y="84" width="130" height="44" rx="6"/><rect x="35" y="160" width="130" height="44" rx="6"/>
+    <rect x="250" y="60" width="140" height="56" rx="8"/><rect x="250" y="190" width="140" height="66" rx="8"/>
+    <rect x="470" y="30" width="180" height="260" rx="10" stroke-dasharray="5 4"/>
+    <rect x="490" y="70" width="140" height="44" rx="6"/><rect x="490" y="140" width="140" height="44" rx="6"/>
+    <rect x="490" y="210" width="140" height="44" rx="6"/>
+    <rect x="720" y="40" width="150" height="56" rx="8"/>
+    <rect x="720" y="130" width="270" height="160" rx="10" stroke-dasharray="5 4"/>
+    <rect x="735" y="180" width="115" height="36" rx="6"/><rect x="860" y="180" width="115" height="36" rx="6"/>
+    <rect x="735" y="232" width="115" height="36" rx="6"/>
+    <rect x="860" y="232" width="115" height="36" rx="6" stroke="#5D4BC9" stroke-width="2.5"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" fill="currentColor" text-anchor="middle" font-size="13">
+    <text x="100" y="52" font-size="12" font-weight="600">Consoles</text><text x="100" y="66" font-size="10" opacity=".7">stateless</text>
+    <text x="100" y="111">console</text><text x="100" y="187">console</text>
+    <text x="320" y="84">Run queue</text><text x="320" y="100" font-size="11" opacity=".7">leases</text>
+    <text x="320" y="214">Run store</text><text x="320" y="231" font-size="11" opacity=".7">events · checkpoints</text>
+    <text x="320" y="246" font-size="11" opacity=".7">reports</text>
+    <text x="560" y="52" font-size="12" font-weight="600">Workers</text>
+    <text x="560" y="97">worker</text><text x="560" y="167">worker</text><text x="560" y="237">worker</text>
+    <text x="795" y="64">Knowledge base</text><text x="795" y="80" font-size="11" opacity=".7">past runs · lessons</text>
+    <text x="855" y="150" font-size="12" font-weight="600">Agent services (optional)</text>
+    <text x="855" y="164" font-size="10" opacity=".7">A2A over HTTP</text>
+    <g font-size="11"><text x="792" y="203">observability</text><text x="917" y="203">dependency</text>
+    <text x="792" y="255">reasoning</text><text x="917" y="255">critic</text></g>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#d1)">
+    <path d="M180 88H246"/><path d="M470 88H394"/><path d="M470 230H394"/><path d="M180 223H246"/>
+    <path d="M650 68H716" marker-start="url(#d1)"/><path d="M650 230H716" stroke-dasharray="5 4"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" fill="currentColor" opacity=".8" text-anchor="middle">
+    <text x="213" y="80">enqueue</text><text x="430" y="80">claim, renew</text><text x="430" y="222">append</text>
+    <text x="213" y="215">tail (SSE)</text><text x="683" y="60">read, write</text><text x="683" y="222">A2A</text>
+  </g></svg>

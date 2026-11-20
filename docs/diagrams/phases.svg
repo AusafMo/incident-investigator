@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 290" role="img" aria-label="The phases of an investigation: triage, plan, dispatch specialists in parallel, reconcile conflicts, reason, critique; a challenge goes back to planning, approval goes to the report." style="color:#1d1d1f">
+<title>Purple: a critic challenge sends the investigation back to planning with one targeted question.</title><rect width="100%" height="100%" fill="#ffffff"/>
+  <defs><marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="r2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5D4BC9"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="130" width="100" height="46" rx="8"/><rect x="135" y="30" width="100" height="46" rx="8"/>
+    <rect x="250" y="130" width="100" height="46" rx="8"/><rect x="390" y="130" width="100" height="46" rx="8"/>
+    <rect x="490" y="30" width="100" height="46" rx="8"/><rect x="590" y="130" width="100" height="46" rx="8"/>
+    <rect x="730" y="130" width="100" height="46" rx="8" stroke="#5D4BC9" stroke-width="2.5"/>
+    <rect x="880" y="130" width="100" height="46" rx="8"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" fill="currentColor" text-anchor="middle" font-size="13">
+    <text x="70" y="150">Triage</text><text x="70" y="166" font-size="10" opacity=".7">read the alert</text>
+    <text x="185" y="50">Hypothesize</text><text x="185" y="66" font-size="10" opacity=".7">first guesses</text>
+    <text x="300" y="150">Plan</text><text x="300" y="166" font-size="10" opacity=".7">orchestrator</text>
+    <text x="440" y="150">Dispatch</text><text x="440" y="166" font-size="10" opacity=".7">specialists, parallel</text>
+    <text x="540" y="50">Reconcile</text><text x="540" y="66" font-size="10" opacity=".7">explain conflicts</text>
+    <text x="640" y="150">Reason</text><text x="640" y="166" font-size="10" opacity=".7">rank causes</text>
+    <text x="780" y="150">Critique</text><text x="780" y="166" font-size="10" opacity=".7">critic checks</text>
+    <text x="930" y="150">Report</text><text x="930" y="166" font-size="10" opacity=".7">reporter, Slack</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#r1)">
+    <path d="M70 130V53H131"/><path d="M235 53H300V126"/><path d="M120 153H246"/><path d="M350 153H386"/>
+    <path d="M490 153H586"/><path d="M440 130V53H486"/><path d="M590 53H640V126"/><path d="M690 153H726"/>
+    <path d="M830 153H876"/>
+  </g>
+  <path d="M780 176V250H300V180" fill="none" stroke="#5D4BC9" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#r2)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" fill="currentColor" opacity=".8">
+    <text x="76" y="100">error signature</text><text x="183" y="146" text-anchor="middle">symptom only</text>
+    <text x="446" y="100">conflicts open</text><text x="538" y="146" text-anchor="middle">no conflicts</text>
+    <g text-anchor="middle"><text x="855" y="196">approve</text><text x="855" y="209">no incident</text>
+    <text x="855" y="222">cap: inconclusive</text></g>
+  </g>
+  <text x="540" y="270" text-anchor="middle" font-size="12" fill="#5D4BC9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">challenge: one targeted question, next round</text>
+</svg>

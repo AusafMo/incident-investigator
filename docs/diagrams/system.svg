@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" role="img" aria-label="The system: the control loop drives seven A2A agents; agents reach data and state only through tools; the reporter posts to Slack; the grader reads only the final report and run log." style="color:#1d1d1f">
+<title>Agents never touch data or state directly: every read is a tool call and every write passes the evidence gate. The grader sees only the final report and run log.</title><rect width="100%" height="100%" fill="#ffffff"/>
+  <defs><marker id="s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="196" width="120" height="60" rx="8"/><rect x="180" y="176" width="150" height="100" rx="8"/>
+    <rect x="400" y="30" width="180" height="375" rx="10" stroke-dasharray="5 4"/>
+    <rect x="415" y="66" width="150" height="36" rx="6"/><rect x="415" y="114" width="150" height="36" rx="6"/>
+    <rect x="415" y="162" width="150" height="36" rx="6"/><rect x="415" y="210" width="150" height="36" rx="6"/>
+    <rect x="415" y="258" width="150" height="36" rx="6"/>
+    <rect x="415" y="306" width="150" height="36" rx="6" stroke="#5D4BC9" stroke-width="2.5"/>
+    <rect x="415" y="354" width="150" height="36" rx="6"/>
+    <rect x="640" y="30" width="210" height="190" rx="10" stroke-dasharray="5 4"/>
+    <rect x="640" y="250" width="210" height="86" rx="8"/><rect x="640" y="362" width="210" height="40" rx="8"/>
+    <rect x="875" y="150" width="115" height="250" rx="10" stroke-dasharray="5 4"/>
+    <rect x="887" y="196" width="91" height="50" rx="6"/><rect x="887" y="290" width="91" height="70" rx="6"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" fill="currentColor" text-anchor="middle" font-size="14">
+    <text x="80" y="221">Incident</text><text x="80" y="239" font-size="11" opacity=".7">alerts, signature</text>
+    <text x="255" y="206">Control loop</text>
+    <text x="255" y="226" font-size="11" opacity=".7">phases · task graph</text>
+    <text x="255" y="242" font-size="11" opacity=".7">budgets · stop rules</text>
+    <text x="255" y="258" font-size="11" opacity=".7">recovery</text>
+    <text x="490" y="52" font-size="12" font-weight="600">Agents · A2A servers</text>
+    <g font-size="13"><text x="490" y="89">Orchestrator</text><text x="490" y="137">Observability</text>
+    <text x="490" y="185">Dependency</text><text x="490" y="233">Reconciler</text><text x="490" y="281">Reasoning</text>
+    <text x="490" y="329">Critic</text><text x="490" y="377">Reporter</text></g>
+    <text x="745" y="52" font-size="12" font-weight="600">Data sources</text>
+    <g font-size="12" opacity=".85"><text x="745" y="84">Metrics · logs · traces</text>
+    <text x="745" y="112">Deploys · config · flags</text><text x="745" y="140">Tickets · past incidents</text>
+    <text x="745" y="168">Web search (Firecrawl, gated)</text></g>
+    <text x="745" y="200" font-size="11" opacity=".7">retried · capped · may fail</text>
+    <text x="745" y="276">Investigation state</text>
+    <text x="745" y="296" font-size="11" opacity=".7">evidence · facts · assumptions</text>
+    <text x="745" y="312" font-size="11" opacity=".7">hypotheses · tasks</text>
+    <text x="745" y="387">Slack</text>
+    <text x="932" y="170" font-size="12" font-weight="600">Evaluation</text>
+    <text x="932" y="184" font-size="10" opacity=".7">walled off</text>
+    <text x="932" y="217" font-size="12">Ground</text><text x="932" y="233" font-size="12">truth</text>
+    <text x="932" y="316" font-size="13">Grader</text>
+    <text x="932" y="334" font-size="10" opacity=".7">reads report</text><text x="932" y="348" font-size="10" opacity=".7">+ run log</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#s1)">
+    <path d="M140 226H176"/><path d="M255 176V84H411" marker-start="url(#s1)"/><path d="M330 240H396"/>
+    <path d="M580 150H636"/><path d="M580 293H636"/><path d="M565 382H636"/>
+    <path d="M932 246V286"/><path d="M887 310H854"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" fill="currentColor" opacity=".8" text-anchor="middle">
+    <text x="330" y="76">plan each round</text><text x="363" y="232">intents</text>
+    <text x="608" y="142">tool calls</text><text x="608" y="285">writes</text><text x="608" y="374">report</text>
+  </g></svg>

@@ -3,6 +3,10 @@
 The animated version of this document is [`blueprint.html`](./blueprint.html): open it in a browser and press
 play to watch an investigation move through the system step by step.
 
+Every diagram is also a standalone SVG in `docs/diagrams/`: `system.svg`, `phases.svg`, `round-sequence.svg`,
+`hybrid.svg`, `scale-out.svg` (the five below), plus `investigation-flow.svg` and `four-setups.svg` (the overview
+and the four evaluated setups).
+
 ## Planes
 
 ```mermaid

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" role="img"
+  aria-label="The four setups side by side: they share tools, gate and budgets, and differ in who works and who checks." style="color:#1d1d1f">
+<title>Purple: the same critic agent in three setups.</title><rect width="100%" height="100%" fill="#ffffff"/>
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" fill="currentColor" text-anchor="middle">
+    <text x="125" y="24" font-size="15" font-weight="600">Single agent</text><text x="375" y="24" font-size="15" font-weight="600">Single + critic</text>
+    <text x="625" y="24" font-size="15" font-weight="600">Hybrid</text><text x="875" y="24" font-size="15" font-weight="600">Multi-agent team</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="70" y="80" width="110" height="40" rx="7"/>
+    <rect x="320" y="60" width="110" height="40" rx="7"/><rect x="320" y="150" width="110" height="40" rx="7" stroke="#5D4BC9" stroke-width="2.5"/>
+    <rect x="570" y="50" width="110" height="40" rx="7"/><rect x="520" y="130" width="90" height="34" rx="6"/><rect x="640" y="130" width="90" height="34" rx="6"/>
+    <rect x="570" y="196" width="110" height="40" rx="7" stroke="#5D4BC9" stroke-width="2.5"/>
+    <rect x="830" y="40" width="90" height="30" rx="6"/><rect x="752" y="96" width="78" height="30" rx="6"/><rect x="836" y="96" width="78" height="30" rx="6"/>
+    <rect x="920" y="96" width="78" height="30" rx="6"/><rect x="790" y="150" width="80" height="30" rx="6"/>
+    <rect x="880" y="150" width="80" height="30" rx="6" stroke="#5D4BC9" stroke-width="2.5"/><rect x="835" y="204" width="80" height="30" rx="6"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="currentColor" text-anchor="middle">
+    <text x="125" y="104">Investigator</text><text x="125" y="150" font-size="11" opacity=".7">holds everything,</text><text x="125" y="165" font-size="11" opacity=".7">decides alone</text>
+    <text x="375" y="84">Investigator</text><text x="375" y="174">Critic</text>
+    <text x="625" y="74">Lead</text><text x="565" y="151" font-size="11">Helper</text><text x="685" y="151" font-size="11">Helper</text><text x="625" y="220">Critic</text>
+    <text x="875" y="60" font-size="11">Orchestrator</text><text x="791" y="115" font-size="10">Observability</text><text x="875" y="115" font-size="10">Dependency</text>
+    <text x="959" y="115" font-size="10">Reconciler</text><text x="830" y="169" font-size="10">Reasoning</text><text x="920" y="169" font-size="10">Critic</text><text x="875" y="223" font-size="10">Reporter</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#a2)">
+    <path d="M375 100V146"/><path d="M600 90L570 126"/><path d="M650 90L680 126"/><path d="M625 90V192"/>
+    <path d="M860 70L795 92"/><path d="M875 70V92"/><path d="M890 70L955 92"/><path d="M830 126L830 146"/><path d="M870 165H876"/><path d="M915 180L885 200"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" fill="currentColor" opacity=".75">
+    <text x="382" y="128">must agree</text><text x="535" y="112">scoped question</text><text x="630" y="185">must agree</text>
+  </g>
+</svg>

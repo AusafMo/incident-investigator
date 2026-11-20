@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" role="img"
+  aria-label="One investigation: the orchestrator sends two specialists to query data sources; only cited evidence enters the
+  ledger; the reasoning agent ranks causes; the verifier either approves, which goes to the reporter, or sends one question back
+  for another round." style="color:#1d1d1f">
+<title>Dashed purple: the critic sends one question back for another round.</title><rect width="100%" height="100%" fill="#ffffff"/>
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+    <marker id="arv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#5D4BC9"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="180" width="120" height="56" rx="8"/><rect x="200" y="180" width="140" height="56" rx="8"/>
+    <rect x="400" y="80" width="150" height="56" rx="8"/><rect x="400" y="280" width="150" height="56" rx="8"/>
+    <rect x="620" y="60" width="160" height="340" rx="10" stroke-dasharray="5 4"/>
+    <rect x="400" y="180" width="150" height="56" rx="8"/>
+    <rect x="840" y="80" width="140" height="56" rx="8"/><rect x="840" y="180" width="140" height="56" rx="8" stroke="#5D4BC9" stroke-width="2.5"/>
+    <rect x="840" y="300" width="140" height="56" rx="8"/>
+  </g>
+  <g font-size="14" fill="currentColor" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <text x="80" y="204">Incident</text><text x="80" y="222" font-size="11" opacity=".7">an alert fires</text>
+    <text x="270" y="204">Orchestrator</text><text x="270" y="222" font-size="11" opacity=".7">plans each round</text>
+    <text x="475" y="104">Observability</text><text x="475" y="122" font-size="11" opacity=".7">metrics, logs, traces</text>
+    <text x="475" y="304">Dependency</text><text x="475" y="322" font-size="11" opacity=".7">deploys, flags, Kubernetes</text>
+    <text x="475" y="204">Evidence gate</text><text x="475" y="222" font-size="11" opacity=".7">only cited facts get in</text>
+    <text x="700" y="86">Data sources</text>
+    <text x="700" y="120" font-size="12" opacity=".8">Prometheus</text><text x="700" y="156" font-size="12" opacity=".8">Loki</text>
+    <text x="700" y="192" font-size="12" opacity=".8">Traces</text><text x="700" y="228" font-size="12" opacity=".8">GitHub deploys</text>
+    <text x="700" y="264" font-size="12" opacity=".8">Feature flags</text><text x="700" y="300" font-size="12" opacity=".8">Kubernetes</text>
+    <text x="700" y="336" font-size="12" opacity=".8">Knowledge base</text>
+    <text x="700" y="384" font-size="11" opacity=".7">capped, retried, may fail</text>
+    <text x="910" y="104">Reasoning</text><text x="910" y="122" font-size="11" opacity=".7">ranks causes</text>
+    <text x="910" y="204">Critic</text><text x="910" y="222" font-size="11" opacity=".7">checks the leader</text>
+    <text x="910" y="324">Reporter</text><text x="910" y="342" font-size="11" opacity=".7">report and Slack</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)">
+    <path d="M140 208H196"/><path d="M340 196L396 116"/><path d="M340 220L396 300"/>
+    <path d="M550 104H616"/><path d="M550 312H616"/>
+    <path d="M475 136V176"/><path d="M475 280V240"/>
+    <path d="M550 196H585V32H910V76"/><path d="M910 136V176"/><path d="M910 236V296"/>
+  </g>
+  <path d="M840 220H815V432H270V242" fill="none" stroke="#5D4BC9" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arv)"/>
+  <g font-size="11" fill="currentColor" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" opacity=".85">
+    <text x="146" y="200">alert</text><text x="330" y="150">ask</text><text x="330" y="276">ask</text>
+    <text x="555" y="122">query</text><text x="555" y="330">query</text>
+    <text x="482" y="160">facts</text><text x="482" y="264">facts</text>
+    <text x="700" y="24" text-anchor="middle">labelled evidence</text>
+    <text x="918" y="162">ranking</text><text x="918" y="276">approve</text>
+  </g>
+  <text x="540" y="456" text-anchor="middle" font-size="12" fill="#5D4BC9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">challenge: one targeted question, next round</text>
+</svg>
