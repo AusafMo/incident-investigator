@@ -1,5 +1,5 @@
 import { AGENTS, PHASES, SOURCES, SYSTEMS, apply, emptyState, esc, fmt, follow, listCases, listRuns, replay, startRun }
-  from '/static/core.js';
+  from '/static/core.js?v=3';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -24,7 +24,75 @@ const LAYOUTS = {
 };
 const NODE_W = 160, NODE_H = 56;
 
-let cases = [], icons = {}, state = emptyState(), stop = null, renderQueued = false, tab = 'tools', system = 'multi-agent';
+let cases = [], icons = {}, state = emptyState(), stop = null, renderQueued = false, tab = 'story', system = 'multi-agent';
+let story = [];
+
+// --- plain language ---------------------------------------------------------------------------------------------
+const STEP = { survey: 'Looking around', hypothesize: 'Forming theories', execute: 'Testing',
+               reconcile: 'Resolving conflicts', score: 'Weighing evidence', critique: 'Double-checking',
+               report: 'Writing up' };
+// A hypothesis id (H1) shown as the service it blames, which a reader can follow.
+const named = id => { const h = state.hypotheses?.rows.find(r => r.id === id); return h ? `${h.service} (${h.category.replaceAll('_', ' ')})` : id; };
+const SAYS = { REQUEST_EVIDENCE: 'asks', INFORM: 'answers', PROPOSE_HYPOTHESES: 'proposes causes', CHALLENGE: 'pushes back',
+               APPROVE: 'approves', REFUSE: 'declines', FAILURE: 'reports a problem', QUERY: 'asks' };
+const who = name => AGENTS[name]?.label || name;
+function did(tool, a = {}) {
+  const svc = a.service ? ` on ${a.service}` : '';
+  return ({
+    scan_metrics: 'scanned every service\'s metrics for what changed', scan_errors: 'scanned every service\'s error logs',
+    list_metrics: `listed the metrics available${svc}`, query_metric: `checked the ${(a.metric || 'metric').replaceAll('_', ' ')}${svc}`,
+    query_logs: `read the logs${svc}`, search_traces: `looked at request traces${svc}`,
+    list_deployments: `checked recent deploys${svc}`, compare_versions: `read what changed in the code or config${svc}`,
+    flag_history: 'checked feature-flag changes', object_changes: 'checked recent Kubernetes changes',
+    describe_object: `inspected the Kubernetes ${a.kind || 'object'} ${a.name || ''}`.trim(),
+    topology: `mapped what${svc ? svc.replace(' on', '') : ' the service'} depends on`, baselines: `looked up normal values${svc}`,
+    find_services: 'searched the service catalogue', similar_incidents: 'looked for similar past incidents',
+    search_tickets: 'searched support tickets', search_error: 'searched the web for the error message',
+  })[tool] || `ran ${tool}`;
+}
+function narrate(e) {
+  const p = e.payload || {}, add = (kind, text) => story.push({ kind, text, at: e.at });
+  switch (e.type) {
+    case 'run_started': add('step', `Alert received: ${p.incident?.title || 'incident'}. Investigation starts.`); break;
+    case 'phase_changed': if (STEP[p.phase]) add('step', `${STEP[p.phase]}${p.round > 1 ? ` (round ${p.round})` : ''}`); break;
+    case 'tool_result': {
+      if (p.tool === 'intake') break;
+      const row = [...state.tools].reverse().find(t => t.tool === p.tool && t.status === 'running');
+      const outcome = { OK: ['data', 'found data'], PARTIAL: ['data', 'found partial data'], NO_DATA: ['nothing', 'found nothing'] }[p.status]
+        || ['failed', 'the query failed'];
+      add(outcome[0], `${who(row?.agent || e.agent)} ${did(p.tool, row?.args || p.args)}: ${outcome[1]}.`);
+      break;
+    }
+    case 'tool_retry': add('failed', `A data source was slow or busy (${(p.error_kind || '').replaceAll('_', ' ')}); retrying.`); break;
+    case 'hypotheses_proposed': {
+      const h = p.hypothesis || {};
+      add('cause', `${who(e.agent)} suggests a possible cause: ${h.service} (${(h.category || '').replaceAll('_', ' ')}).`);
+      break;
+    }
+    case 'scores_updated': {
+      const top = [...(p.rows || [])].filter(r => r.status === 'active').sort((a, b) => b.p - a.p)[0];
+      const prev = state.hypotheses && [...state.hypotheses.rows].filter(r => r.status === 'active').sort((a, b) => b.p - a.p)[0];
+      if (top && (!prev || prev.id !== top.id || Math.abs(top.p - prev.p) >= 0.15))
+        add('cause', `Most likely cause now: ${top.service} (${top.category.replaceAll('_', ' ')}), ${Math.round(top.p * 100)}% likely.`);
+      break;
+    }
+    case 'critic_verdict': {
+      const i = p.intent || {};
+      add('check', { approve: `The reviewer double-checked the evidence and agrees: ${named(i.target)} is the cause.`,
+                     challenge: `The reviewer isn't convinced yet and asks: ${i.question || i.gap || 'for one more test'}`,
+                     insufficient: `The reviewer says there isn't enough evidence to decide.`,
+                     no_incident: `The reviewer concludes nothing is actually broken.` }[p.decision] || `The reviewer: ${p.decision}.`);
+      break;
+    }
+    case 'slack_posted': if (p.final) add('check', 'Posted the answer to the on-call channel.'); break;
+    case 'report_ready': {
+      const r = p.report, rc = r?.root_cause;
+      add('step', r?.verdict === 'conclusive' && rc ? `Done: ${rc.category.replaceAll('_', ' ')} in ${rc.service}.`
+        : r?.verdict === 'no_incident' ? 'Done: nothing is broken.' : 'Done: not enough evidence to name a cause.');
+      break;
+    }
+  }
+}
 
 // --- icons: inline the vendored brand SVG paths, so they take theme colours -------------------------------------
 async function loadIcons() {
@@ -99,7 +167,7 @@ function messagePulse(from, to, performative) {
   const g = el('g', {}, $('pulses'));
   const dot = el('circle', { class: 'pulse', r: 6 }, g);
   const label = el('text', { class: 'pulse-label', 'text-anchor': 'middle' }, g);
-  label.textContent = (performative || '').replaceAll('_', ' ').toLowerCase();
+  label.textContent = SAYS[performative] || (performative || '').replaceAll('_', ' ').toLowerCase();
   const t0 = performance.now(), dur = 850;
   const step = now => {
     const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
@@ -154,7 +222,8 @@ function previewIncident() {
 function renderPhases() {
   const now = PHASES.indexOf(state.phase), finished = !!state.report;
   $('phases').innerHTML = PHASES.map((p, i) =>
-    `<li class="${finished || i < now ? 'done' : i === now ? 'now' : ''}">${p}</li>`).join('');
+    `<li class="${finished || i < now ? 'done' : i === now ? 'now' : ''}" title="${STEP[p]}">${STEP[p]}</li>`).join('');
+  $('intro').hidden = state.events > 0;
 }
 
 function renderMeters() {
@@ -202,7 +271,7 @@ function renderHypotheses() {
       <div class="prob"><div class="track"><div class="mark"></div><div class="fill" style="width:${(r.p * 100).toFixed(1)}%"></div></div>
         <b>${fmt.pct(r.p)}</b></div>
     </li>`).join('') + `
-    <li class="hyp unexplained"><div class="top"><span class="chip">None of the above</span></div>
+    <li class="hyp unexplained" title="The chance that none of these is the real cause"><div class="top"><span class="chip">Something else</span></div>
       <div class="prob"><div class="track"><div class="mark"></div><div class="fill" style="width:${((h.unexplained || 0) * 100).toFixed(1)}%"></div></div>
         <b>${fmt.pct(h.unexplained)}</b></div></li>`;
 }
@@ -212,9 +281,9 @@ function renderVerdict() {
   if (!v) { box.hidden = true; return; }
   box.hidden = false;
   box.className = `verdict ${v.decision}`;
-  const title = { approve: `Verifier approved ${v.target}`, challenge: `Verifier challenged ${v.target}`,
-                  insufficient: 'Verifier: evidence insufficient', no_incident: 'Verifier: nothing is broken' }[v.decision] || v.decision;
-  box.innerHTML = `<b>${esc(title)}</b>${v.gap ? `<span>${esc(v.gap)}</span>` : ''}${v.question ? `<span class="muted">Next test: ${esc(v.question)}</span>` : ''}${v.partial ? `<span class="muted">Missing: ${esc(v.partial)}</span>` : ''}`;
+  const title = { approve: `The reviewer agrees: ${named(v.target)} is the cause`, challenge: `The reviewer isn't convinced about ${named(v.target)} yet`,
+                  insufficient: 'The reviewer: not enough evidence to decide', no_incident: 'The reviewer: nothing is broken' }[v.decision] || v.decision;
+  box.innerHTML = `<b>${esc(title)}</b>${v.gap ? `<span>${esc(v.gap)}</span>` : ''}${v.question ? `<span class="muted">Asks next: ${esc(v.question)}</span>` : ''}${v.partial ? `<span class="muted">Missing: ${esc(v.partial)}</span>` : ''}`;
 }
 
 function sourceIcon(key) {
@@ -223,8 +292,14 @@ function sourceIcon(key) {
 
 function renderFeed() {
   const ledgerCount = Object.values(state.ledger).reduce((n, l) => n + l.length, 0) + state.rejected.length;
-  $('n-tools').textContent = state.tools.length; $('n-messages').textContent = state.messages.length; $('n-ledger').textContent = ledgerCount;
+  $('n-story').textContent = story.length; $('n-tools').textContent = state.tools.length; $('n-messages').textContent = state.messages.length; $('n-ledger').textContent = ledgerCount;
   let rows = '';
+  if (tab === 'story') {
+    $('feed').innerHTML = [...story].reverse().slice(0, 200).map(x =>
+      `<li class="story ${x.kind}"><span class="mark" aria-hidden="true"></span><span>${esc(x.text)}</span><time>${fmt.time(x.at)}</time></li>`).join('')
+      || '<li class="story"><span></span><span class="muted">The story of the investigation appears here, one step at a time.</span><span></span></li>';
+    return;
+  }
   if (tab === 'tools') {
     rows = [...state.tools].reverse().slice(0, 120).map(t => `
       <li class="row"><span class="ico" title="${esc(SOURCES[t.source]?.label || t.connector)}">${sourceIcon(t.source)}</span>
@@ -262,31 +337,31 @@ function renderReport() {
   const rc = r.root_cause;
   const head = r.verdict === 'conclusive' && rc
     ? `<span class="big">${esc(fmt.cat(rc.category))} in ${esc(rc.service)}</span>`
-    : `<span class="big">${r.verdict === 'no_incident' ? 'Nothing is broken' : 'Not enough evidence to decide'}</span>`;
-  const chain = rc?.causal_chain?.length ? `<div><h3>Causal chain</h3><ol class="chain">${rc.causal_chain.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>` : '';
-  const actions = r.actions?.length ? `<div><h3>Actions</h3><ol class="actions">${r.actions.slice(0, 5).map(a =>
+    : `<span class="big">${r.verdict === 'no_incident' ? 'Nothing is broken' : 'Not enough evidence to name a cause'}</span>`;
+  const chain = rc?.causal_chain?.length ? `<div><h3>How it happened</h3><ol class="chain">${rc.causal_chain.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>` : '';
+  const actions = r.actions?.length ? `<div><h3>What to do now</h3><ol class="actions">${r.actions.slice(0, 5).map(a =>
     `<li>${esc(a.action || a.title || a.description || '')}${a.rationale ? `<div class="why">${esc(a.rationale)}</div>` : ''}</li>`).join('')}</ol></div>` : '';
-  const missing = r.missing_evidence?.length ? `<div><h3>Missing evidence</h3><ol class="actions">${r.missing_evidence.map(m => `<li>${esc(m)}</li>`).join('')}</ol></div>` : '';
-  const ruled = r.ruled_out?.length ? `<div><h3>Ruled out</h3><ol class="actions">${r.ruled_out.slice(0, 4).map(m => `<li>${esc(m)}</li>`).join('')}</ol></div>` : '';
+  const missing = r.missing_evidence?.length ? `<div><h3>What would settle it</h3><ol class="actions">${r.missing_evidence.map(m => `<li>${esc(m)}</li>`).join('')}</ol></div>` : '';
+  const ruled = r.ruled_out?.length ? `<div><h3>Checked and ruled out</h3><ol class="actions">${r.ruled_out.slice(0, 4).map(m => `<li>${esc(m)}</li>`).join('')}</ol></div>` : '';
   const slack = state.slack.filter(m => m.final).at(-1);
   $('report-body').innerHTML = `
-    <div class="answer"><div class="verdict-line"><span class="v ${esc(r.verdict)}">${esc(fmt.cat(r.verdict))}</span>${head}</div>
+    <div class="answer"><div class="verdict-line"><span class="v ${esc(r.verdict)}">${esc({ conclusive: 'Cause found', inconclusive: "Can't tell yet", no_incident: 'No incident' }[r.verdict] || r.verdict)}</span>${head}</div>
       <p>${esc(r.summary)}</p></div>${chain}${actions}${missing}${ruled}
     ${slack ? `<div><h3>Posted to the on-call channel</h3><div class="slack"><span class="who">${iconSvg('slack', 14)} incident-bot</span>${esc(slack.text)}</div></div>` : ''}
-    <p class="muted" style="font-size:13px">Stopped because: ${esc(r.termination_reason)}</p>`;
+    <p class="muted" style="font-size:13px">Why the investigation stopped: ${esc(r.termination_reason)}</p>`;
 }
 
 // --- controls ----------------------------------------------------------------------------------------------------
 function reset(mode, sys) {
   if (stop) stop();
-  state = emptyState(); state.mode = mode; state.system = sys; system = sys;
+  state = emptyState(); state.mode = mode; state.system = sys; system = sys; story = [];
   for (const b of $('arms').children) b.setAttribute('aria-checked', b.dataset.system === sys);
   buildGraph();
-  $('hypotheses').innerHTML = '<li class="placeholder">Theories appear once the reasoning starts.</li>';
+  $('hypotheses').innerHTML = '<li class="placeholder">Possible causes appear here once the agents have looked at some data.</li>';
   $('report-body').innerHTML = '<p class="muted">The report is written when the investigation stops.</p>';
   render();
 }
-const onEvent = e => { apply(state, e); schedule(); };
+const onEvent = e => { narrate(e); apply(state, e); schedule(); };
 const speed = () => Number($('speed').value);
 
 function toast(text) {
@@ -303,7 +378,6 @@ async function investigate(ev) {
     reset('live', system);
     state.runId = runId;
     history.replaceState(null, '', `#${encodeURIComponent(runId)}`);
-    $('drawing-link').href = `/drawing#${encodeURIComponent(runId)}`;
     stop = follow(runId, onEvent, () => { state.mode = state.report ? 'done' : state.mode; schedule(); refreshRuns(); });
   } catch (err) {
     toast(`Could not start: ${err.message}`);
@@ -315,7 +389,6 @@ async function investigate(ev) {
 function startReplay(runId, sys) {
   reset('replay', sys || 'multi-agent');
   state.runId = runId;
-  $('drawing-link').href = `/drawing#${encodeURIComponent(runId)}`;
   stop = replay(runId, e => {
     if (e.type === 'run_started' && e.payload.system && e.payload.system !== system) { system = e.payload.system; buildGraph(); }
     onEvent(e);

@@ -29,7 +29,7 @@ async def test_console_api(tmp_path):
         stream = await client.get("/api/runs/r1/stream")
         scenarios = (await client.get("/api/scenarios")).json()
         missing = await client.get("/api/runs/nope/events")
-        others = [await client.get(u) for u in ("/drawing", "/classic", "/static/core.js", "/static/icons/prometheus.svg")]
+        others = [await client.get(u) for u in ("/classic", "/static/core.js", "/static/icons/prometheus.svg")]
     assert "<title>Incident Investigator</title>" in page.text
     assert all(r.status_code == 200 for r in others)
     assert not any(s["name"].startswith("hx-") for s in scenarios)  # held-out worlds are never offered

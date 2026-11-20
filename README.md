@@ -66,7 +66,7 @@ Agent and tool spans (OpenTelemetry GenAI conventions) go to `runs/traces.jsonl`
 uv run investigator console          # http://127.0.0.1:8765 (use --port if it is taken)
 ```
 
-- **Console view (`/`).** Pick an incident (synthetic, or real ITBench-Lite telemetry), pick an architecture
+- Pick an incident (synthetic, or real ITBench-Lite telemetry), pick an architecture
   (multi-agent, single agent, single agent with the verifier, hybrid) and press *Investigate*. You can watch:
   - which agents are working, and the data sources they query (Prometheus, Loki, OpenTelemetry, GitHub, Kubernetes,
     flags, the knowledge base, web search, Slack), with each query's result
@@ -75,10 +75,8 @@ uv run investigator console          # http://127.0.0.1:8765 (use --port if it i
   - the verifier's verdicts, the evidence ledger (facts, assumptions, refused writes), the budget used, and the final
     report with its causal chain, actions and the post to the on-call channel
   *Fast* turns model thinking off for a quicker live demo. *Replay a past run* plays any finished run's event log
-  at 4-200x.
-- **Drawing view (`/drawing`).** The same live run as a construction drawing. Every query leaves a line (solid:
-  data, dashed: none, dotted: failed), and every theory is a dimension measured against the gate.
-- Both views read the same event stream the system writes to `runs/<id>/events.jsonl`; nothing on screen is invented.
+  at 4-200x. The *What's happening* tab narrates every step in plain words.
+- The site reads the same event stream the system writes to `runs/<id>/events.jsonl`; nothing on screen is invented.
   The held-out evaluation worlds are never offered.
 
 ## Held-out evaluation worlds

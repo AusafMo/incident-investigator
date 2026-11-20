@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/app.css?v=5">
 </head>
 <body>
 <header class="bar">
@@ -38,7 +38,6 @@
         <option value="4">4×</option><option value="12" selected>12×</option><option value="40">40×</option><option value="200">200×</option>
       </select>
     </label>
-    <a class="ghost" href="/drawing" id="drawing-link">Drawing view</a>
     <button class="ghost icon" id="theme" type="button" aria-label="Switch theme">◐</button>
   </div>
 </header>
@@ -46,8 +45,8 @@
 <main>
   <section class="case-strip" aria-live="polite">
     <div class="incident" id="incident">
-      <p class="empty-hint">Pick an incident and press Investigate. The agents query real connectors against the incident's
-        telemetry, and every step appears here as it happens.</p>
+      <p class="empty-hint">Pick an incident and press Investigate. AI agents will look through the system's metrics,
+        logs and recent changes to find what broke, and every step appears here as it happens.</p>
     </div>
     <div class="progress">
       <ol class="phases" id="phases" aria-label="Investigation phase"></ol>
@@ -55,10 +54,19 @@
     </div>
   </section>
 
+  <ol class="intro" id="intro" aria-label="How it works">
+    <li><b>An alert fires.</b> Something in production looks wrong, like errors climbing on a service. That is all the
+      agents are told.</li>
+    <li><b>Agents investigate.</b> They query the same tools an on-call engineer would: metrics, logs, traces,
+      deploys, feature flags and Kubernetes. Each finding has to point to real data.</li>
+    <li><b>An answer is checked, then reported.</b> A cause is only reported as found once the evidence makes it at
+      least 60% likely and a separate reviewer agrees. Otherwise the report says what is missing.</li>
+  </ol>
+
   <section class="stage">
     <figure class="graph panel" aria-label="Agents and data sources">
       <div class="panel-head">
-        <h2>Agents and sources</h2>
+        <h2>Who is doing what</h2>
         <span class="status" id="live" aria-live="polite">Idle</span>
       </div>
       <svg id="graph" viewBox="0 0 960 540" role="img" aria-labelledby="graph-desc">
@@ -66,17 +74,17 @@
           sends another agent a message.</desc>
       </svg>
       <figcaption class="legend">
-        <span><i class="dot query"></i>Query</span><span><i class="dot ok"></i>Data returned</span>
-        <span><i class="dot fail"></i>Failed</span><span><i class="dot empty"></i>No data</span><span><i class="dot msg"></i>Agent message</span>
+        <span><i class="dot query"></i>Asking a data source</span><span><i class="dot ok"></i>Got data</span>
+        <span><i class="dot fail"></i>Failed</span><span><i class="dot empty"></i>No data</span><span><i class="dot msg"></i>Agents talking</span>
       </figcaption>
     </figure>
 
     <aside class="board panel" aria-label="Hypotheses">
       <div class="panel-head">
-        <h2>Theories</h2>
-        <span class="gate" title="A theory is concluded at P ≥ 0.60 with a margin of 0.25 and the verifier's approval">gate 0.60</span>
+        <h2>Possible causes</h2>
+        <span class="gate" title="A cause is reported as found only when it is at least 60% likely, clearly ahead of the others, and the reviewer agrees">needs 60% to conclude</span>
       </div>
-      <ol class="hypotheses" id="hypotheses"><li class="placeholder">Theories appear once the reasoning starts.</li></ol>
+      <ol class="hypotheses" id="hypotheses"><li class="placeholder">Possible causes appear here once the agents have looked at some data. The bar shows how likely each one is.</li></ol>
       <div class="verdict" id="verdict" hidden></div>
     </aside>
   </section>
@@ -84,24 +92,25 @@
   <section class="lower">
     <div class="panel feed">
       <div class="tabs" role="tablist" aria-label="Activity">
-        <button role="tab" aria-selected="true" data-tab="tools">Tool calls <b id="n-tools">0</b></button>
+        <button role="tab" aria-selected="true" data-tab="story">What's happening <b id="n-story">0</b></button>
+        <button role="tab" aria-selected="false" data-tab="tools">Data queries <b id="n-tools">0</b></button>
         <button role="tab" aria-selected="false" data-tab="messages">Messages <b id="n-messages">0</b></button>
-        <button role="tab" aria-selected="false" data-tab="ledger">Evidence ledger <b id="n-ledger">0</b></button>
+        <button role="tab" aria-selected="false" data-tab="ledger">Evidence <b id="n-ledger">0</b></button>
       </div>
       <ol class="rows" id="feed" aria-live="off"></ol>
     </div>
     <article class="panel report" id="report" aria-live="polite">
-      <div class="panel-head"><h2>Report</h2><span class="status" id="report-state">Waiting</span></div>
-      <div class="report-body" id="report-body"><p class="muted">The report is written when the investigation stops: a
-        root cause with its causal chain, or an honest "inconclusive" listing the evidence that would decide it.</p></div>
+      <div class="panel-head"><h2>Answer</h2><span class="status" id="report-state">Waiting</span></div>
+      <div class="report-body" id="report-body"><p class="muted">When the investigation stops, the answer appears here:
+        what broke and why, what to do about it, or an honest "can't tell yet" with the evidence that would settle it.</p></div>
     </article>
   </section>
 </main>
 
 <footer class="foot">
-  <span>Seven A2A agents on Microsoft Agent Framework, with a deterministic evidence gate.</span>
+  <span>Agents built on Microsoft Agent Framework. Every claim must cite data a tool actually returned.</span>
   <a href="/classic">Classic console</a>
 </footer>
-<script type="module" src="/static/app.js"></script>
+<script type="module" src="/static/app.js?v=4"></script>
 </body>
 </html>

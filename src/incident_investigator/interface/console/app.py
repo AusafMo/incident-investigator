@@ -56,10 +56,6 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
     async def index() -> str:
         return (STATIC / "app.html").read_text()
 
-    @app.get("/drawing", response_class=HTMLResponse)
-    async def drawing() -> str:
-        return (STATIC / "drawing.html").read_text()
-
     @app.get("/classic", response_class=HTMLResponse)
     async def classic() -> str:
         return (STATIC / "index.html").read_text()

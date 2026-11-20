@@ -89,7 +89,7 @@ main { padding-block: 18px; padding-left: max(20px, env(safe-area-inset-left, 0p
 .empty-hint { color: var(--muted); max-width: 60ch; font-size: 16px; }
 .progress { display: grid; gap: 12px; align-content: start; }
 .phases { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
-.phases li { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--faint); padding-top: 8px; border-top: 3px solid var(--line); text-transform: capitalize; }
+.phases li { flex: 1; min-width: 0; line-height: 1.25; overflow-wrap: anywhere; font-size: 12px; color: var(--faint); padding-top: 8px; border-top: 3px solid var(--line); }
 .phases li.done { color: var(--muted); border-color: var(--teal); }
 .phases li.now { color: var(--text); font-weight: 600; border-color: var(--amber); }
 .meters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -100,6 +100,24 @@ main { padding-block: 18px; padding-left: max(20px, env(safe-area-inset-left, 0p
 .meter .track { height: 4px; background: var(--sunk); border-radius: 99px; overflow: hidden; }
 .meter .fill { height: 100%; background: var(--teal); width: 0; transition: width .4s ease; }
 .meter .fill.hot { background: var(--amber); }
+
+.intro { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  counter-reset: step; }
+.intro[hidden] { display: none; }
+.intro li { counter-increment: step; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px 14px 52px; position: relative; color: var(--muted); font-size: 14px; }
+.intro li::before { content: counter(step); position: absolute; left: 16px; top: 13px; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--sunk); color: var(--text); font-weight: 700; font-size: 13px; }
+.intro b { color: var(--text); display: block; font-weight: 600; margin-bottom: 2px; }
+.story { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; padding: 9px 16px; align-items: start;
+  border-bottom: 1px solid var(--line); font-size: 14px; }
+.story .mark { width: 10px; height: 10px; border-radius: 50%; margin: 6px 0 0 8px; background: var(--line-strong); }
+.story.query .mark { background: var(--amber); } .story.data .mark { background: var(--teal); }
+.story.nothing .mark { background: var(--faint); } .story.failed .mark { background: var(--coral); }
+.story.cause .mark { background: var(--violet); } .story.check .mark { background: var(--green); }
+.story.step { background: var(--sunk); font-weight: 600; } .story.step .mark { background: var(--text); }
+.story time { font: 500 11px var(--mono); color: var(--faint); white-space: nowrap; }
+@media (max-width: 900px) { .intro { grid-template-columns: minmax(0, 1fr); } }
 
 /* --- stage: graph + theories --------------------------------------------------------------------------------- */
 .stage { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 16px; }
