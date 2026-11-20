@@ -1,0 +1,298 @@
+{
+  "batch": "sample-hx",
+  "runs": 240,
+  "arms": [
+    "hybrid",
+    "multi-agent",
+    "single-agent",
+    "single-verified"
+  ],
+  "delta": 0.15,
+  "alpha": 0.05,
+  "metrics": {
+    "score_strict": {
+      "single-verified - single-agent": {
+        "kind": "primary",
+        "n": 30,
+        "estimate": 0.05,
+        "ci95": [
+          -0.08333333333333333,
+          0.18333333333333332
+        ],
+        "ci90": [
+          -0.06666666666666667,
+          0.16666666666666666
+        ],
+        "p": 0.6231937680623194,
+        "p_holm": 1.0,
+        "decision": "inconclusive"
+      },
+      "hybrid - single-agent": {
+        "kind": "primary",
+        "n": 30,
+        "estimate": 0.0,
+        "ci95": [
+          -0.16666666666666666,
+          0.16666666666666666
+        ],
+        "ci90": [
+          -0.13333333333333333,
+          0.15
+        ],
+        "p": 1.0,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "multi-agent - single-agent": {
+        "kind": "primary",
+        "n": 30,
+        "estimate": -0.05,
+        "ci95": [
+          -0.21666666666666667,
+          0.1
+        ],
+        "ci90": [
+          -0.18333333333333332,
+          0.08333333333333333
+        ],
+        "p": 0.6368036319636804,
+        "p_holm": 1.0,
+        "decision": "inconclusive"
+      },
+      "hybrid - single-verified": {
+        "kind": "secondary",
+        "n": 30,
+        "estimate": -0.05,
+        "ci95": [
+          -0.21666666666666667,
+          0.1
+        ],
+        "ci90": [
+          -0.18333333333333332,
+          0.06666666666666667
+        ],
+        "p": 0.6367336326636733,
+        "p_holm": 0.6367336326636733,
+        "decision": "exploratory"
+      },
+      "multi-agent - hybrid": {
+        "kind": "secondary",
+        "n": 30,
+        "estimate": -0.05,
+        "ci95": [
+          -0.21666666666666667,
+          0.1
+        ],
+        "ci90": [
+          -0.18333333333333332,
+          0.08333333333333333
+        ],
+        "p": 0.6362436375636243,
+        "p_holm": 0.6362436375636243,
+        "decision": "exploratory"
+      }
+    },
+    "score_calibrated": {
+      "single-verified - single-agent": {
+        "kind": "primary",
+        "n": 30,
+        "estimate": 0.0792,
+        "ci95": [
+          -0.1125,
+          0.2791666666666667
+        ],
+        "ci90": [
+          -0.08333333333333333,
+          0.25
+        ],
+        "p": 0.4372256277437226,
+        "p_holm": 1.0,
+        "decision": "inconclusive"
+      },
+      "hybrid - single-agent": {
+        "kind": "primary",
+        "n": 30,
+        "estimate": 0.0792,
+        "ci95": [
+          -0.12083333333333333,
+          0.3
+        ],
+        "ci90": [
+          -0.09166666666666666,
+          0.2625
+        ],
+        "p": 0.46912530874691255,
+        "p_holm": 1.0,
+        "decision": "inconclusive"
+      },
+      "multi-agent - single-agent": {
+        "kind": "primary",
+        "n": 30,
+        "estimate": -0.0333,
+        "ci95": [
+          -0.23333333333333334,
+          0.175
+        ],
+        "ci90": [
+          -0.2,
+          0.14166666666666666
+        ],
+        "p": 0.7600723992760072,
+        "p_holm": 1.0,
+        "decision": "inconclusive"
+      },
+      "hybrid - single-verified": {
+        "kind": "secondary",
+        "n": 30,
+        "estimate": 0.0,
+        "ci95": [
+          -0.15,
+          0.1625
+        ],
+        "ci90": [
+          -0.12916666666666668,
+          0.13333333333333333
+        ],
+        "p": 1.0,
+        "p_holm": 1.0,
+        "decision": "exploratory"
+      },
+      "multi-agent - hybrid": {
+        "kind": "secondary",
+        "n": 30,
+        "estimate": -0.1125,
+        "ci95": [
+          -0.31666666666666665,
+          0.0625
+        ],
+        "ci90": [
+          -0.2791666666666667,
+          0.041666666666666664
+        ],
+        "p": 0.2179378206217938,
+        "p_holm": 0.2179378206217938,
+        "decision": "exploratory"
+      }
+    },
+    "score": {
+      "single-verified - single-agent": {
+        "kind": "primary",
+        "n": 30,
+        "estimate": 0.0583,
+        "ci95": [
+          -0.075,
+          0.2
+        ],
+        "ci90": [
+          -0.05,
+          0.175
+        ],
+        "p": 0.43813561864381356,
+        "p_holm": 1.0,
+        "decision": "inconclusive"
+      },
+      "hybrid - single-agent": {
+        "kind": "primary",
+        "n": 30,
+        "estimate": 0.0333,
+        "ci95": [
+          -0.11666666666666667,
+          0.18333333333333332
+        ],
+        "ci90": [
+          -0.09166666666666666,
+          0.16666666666666666
+        ],
+        "p": 0.7327126728732712,
+        "p_holm": 1.0,
+        "decision": "inconclusive"
+      },
+      "multi-agent - single-agent": {
+        "kind": "primary",
+        "n": 30,
+        "estimate": -0.025,
+        "ci95": [
+          -0.15833333333333333,
+          0.10833333333333334
+        ],
+        "ci90": [
+          -0.13333333333333333,
+          0.08333333333333333
+        ],
+        "p": 0.7844621553784462,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "hybrid - single-verified": {
+        "kind": "secondary",
+        "n": 30,
+        "estimate": -0.025,
+        "ci95": [
+          -0.15,
+          0.09166666666666666
+        ],
+        "ci90": [
+          -0.125,
+          0.075
+        ],
+        "p": 0.7686023139768602,
+        "p_holm": 0.7686023139768602,
+        "decision": "exploratory"
+      },
+      "multi-agent - hybrid": {
+        "kind": "secondary",
+        "n": 30,
+        "estimate": -0.0583,
+        "ci95": [
+          -0.2,
+          0.075
+        ],
+        "ci90": [
+          -0.175,
+          0.05
+        ],
+        "p": 0.4287557124428756,
+        "p_holm": 0.4287557124428756,
+        "decision": "exploratory"
+      }
+    }
+  },
+  "cost": {
+    "hybrid": {
+      "tokens": [
+        1.148521029084237,
+        1.0436361781428587,
+        1.2485487072760881
+      ],
+      "model_calls": [
+        1.4359116022099447,
+        1.3311475409836067,
+        1.5462280204197392
+      ]
+    },
+    "multi-agent": {
+      "tokens": [
+        1.751943631857478,
+        1.5534658952915914,
+        1.9742792075318423
+      ],
+      "model_calls": [
+        2.6696132596685085,
+        2.4242902208201893,
+        2.922159090909091
+      ]
+    },
+    "single-verified": {
+      "tokens": [
+        1.0486517639482278,
+        0.9482682240953756,
+        1.1556867097541899
+      ],
+      "model_calls": [
+        1.207182320441989,
+        1.116331096196868,
+        1.297525309336333
+      ]
+    }
+  }
+}

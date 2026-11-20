@@ -1,17 +1,84 @@
 # Evaluation results
 
-Two rounds. **Round 1** compared the multi-agent system with a single-agent baseline (14 scenarios × 3 repeats).
-It found no accuracy gain, and a root-cause analysis ([RCA.md](./RCA.md)) traced the losses to the stop policy
-and to handoffs. **Round 2** tuned both systems, added a third system (`hybrid`) to test why, and re-ran
-everything once.
+**The result to quote is the pre-registered sample run below.** It was designed by an independent review, frozen
+before running, and run on 30 held-out worlds that no system had seen. Rounds 1 and 2 further down are the
+development history that led to it.
 
-**Conclusion of both rounds.** Accuracy is the same within noise for every architecture (0.86–0.89), and collaboration
-mainly adds cost. Incident investigation is a cross-source correlation problem: this change, at this time, explains
-that error two hops away. That reasoning needs the whole timeline in one context. Splitting it across peers loses
-detail at every handoff. Collaboration paid off only as a second look at the conclusion, never as parallel retrieval.
-On real ITBench telemetry the single agent was both the most accurate (3/4) and the cheapest.
+## Pre-registered sample run (held-out)
 
-## Round 1: multi-agent vs single agent (3 repeats)
+**Protocol:** [EVAL_PROTOCOL.md](./EVAL_PROTOCOL.md).
+- **Arms:** single agent (A), single agent with an independent verifier (V), hybrid (H: one investigator with
+  delegated workers and the verifier), and the multi-agent system (M). Tools, evidence gate, confidence function
+  and caps are identical.
+- **Worlds:** 30 held-out, generated at the freeze from the release tag's SHA. Each has 40-60 services, 20k+ log
+  lines, symptom propagation, unrelated movers, near-miss decoys and flaky tools. There are 23 conclusive,
+  4 no-incident and 3 inconclusive truths, at easy, medium and hard difficulty.
+- **Run:** 2 repeats × 4 arms = 240 runs. One model with thinking on and effort high, caps of 60 tool calls and
+  3 rounds or verifications, no web search, recorded.
+- **Clean run:** 0 crashes, grounding precision 1.000 in every arm, and 0.74 agent failures per 1,000 model calls
+  (abort line: 20).
+- **Data:** `docs/eval/sample-hx/` (`grades.jsonl`, `analysis.md`).
+
+### Pre-registered decisions (strict accuracy, primary; paired by scenario, Holm-corrected, δ = 0.15)
+
+| Contrast | Estimate | 95% CI | 90% CI | Decision by rule |
+|---|---|---|---|---|
+| Single + verifier − single | +0.050 | [−0.08, +0.18] | [−0.07, +0.17] | inconclusive |
+| Hybrid − single | +0.000 | [−0.17, +0.17] | [−0.13, +0.15] | equivalent, but fragile: the upper bound sits exactly on the 0.15 margin, and the hx-26 sensitivity row makes it inconclusive |
+| Multi-agent − single | −0.050 | [−0.22, +0.10] | [−0.18, +0.08] | inconclusive |
+
+No architecture is shown to help or to hurt, and none of the secondary contrasts is significant. The one
+"equivalent" is not robust, so read all three as inconclusive. As A7
+anticipated, the sample is powered only for effects of about 0.25 or more, and the full run (5 repeats) is
+committed to as the next step.
+
+### Per arm
+
+| | Single | Single + verifier | Hybrid | Multi-agent |
+|---|---|---|---|---|
+| Strict accuracy | 0.80 | **0.85** | 0.80 | 0.75 |
+| Calibrated score (confident wrong = −0.5) | 0.75 | **0.83** | **0.83** | 0.71 |
+| Confident wrong, share of runs | 0.18 | 0.15 | **0.10** | 0.15 |
+| Strict, conclusive truths | **0.91** | **0.91** | 0.80 | 0.83 |
+| Strict, no-incident truths | 0.50 | 0.62 | **0.75** | **0.75** |
+| Strict, inconclusive truths | 0.33 | 0.67 | **0.83** | 0.17 |
+| **Tokens per run vs single** [95% CI] | 1.00 | 1.05 [0.95, 1.16] | 1.15 [1.04, 1.25] | **1.75 [1.55, 1.97]** |
+| **Model calls per run vs single** | 1.00 | 1.21 [1.12, 1.30] | 1.44 [1.33, 1.55] | **2.67 [2.42, 2.92]** |
+| Runs stopped by the 60-call cap | 26 / 60 | 26 / 60 | 19 / 60 | 0 / 60 |
+
+### What it shows
+
+1. **Splitting the investigation across peers does not pay.** The multi-agent system has the lowest point estimate
+   on every score. It costs 1.75× the tokens and 2.7× the model calls of a single agent with the same tools.
+2. **What helps, if anything, is an independent check, not more agents.** The verifier arms lead on the calibrated
+   score, and their gain comes from the cases where *not* answering is right: no-incident and inconclusive truths.
+   That is where the plain single agent fails most, answering confidently when the evidence says "nothing is
+   broken" or "cannot tell". The hybrid has the fewest confident wrong answers. The differences are within noise
+   at this sample size.
+3. **Every arm is about equally good at finding a real root cause** (0.80-0.91 on conclusive truths). Finding a cause
+   is not the bottleneck at this scale. Knowing when to stop, or when to say "no", is.
+4. **The 60-call cap stopped 32-43% of the single-context arms' runs, and never a multi-agent run,** which spends its budget per round. That favours the multi-agent arm, which still did not come out ahead.
+
+### Caveats
+
+- 2 repeats, 30 worlds, one model. The CIs are ±0.13-0.22 and the decision rules are honest about it: one
+  "equivalent" at the margin, the rest inconclusive.
+- The worlds are synthetic, though generated by rule from a seed nobody chose, with realistic scale and noise.
+- Latency is not compared, because the ITBench batch ran alongside (A8). Tokens and model calls are unaffected.
+- The hx-26 sensitivity row (also accepting `config_change`) adds 0.03 to the single and single + verifier arms.
+  It turns hybrid − single from "equivalent" into "inconclusive" (90% CI [−0.17, +0.10]) and moves multi-agent −
+  single to −0.08 (still inconclusive).
+
+## ITBench-Lite sample (real telemetry, secondary)
+
+The 11 new scenarios, chosen by rule (itb-001 excluded, A7), with 1 repeat: strict 5/11 for the single agent,
+3/11 for single + verifier, 5/11 for the hybrid and 5/11 for the multi-agent system. The trivial "always flagd"
+floor would match all 11, so the stricter count is the hit rate on the service the flag acts on: 2, 3, 3 and 3 of
+11 respectively. The impact time precedes the injected change in about half of these worlds (A6), which hurts every
+arm. On real telemetry no arm is reliable, and none is better than the others. Details are in
+[ITBENCH.md](./ITBENCH.md).
+
+## History: round 1, multi-agent vs single agent (3 repeats)
 
 **Setup**
 - **Scenarios:** 14 scored scenarios (`data/scenarios/sc-*`), each run 3 times on each system, giving 84 runs and no crashes.
@@ -118,7 +185,7 @@ sc-07, sc-11), and they tie on 8.
 - **A "symptom vs origin" check in the baseline's prompt** would likely close part of its gap on sc-04 and sc-06. It
   is the part of the multi-agent design that paid off.
 
-## Round 2: tuning and a third system
+## History: round 2, tuning and a third system
 
 **What changed (both systems unless noted; [DECISIONS.md](./DECISIONS.md) D-38 to D-49)**
 - **Verifier instead of critic** (multi-agent):

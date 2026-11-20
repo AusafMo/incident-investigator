@@ -1,4 +1,34 @@
-# ITBench-Lite sense check (unscored)
+# ITBench-Lite (real telemetry, unscored secondary set)
+
+## Pre-registered sample run
+
+The scenarios were chosen by rule (docs/itbench/selection.md): ascending numbers, the first 12 that import with an
+app alert and a root-cause group. itb-001 is then excluded (A7). Each arm ran each scenario once, with frozen code
+and caps. Strict credit needs a conclusive verdict that names a service in the fault entity set with a matching
+category class. Data: `docs/itbench/sample-itb/grades.jsonl`.
+
+| Set | Single | Single + verifier | Hybrid | Multi-agent |
+|---|---|---|---|---|
+| 11 new: strict | 5 | 3 | 5 | 5 |
+| 11 new: names the service the flag acts on (excludes the trivial "flagd" floor) | 2 | 3 | 3 | 3 |
+| 11 new: concluded | 5 | 7 | 8 | 8 |
+| 4 contaminated (016, 021, 034, 080): strict | 3 | 2 | 2 | 1 |
+| Tokens per run | 564k | 682k | 722k | 1,212k |
+
+Two floors put these numbers in context:
+- **Always answering "flagd, feature_flag"** would hit all 11 new scenarios, because all 11 are feature
+  flags switched on in flagd's config. This rubric rewards naming the flag owner.
+- **Naming the first alerting service** would hit none of the 16.
+
+The imported impact time precedes the injected change in about half of the new scenarios (A6), which pushes every
+arm towards rejecting the real cause on timing. **Reading:** on real telemetry no architecture is reliable, and none
+is better than the others. Naming the right affected service is 2-3 in 11 for every arm, while the multi-agent
+system costs about twice the tokens.
+
+---
+
+## Development history
+
 
 Real telemetry from four ITBench-Lite SRE snapshots (Apache-2.0), imported with `investigator itbench import` and
 run with `investigator itbench run 16 21 34 80 --systems multi-agent,single-agent,hybrid`. There is one run per
