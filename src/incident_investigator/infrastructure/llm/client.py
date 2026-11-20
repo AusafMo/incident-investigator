@@ -1,0 +1,47 @@
+"""Builds the chat client every agent uses."""
+
+from collections.abc import Sequence
+from typing import Any
+
+from agent_framework.openai import OpenAIChatCompletionClient
+
+from incident_investigator.config import Settings
+from incident_investigator.infrastructure.llm.replay import RecordReplayMiddleware
+
+
+class LlmConfigError(RuntimeError):
+    """The LLM is not configured for the requested mode."""
+
+
+def function_invocation_config(*, max_function_calls: int = 12, max_seconds: float = 120.0) -> dict[str, Any]:
+    """Agent-level caps. Detailed errors are required so the evidence gate's reasons reach the model."""
+    return {
+        "include_detailed_errors": True,
+        "max_function_calls": max_function_calls,
+        "max_duration_seconds": max_seconds,
+        "max_consecutive_errors_per_request": 3,
+    }
+
+
+def build_chat_client(
+    settings: Settings,
+    *,
+    extra_middleware: Sequence[Any] = (),
+    max_function_calls: int = 12,
+    max_seconds: float = 120.0,
+) -> tuple[OpenAIChatCompletionClient, RecordReplayMiddleware]:
+    key = settings.llm_api_key.get_secret_value() if settings.llm_api_key else None
+    if key is None and settings.llm_mode != "replay":
+        raise LlmConfigError("LLM_API_KEY is not set. Add it to .env, or run with LLM_MODE=replay.")
+
+    replay = RecordReplayMiddleware(settings.llm_cache_dir, settings.llm_mode, settings.llm_model)
+    client = OpenAIChatCompletionClient(
+        settings.llm_model,
+        api_key=key or "replay-only",
+        base_url=settings.llm_base_url,
+        middleware=[replay, *extra_middleware],
+        function_invocation_configuration=function_invocation_config(
+            max_function_calls=max_function_calls, max_seconds=max_seconds
+        ),
+    )
+    return client, replay

@@ -1,2 +1,3 @@
-def main() -> None:
-    print("Hello from incident-investigator!")
+"""Multi-agent production incident investigation."""
+
+__version__ = "0.1.0"
