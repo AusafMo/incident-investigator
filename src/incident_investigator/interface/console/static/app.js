@@ -503,7 +503,6 @@ function showView(id) {
   for (const a of document.querySelectorAll('#views a'))
     a.dataset.view === target ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   document.body.classList.toggle('on-investigate', target === 'investigate');
-  if (target === 'architecture' && window.mermaid && !showView.drawn) { showView.drawn = true; window.mermaid.run(); }
 }
 function route() {
   const hash = decodeURIComponent(location.hash.slice(1));

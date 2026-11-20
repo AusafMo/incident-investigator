@@ -323,7 +323,6 @@ body:not(.on-investigate) .controls, body:not(.on-investigate) .tail .field { di
 .pane table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0 18px; display: block; overflow-x: auto; }
 .pane th, .pane td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .pane pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
-.pane pre.mermaid { text-align: center; }
 .pane a { color: var(--text); }
 .pane details.more { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px; }
 .pane details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted); }
