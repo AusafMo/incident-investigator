@@ -1,0 +1,1 @@
+{"flag": "paymentFailure", "service": "payment", "at": "2025-12-15T17:48:25Z", "action": "enabled", "rollout_percent": 100, "actor": "flag-config", "note": "defaultVariant off -> 100% in ConfigMap flagd-config"}

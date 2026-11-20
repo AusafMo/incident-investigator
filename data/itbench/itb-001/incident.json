@@ -1,0 +1,19 @@
+{
+  "id": "ITB-1",
+  "title": "CPUThrottlingHigh on prometheus-kube-prometheus-kubelet",
+  "severity": "SEV2",
+  "description": "Alerts firing in the application namespace: CPUThrottlingHigh on prometheus-kube-prometheus-kubelet: 28.33% throttling of CPU in namespace otel-demo for container opentelemetry-collector in pod otel-collector-564d9c7987-ls78p on cluster .",
+  "impact_started_at": "2025-12-15T17:56:15.017672Z",
+  "declared_at": "2025-12-15T18:01:15.017672Z",
+  "affected_services": [],
+  "alerts": [
+    {
+      "name": "CPUThrottlingHigh",
+      "service": "prometheus-kube-prometheus-kubelet",
+      "fired_at": "2025-12-15T17:56:15.017672Z",
+      "summary": "28.33% throttling of CPU in namespace otel-demo for container opentelemetry-collector in pod otel-collector-564d9c7987-ls78p on cluster ."
+    }
+  ],
+  "reports": [],
+  "error_signature": null
+}

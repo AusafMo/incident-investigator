@@ -143,3 +143,10 @@ Not changed, deliberately: the confidence function, thresholds (0.60 / 0.25), pr
     are also exported as flag-history records, the audit trail a flag system keeps.
   All 16 ITBench scenarios were re-imported with this importer, so every ITBench world comes from one importer
   version.
+- **A6. Observed, not changed: ITBench impact time on the older snapshots.** In the new scenarios, a cluster of
+  routine alerts (frontend-proxy, ad, fraud-detection, recommendation) fires 15-20 minutes before the fault is
+  injected. That cluster is denser than the incident's own alerts, so the frozen densest-burst rule (D-48) dates the
+  impact before the flag change in about half of them. A "latest alert cluster" rule was tried. It fixed 5
+  scenarios and broke 2 (015, 080), and choosing between rules meant comparing them with the injected change times,
+  which would fit the importer to the answers. Per §3.4, D-48 stays frozen and unchanged. The effect hurts every
+  arm equally, and the ITBench results are reported with this caveat.

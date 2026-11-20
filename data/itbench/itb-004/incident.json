@@ -1,0 +1,34 @@
+{
+  "id": "ITB-4",
+  "title": "RequestErrorRate on frontend-proxy",
+  "severity": "SEV2",
+  "description": "Alerts firing in the application namespace: RequestErrorRate on frontend-proxy: Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111); CPUThrottlingHigh on prometheus-kube-prometheus-kubelet: 25.98% throttling of CPU in namespace otel-demo for container frontend in pod frontend-675fd7b5c5-chsmw on cluster .; RequestErrorRate on frontend: Request error rate in service frontend in namespace otel-demo is above 0 (current: 0.17303111111111108)",
+  "impact_started_at": "2025-12-15T17:37:47.934820Z",
+  "declared_at": "2025-12-15T17:42:47.934820Z",
+  "affected_services": [
+    "frontend-proxy",
+    "frontend"
+  ],
+  "alerts": [
+    {
+      "name": "RequestErrorRate",
+      "service": "frontend-proxy",
+      "fired_at": "2025-12-15T17:37:47.934820Z",
+      "summary": "Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111)"
+    },
+    {
+      "name": "CPUThrottlingHigh",
+      "service": "prometheus-kube-prometheus-kubelet",
+      "fired_at": "2025-12-15T17:44:40.450164Z",
+      "summary": "25.98% throttling of CPU in namespace otel-demo for container frontend in pod frontend-675fd7b5c5-chsmw on cluster ."
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "frontend",
+      "fired_at": "2025-12-15T17:50:47.934820Z",
+      "summary": "Request error rate in service frontend in namespace otel-demo is above 0 (current: 0.17303111111111108)"
+    }
+  ],
+  "reports": [],
+  "error_signature": null
+}

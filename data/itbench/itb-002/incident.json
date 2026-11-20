@@ -1,0 +1,63 @@
+{
+  "id": "ITB-2",
+  "title": "RequestErrorRate on frontend-proxy",
+  "severity": "SEV2",
+  "description": "Alerts firing in the application namespace: RequestErrorRate on fraud-detection: Request error rate in service fraud-detection in namespace otel-demo is above 0 (current: 0.009957314814814815); RequestErrorRate on ad: Request error rate in service ad in namespace otel-demo is above 0 (current: 0.009957314814814815); RequestErrorRate on recommendation: Request error rate in service recommendation in namespace otel-demo is above 0 (current: 0.01111111111111111); RequestErrorRate on frontend-proxy: Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111); RequestErrorRate on frontend: Request error rate in service frontend in namespace otel-demo is above 0 (current: 4.21111111111111); RequestErrorRate on cart: Request error rate in service cart in namespace otel-demo is above 0 (current: 0.009957314814814815)",
+  "impact_started_at": "2025-12-15T17:43:50.488970Z",
+  "declared_at": "2025-12-15T17:48:50.488970Z",
+  "affected_services": [
+    "fraud-detection",
+    "ad",
+    "recommendation",
+    "frontend-proxy",
+    "frontend",
+    "cart",
+    "checkout"
+  ],
+  "alerts": [
+    {
+      "name": "RequestErrorRate",
+      "service": "fraud-detection",
+      "fired_at": "2025-12-15T17:31:50.488970Z",
+      "summary": "Request error rate in service fraud-detection in namespace otel-demo is above 0 (current: 0.009957314814814815)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "ad",
+      "fired_at": "2025-12-15T17:33:50.488970Z",
+      "summary": "Request error rate in service ad in namespace otel-demo is above 0 (current: 0.009957314814814815)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "recommendation",
+      "fired_at": "2025-12-15T17:37:50.488970Z",
+      "summary": "Request error rate in service recommendation in namespace otel-demo is above 0 (current: 0.01111111111111111)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "frontend-proxy",
+      "fired_at": "2025-12-15T17:43:50.488970Z",
+      "summary": "Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "frontend",
+      "fired_at": "2025-12-15T17:47:50.488970Z",
+      "summary": "Request error rate in service frontend in namespace otel-demo is above 0 (current: 4.21111111111111)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "cart",
+      "fired_at": "2025-12-15T17:48:50.488970Z",
+      "summary": "Request error rate in service cart in namespace otel-demo is above 0 (current: 0.009957314814814815)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "checkout",
+      "fired_at": "2025-12-15T17:48:50.488970Z",
+      "summary": "Request error rate in service checkout in namespace otel-demo is above 0 (current: 0.35846333333333336)"
+    }
+  ],
+  "reports": [],
+  "error_signature": null
+}

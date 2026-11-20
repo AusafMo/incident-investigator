@@ -1,0 +1,21 @@
+{
+  "id": "ITB-12",
+  "title": "RequestErrorRate on frontend-proxy",
+  "severity": "SEV2",
+  "description": "Alerts firing in the application namespace: RequestErrorRate on frontend-proxy: Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111)",
+  "impact_started_at": "2025-12-15T17:44:02.348310Z",
+  "declared_at": "2025-12-15T17:49:02.348310Z",
+  "affected_services": [
+    "frontend-proxy"
+  ],
+  "alerts": [
+    {
+      "name": "RequestErrorRate",
+      "service": "frontend-proxy",
+      "fired_at": "2025-12-15T17:44:02.348310Z",
+      "summary": "Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111)"
+    }
+  ],
+  "reports": [],
+  "error_signature": null
+}

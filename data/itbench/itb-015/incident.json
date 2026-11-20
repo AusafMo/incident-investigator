@@ -1,0 +1,81 @@
+{
+  "id": "ITB-15",
+  "title": "RequestErrorRate on frontend",
+  "severity": "SEV2",
+  "description": "Alerts firing in the application namespace: RequestErrorRate on fraud-detection: Request error rate in service fraud-detection in namespace otel-demo is above 0 (current: 0.009910185185185185); RequestErrorRate on frontend-proxy: Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111); RequestErrorRate on ad: Request error rate in service ad in namespace otel-demo is above 0 (current: 0.009910185185185185); RequestErrorRate on recommendation: Request error rate in service recommendation in namespace otel-demo is above 0 (current: 0.01111111111111111); RequestErrorRate on frontend: Request error rate in service frontend in namespace otel-demo is above 0 (current: 4.477777777777777); RequestErrorRate on checkout: Request error rate in service checkout in namespace otel-demo is above 0 (current: 1.5459888888888889)",
+  "impact_started_at": "2025-12-15T17:49:49.854879Z",
+  "declared_at": "2025-12-15T17:54:49.854879Z",
+  "affected_services": [
+    "fraud-detection",
+    "frontend-proxy",
+    "ad",
+    "recommendation",
+    "frontend",
+    "checkout",
+    "payment"
+  ],
+  "alerts": [
+    {
+      "name": "RequestErrorRate",
+      "service": "fraud-detection",
+      "fired_at": "2025-12-15T17:32:49.854879Z",
+      "summary": "Request error rate in service fraud-detection in namespace otel-demo is above 0 (current: 0.009910185185185185)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "frontend-proxy",
+      "fired_at": "2025-12-15T17:33:49.854879Z",
+      "summary": "Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "ad",
+      "fired_at": "2025-12-15T17:34:49.854879Z",
+      "summary": "Request error rate in service ad in namespace otel-demo is above 0 (current: 0.009910185185185185)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "recommendation",
+      "fired_at": "2025-12-15T17:38:49.854879Z",
+      "summary": "Request error rate in service recommendation in namespace otel-demo is above 0 (current: 0.01111111111111111)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "frontend",
+      "fired_at": "2025-12-15T17:49:49.854879Z",
+      "summary": "Request error rate in service frontend in namespace otel-demo is above 0 (current: 4.477777777777777)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "checkout",
+      "fired_at": "2025-12-15T17:50:49.854879Z",
+      "summary": "Request error rate in service checkout in namespace otel-demo is above 0 (current: 1.5459888888888889)"
+    },
+    {
+      "name": "NoRequestsDetected",
+      "service": "fraud-detection",
+      "fired_at": "2025-12-15T17:51:05.365240Z",
+      "summary": "Service fraud-detection in namespace otel-demo has 0 requests"
+    },
+    {
+      "name": "NoRequestsDetected",
+      "service": "ad",
+      "fired_at": "2025-12-15T17:51:05.365240Z",
+      "summary": "Service ad in namespace otel-demo has 0 requests"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "payment",
+      "fired_at": "2025-12-15T17:52:49.854879Z",
+      "summary": "Request error rate in service payment in namespace otel-demo is above 0 (current: 0.03964074074074074)"
+    },
+    {
+      "name": "RequestLatency",
+      "service": "ad",
+      "fired_at": "2025-12-15T17:58:49.854879Z",
+      "summary": "Latency in service ad in namespace otel-demo is above 1500ms (current: 11666.595293664219s)"
+    }
+  ],
+  "reports": [],
+  "error_signature": null
+}

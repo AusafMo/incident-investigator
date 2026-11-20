@@ -1,0 +1,1 @@
+{"flag": "cartFailure", "service": "cart", "at": "2025-12-15T17:46:18Z", "action": "enabled", "rollout_percent": 100, "actor": "flag-config", "note": "defaultVariant off -> on in ConfigMap flagd-config"}
