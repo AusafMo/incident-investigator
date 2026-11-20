@@ -107,3 +107,19 @@ Not changed, deliberately: the confidence function, thresholds (0.60 / 0.25), pr
 - Pilot on sx-02/sx-09: all 4 arms produce a report, grounding precision 1.000, no CRASH, cap-bound rate recorded.
 - `scripts/analyze_final.py` output on `docs/eval/main/` is committed and reproduces the round-1 CI (≈ [−0.16, +0.10]).
 - No other process will call the provider during the batches; concurrency 16 confirmed against the provider's rate limit on the pilot (provider error rate < 0.5%).
+
+## Amendments before launch (no run on held-out data had happened)
+
+- **A1. Matrix arithmetic (§3.2).** The listed category counts summed to 25 conclusive scenarios, not the stated 23,
+  so 25 + 4 + 3 = 32, not 30. bad_deploy and config_change were reduced from 3 to 2 each. Every category still
+  appears at least once, and the total is 30. Implemented in `scripts/scenarios/heldout.py` (`CONCLUSIVE`).
+- **A2. ITBench fault-entity set (§2.6).** E holds the catalogue services matched by the root-cause group's filters.
+  For chaos-injected faults only, E also holds the workloads the chaos object acts on: its first propagation targets
+  and the services named in the fault condition. Name matching treats hyphens as part of a name, so `cart` never
+  matches inside `valkey-cart`. Reason: for non-chaos faults, ITBench's first propagation target is already a symptom.
+  In itb-034 it is `cart`, which would credit the symptom service. The result for the four contaminated scenarios:
+  016 {shipping}, 021 {valkey-cart}, 034 {valkey-cart}, 080 {checkout, kafka}.
+- **A3. Generator realism check.** In the seed-0 trial, the origin did not appear in `scan_errors`' top 12 in
+  categories whose origin logs little itself: DNS, certificate, quota, pipeline stall, noisy neighbour and exporter
+  outage, where the errors appear in callers. This matches real incidents, so it is kept. In hard worlds a mover
+  outranks the origin as specified.

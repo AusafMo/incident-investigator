@@ -60,6 +60,23 @@ Agent and tool spans (OpenTelemetry GenAI conventions) go to `runs/traces.jsonl`
 | `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID` | — | Optional: post to real Slack; otherwise a local synthetic Slack |
 | `KB_DIR` | — | Optional: a persistent knowledge base (JSON stub of a document store); runs write results and lessons back. Unset: a read-only copy per run |
 
+## Held-out evaluation worlds
+
+The final evaluation follows a pre-registered protocol ([docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md)). Its headline
+set is 30 held-out worlds that no system has seen. They are generated at the freeze, with the release tag's commit
+SHA as the seed, so nobody picks the instances:
+
+```bash
+uv run python scripts/scenarios/heldout.py --seed <tag-sha>   # data/scenarios/hx-01..30 + answer sheets
+uv run python scripts/scenarios/validate.py                   # scale, realism, matrix and evidence reachability
+uv run python scripts/scenarios/scale.py                      # sx-*: the 14 scored scenarios inside a large system
+uv run python scripts/analyze_final.py docs/eval/<batch>       # pre-registered statistics and decisions
+```
+
+Each held-out world has 40-60 services, 20k+ log lines, about 600 per-pod metric series, symptom propagation
+through callers, noise, unrelated "movers", near-miss decoys, flaky tools and, in a fifth of them, a source
+returning no data. Generated worlds are not committed; the same seed regenerates them byte for byte.
+
 ## Repository layout
 
 ```
