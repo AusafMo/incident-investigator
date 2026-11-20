@@ -204,3 +204,9 @@ LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=r
   7. **Abort metric.** Provider-error rate = AGENT_FAILED events per 1,000 model calls (llm_usage events), taken
      from `events.jsonl`. The run uses concurrency 16 (the pilot verified 8) under the §2.8 rule: abort and keep
      the batch as `<batch>-aborted` if the rate exceeds 2% of model calls.
+- **A8. Batches run in parallel (deviation from §2.8, at the requester's call).** With the held-out batch at
+  131/240, the ITBench sample batch (same frozen commands and settings) was started alongside it, rather than after
+  it. The queued sequential ITBench step was removed first, so nothing runs twice. Effect: provider load was higher
+  for both batches from that point, so **latency for both is load-confounded and is not compared across
+  batches**. Within a batch the arms are interleaved, so they share the same load. Accuracy, tokens and model calls
+  (the primary cost metric, §2.7) do not depend on load. The abort metric (A7.7) is still applied to each batch.
