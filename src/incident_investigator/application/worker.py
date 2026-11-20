@@ -10,6 +10,7 @@ from pathlib import Path
 
 from incident_investigator.application.agents.runtime import ClientFactory
 from incident_investigator.application.service import RunResult, investigate
+from incident_investigator.application.systems import runner_for
 from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.infrastructure.queue import JsonFileQueue
@@ -35,14 +36,11 @@ async def process_one(queue: JsonFileQueue, settings: Settings, worker: str, *, 
     log.info("%s claimed %s (attempt %d%s)", worker, job["job_id"], job["attempts"], ", resuming" if resume else "")
     lost = asyncio.Event()
     keeper = asyncio.create_task(_keep_lease(queue, job["job_id"], worker, lease, lost))
-    runner = {}
-    if p.get("system") == "single-agent":
-        from incident_investigator.application.baseline import run_single_agent
-        runner = {"runner": run_single_agent}
     try:
         result = await investigate(Path(p["scenario"]), settings, system=p.get("system", "multi-agent"),
                                    run_id=p["run_id"], caps=BudgetCaps(**p.get("caps", {})), resume=resume,
-                                   worker=worker, client_factory=client_factory, **runner)
+                                   worker=worker, client_factory=client_factory,
+                                   runner=runner_for(p.get("system", "multi-agent")))
     except Exception as exc:
         queue.fail(job["job_id"], worker, f"{type(exc).__name__}: {exc}")
         raise

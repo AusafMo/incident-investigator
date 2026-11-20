@@ -13,14 +13,13 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from incident_investigator.application.baseline import run_single_agent
-from incident_investigator.application.service import investigate, run_multi_agent
+from incident_investigator.application.service import investigate
+from incident_investigator.application.systems import runner_for
 from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.evaluation.grader import Grade, grade_run
 
 SCENARIOS = Path("data/scenarios")
-RUNNERS = {"multi-agent": run_multi_agent, "single-agent": run_single_agent}
 
 
 def scored_scenarios() -> list[str]:
@@ -39,7 +38,7 @@ async def run_batch(batch: str, scenarios: list[str], systems: list[str], repeat
         async with sem:
             run_id = f"{batch}-{sc}-{system}-r{r}"
             try:
-                result = await investigate(SCENARIOS / sc, settings, system=system, runner=RUNNERS[system],
+                result = await investigate(SCENARIOS / sc, settings, system=system, runner=runner_for(system),
                                            caps=caps, run_id=run_id, knowledge="ephemeral")
                 grade = grade_run(result.run_dir)
             except Exception as exc:  # a crashed run is recorded, never silently dropped

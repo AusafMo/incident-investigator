@@ -9,7 +9,6 @@ import json
 from datetime import UTC, datetime
 from importlib.resources import files
 from pathlib import Path
-from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -17,6 +16,7 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel
 
 from incident_investigator.application.run_context import EventBus
+from incident_investigator.application.systems import SystemName, runner_for
 from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.infrastructure.run_store import list_runs, read_events
@@ -26,7 +26,7 @@ SCENARIOS = Path("data/scenarios")
 
 class StartRun(BaseModel):
     scenario: str
-    system: Literal["multi-agent", "single-agent"] = "multi-agent"
+    system: SystemName = "multi-agent"
     rounds: int = 3
 
 
@@ -110,15 +110,11 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
         run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{incident_id}-{body.system}"
         bus = EventBus(run_id)
         live[run_id] = bus
-        runner = {}
-        if body.system == "single-agent":
-            from incident_investigator.application.baseline import run_single_agent
-            runner = {"runner": run_single_agent}
 
         async def go() -> None:
             try:
                 await investigate(scenario, settings, system=body.system, caps=BudgetCaps(rounds=body.rounds),
-                                  run_id=run_id, bus=bus, **runner)
+                                  run_id=run_id, bus=bus, runner=runner_for(body.system))
             finally:
                 bus.close()
                 live.pop(run_id, None)

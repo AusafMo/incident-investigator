@@ -6,6 +6,7 @@ import logging
 from pathlib import Path
 
 from incident_investigator import __version__
+from incident_investigator.application.systems import SYSTEMS, runner_for
 from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 
@@ -29,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     inv = sub.add_parser("investigate", help="Investigate one scenario and write a report under runs/.")
     inv.add_argument("scenario", help="Scenario name under data/scenarios, or a path")
-    inv.add_argument("--system", choices=["multi-agent", "single-agent"], default="multi-agent")
+    inv.add_argument("--system", choices=list(SYSTEMS), default="multi-agent")
     inv.add_argument("--mode", choices=["live", "record", "replay"], help="Override LLM_MODE")
     inv.add_argument("--rounds", type=int, default=3, help="Round cap (multi-agent)")
     inv.add_argument("--tool-calls", type=int, default=40, help="Tool-call cap")
@@ -37,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
     ev = sub.add_parser("eval", help="Run the scored scenarios on both systems and grade them.")
     ev.add_argument("--batch", required=True, help="Batch name; results go to docs/eval/<batch>/")
     ev.add_argument("--scenarios", help="Comma-separated scenario names (default: all sc-*)")
-    ev.add_argument("--systems", default="multi-agent,single-agent")
+    ev.add_argument("--systems", default="multi-agent,single-agent", help=f"Comma-separated: {', '.join(SYSTEMS)}")
     ev.add_argument("--repeats", type=int, default=1)
     ev.add_argument("--concurrency", type=int, default=4)
     ev.add_argument("--wall-seconds", type=float, default=600.0, help="Per-run wall-time cap")
@@ -51,7 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     itb.add_argument("--concurrency", type=int, default=2)
     enq = sub.add_parser("enqueue", help="Queue investigations for workers.")
     enq.add_argument("scenarios", nargs="+", help="Scenario names under data/scenarios")
-    enq.add_argument("--system", choices=["multi-agent", "single-agent"], default="multi-agent")
+    enq.add_argument("--system", choices=list(SYSTEMS), default="multi-agent")
     enq.add_argument("--queue", default="runs/queue")
 
     wk = sub.add_parser("worker", help="Process queued investigations; run several for multiple replicas.")
@@ -76,11 +77,8 @@ async def _investigate(args) -> None:
 
     settings = _settings(args)
     caps = BudgetCaps(rounds=args.rounds, tool_calls=args.tool_calls)
-    runner = {}
-    if args.system == "single-agent":
-        from incident_investigator.application.baseline import run_single_agent
-        runner = {"runner": run_single_agent}
-    result = await investigate(scenario_path(args.scenario), settings, system=args.system, caps=caps, **runner)
+    result = await investigate(scenario_path(args.scenario), settings, system=args.system, caps=caps,
+                               runner=runner_for(args.system))
     r, usage = result.report, result.ctx.state.usage
     print(f"{r.incident_id}: {r.verdict.upper()}  ({result.run_dir})")
     if r.root_cause:
