@@ -383,7 +383,10 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
             ctx.challenge_questions.append(question or "")
         if decision == "no_incident":
             board = assessment.board(st)
-            if board.top is not None and board.top.probability >= 0.6:
+            # Expected demand is not a fault: a demand_change leader may still be judged "nothing is broken".
+            leader = st.board.hypotheses.get(board.top.hypothesis_id) if board.top is not None else None
+            benign = leader is not None and leader.category == FaultCategory.DEMAND_CHANGE
+            if board.top is not None and board.top.probability >= 0.6 and not benign:
                 raise GateError(f"Cannot conclude no incident: {board.top.hypothesis_id} is at "
                                 f"P={board.top.probability:.2f}. Approve or challenge it instead.")
             if not gap or len(gap.strip()) < 15:

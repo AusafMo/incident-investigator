@@ -34,6 +34,8 @@ from incident_investigator.domain.report import Report
 from incident_investigator.infrastructure.connectors.notify.slack import SlackNotifier
 
 ME = "orchestrator"
+# A planned request never gets fewer data queries than this: a survey plus one zoom-in needs about four.
+MIN_SPECIALIST_CALLS = 4
 
 
 class Orchestrator:
@@ -172,7 +174,7 @@ class Orchestrator:
         jobs = []
         for item in plan:
             intent = self._request(item["ask"], item["question"], item["discriminates"], item["expected_output"],
-                                   item["done_criteria"], tool_calls=item.get("tool_calls", 6))
+                                   item["done_criteria"], tool_calls=max(MIN_SPECIALIST_CALLS, item.get("tool_calls", 6)))
             jobs.append(self._ask(intent, purpose=item["question"][:80]))
         try:
             await asyncio.gather(*jobs)

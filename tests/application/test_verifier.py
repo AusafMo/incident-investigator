@@ -73,3 +73,16 @@ async def test_round_two_caps_the_board_at_three_active_theories(tmp_path):
     propose("Kernel upgrade changed TCP defaults", "payments-api", FaultCategory.NOISY_NEIGHBOUR)
     with pytest.raises(GateError, match="already active"):
         propose("DNS cache expired", "payments-api", FaultCategory.DNS_FAILURE)
+
+
+async def test_expected_demand_can_still_be_no_incident(tmp_path):
+    ctx = await make_ctx(tmp_path)
+    st = ctx.state
+    st.ledger.register_evidence(evidence("ev:met-44444444"))
+    h = st.board.propose("Month-end batch drives load", "payments-api", FaultCategory.DEMAND_CHANGE, by="r", round=1)
+    st.board.label(EvidenceLabel(evidence_id="ev:met-44444444", hypothesis_id=h.id, relation=Relation.SUPPORTS,
+                                 directness=Directness.DIRECT, strength=Strength.STRONG, rationale="test",
+                                 labelled_by="r", round=1), set(st.ledger.evidence))
+    st.round = 1
+    ctx.current_task["critic"] = "T1-critic-1"
+    assert verdict_tool(ctx)("no_incident", h.id, gap="runbook documents this month-end load as normal") == "submitted"

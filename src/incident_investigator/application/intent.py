@@ -30,6 +30,10 @@ class Performative(StrEnum):
     FAILURE = "FAILURE"
 
 
+# Recipients that query data sources; the others only read and write the shared state.
+DATA_ROLES = frozenset({"observability", "change", "reconciler"})
+
+
 class Budget(BaseModel):
     model_config = ConfigDict(extra="forbid")
     tool_calls: int = Field(ge=1, le=20)
@@ -129,7 +133,12 @@ def render_intent(intent: Intent) -> str:
         if value in (None, "", [], {}):
             continue
         label = name.replace("_", " ").capitalize()
-        if isinstance(value, list):
+        if name == "budget":
+            # Only data queries are budgeted; a reasoning agent once read "tool_calls: 1" as one call in total.
+            value = (f"up to {value['tool_calls']} data queries, about {value['seconds']} s (view_state, state "
+                     f"writes and your submit tool are not counted)" if intent.recipient in DATA_ROLES else
+                     "no data queries in this task; view_state, state writes and your submit tool are not limited")
+        elif isinstance(value, list):
             value = ", ".join(map(str, value))
         elif isinstance(value, dict):
             value = ", ".join(f"{k}={v}" for k, v in value.items())

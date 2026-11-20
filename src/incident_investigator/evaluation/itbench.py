@@ -3,7 +3,7 @@
 Unscored. It answers one question: does the system hold up on telemetry it was never tuned on?
 
 Import (streamed; raw files are never stored):
-    alerts           app-namespace alerts become the incident (earliest firing time = impact start)
+    alerts           app-namespace alerts become the incident (impact start = start of the densest alert burst)
     k8s events       become logs of service "kubernetes" (scale-ups and restarts stay events, not deploys)
     k8s objects      summarised specs (Deployments, Services, ConfigMaps, Secret keys, NetworkPolicies, quotas)
                      become object versions; a Deployment whose pod template changed becomes a rollout
@@ -130,14 +130,19 @@ def _objects(client: httpx.Client, base: str, until: datetime) -> list[dict]:
         at = _ts(row["Timestamp"])
         if at > until:
             continue
+        # Snapshots are periodic; the last managed-field write is when the spec actually changed.
+        writes = [_ts(m["time"]) for m in meta.get("managedFields", []) if m.get("time")]
+        changed_at = max(writes, default=at)
         spec = _summarise(obj)
         if spec is None:
             continue
         key = (obj["kind"], meta["name"])
         if last.get(key) == spec:
             continue
+        first_seen = key not in last
         last[key] = spec
-        versions.append({"kind": key[0], "name": key[1], "at": _iso(at), "spec": spec})
+        versions.append({"kind": key[0], "name": key[1], "at": _iso(at if first_seen else min(changed_at, at)),
+                         "spec": spec})
     return sorted(versions, key=lambda v: v["at"])
 
 
@@ -254,7 +259,7 @@ def import_scenario(n: int, client: httpx.Client | None = None) -> Path:
     if not first:
         raise SystemExit(f"Scenario {n}: no firing alerts in {NAMESPACE}")
     alerts = sorted(first.values(), key=lambda a: a["at"])
-    impact = alerts[0]["at"]
+    impact = burst_start(alerts)
     t0, t1 = impact - timedelta(minutes=30), impact + timedelta(minutes=30)
 
     # Kubernetes events -> logs
@@ -345,7 +350,7 @@ def import_scenario(n: int, client: httpx.Client | None = None) -> Path:
     out = OUT / f"itb-{n:03d}"
     world = out / "world"
     world.mkdir(parents=True, exist_ok=True)
-    top = alerts[0]
+    top = next(a for a in alerts if a["at"] >= impact)
     (out / "incident.json").write_text(json.dumps({
         "id": f"ITB-{n}", "title": f"{top['name']} on {top['service']}", "severity": "SEV2",
         "description": "Alerts firing in the application namespace: " + "; ".join(
@@ -368,6 +373,17 @@ def import_scenario(n: int, client: httpx.Client | None = None) -> Path:
     answers.mkdir(parents=True, exist_ok=True)
     (answers / f"itb-{n:03d}.yaml").write_text(client.get(f"{RESOLVE}/{base}/ground_truth.yaml", follow_redirects=True).text)
     return out
+
+
+def burst_start(alerts: list[dict], window: timedelta = timedelta(minutes=10)) -> datetime:
+    """Impact start: the first alert of the densest burst of service alerts, not the first alert overall.
+
+    A lone alert well before the burst is usually background noise (the demo's load generator keeps a low error
+    rate on the proxy). It stays in the incident's alert list, so the agents can still weigh it.
+    """
+    services = [a for a in alerts if a["service"] != "cluster" and not a["service"].startswith("prometheus")] or alerts
+    return max(services, key=lambda a: (sum(a["at"] <= b["at"] < a["at"] + window for b in services),
+                                        -a["at"].timestamp()))["at"]
 
 
 def affected(alerts: list[dict]) -> list[str]:

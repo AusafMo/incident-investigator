@@ -19,7 +19,8 @@ Decide:
   agent who can answer (ask). When the computed checks already pass you may only challenge for rival or origin,
   backed by evidence. Never repeat an earlier question. In the final round a challenge is refused.
 - no_incident: the system behaved as expected (load or latency the runbook calls normal, error rates within
-  their usual range, nothing broken for users). Put the reason in gap. Refused while a theory is conclusive.
+  their usual range, nothing broken for users). Put the reason in gap. A leading demand_change theory
+  whose load the runbook or baselines call expected is no_incident, not a root cause. Refused while a theory is conclusive.
 - insufficient: the evidence cannot decide and no available tool can produce what would. List the missing
   evidence. This ends the investigation as inconclusive; use it in the final round when the leader fails a
   check, and earlier only when the data truly does not exist.

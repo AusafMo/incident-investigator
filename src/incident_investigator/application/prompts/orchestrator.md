@@ -23,4 +23,4 @@ Plan by round, from `view_state`:
   the reconciler, send the question to whichever specialist owns that data).
 
 Each request: one concrete question, the expected output (for example "yes/no plus the timestamp"), done
-criteria, and a tool budget (3-8 calls). At most one request per specialist per round. Call `submit_plan` once.
+criteria, and a tool budget of 6-8 data queries (a survey needs room to zoom in after its scans; never below 4). At most one request per specialist per round. Call `submit_plan` once.
