@@ -129,3 +129,17 @@ Not changed, deliberately: the confidence function, thresholds (0.60 / 0.25), pr
   (Holm-adjusted), so the rules may return "inconclusive" where the full run (§2.5) could decide. The result is
   reported as a sample run, and the full run is listed as the next step. The 5-repeat headline set is regenerated
   from the same seed, so the sample can later be extended to the full run without changing any world.
+- **A5. ITBench older answer-file format (§3.4).** The selection rule picked scenarios 1-15 (kept: 1, 2, 4-9, 12-15;
+  11 is absent from the snapshot). 11 of these 12 are feature-flag faults: a flag is switched on in the
+  `flagd-config` ConfigMap. Their answer files also list symptom services as faults. Three general fixes, made
+  before any run on them:
+  - **Category from the root-cause entry.** The category comes from the fault entry that matches the root-cause
+    group, not the first entry listed. "Configuration Setting" maps to {config_change, feature_flag}.
+  - **Fault entity for configuration objects.** For a ConfigMap or Secret root, E is the owning service (the name
+    without its -config suffix) plus the services that the flags named in the fault condition act on (the
+    longest camelCase prefix that names a service: adFailure → ad). For example, E = {ad, flagd}.
+  - **Importer fidelity.** ConfigMap values were truncated to 300 characters, which hid the flag change from every
+    arm. JSON values are now kept structured, so `object_changes` shows the changed key. Flag-definition changes
+    are also exported as flag-history records, the audit trail a flag system keeps.
+  All 16 ITBench scenarios were re-imported with this importer, so every ITBench world comes from one importer
+  version.

@@ -85,6 +85,53 @@ def _rows(client: httpx.Client, path: str):
             yield dict(zip(header, row))
 
 
+def _parsed(value: str):
+    """A JSON value stays structured, so a diff shows the one key that changed; other text is truncated."""
+    try:
+        parsed = json.loads(value)
+    except (TypeError, ValueError):
+        return str(value)[:300]
+    if isinstance(parsed, dict):
+        parsed.pop("$schema", None)
+    return parsed
+
+
+def flag_target(flag: str, services: list[str]) -> str | None:
+    """The service a flag acts on, from its name: the longest leading run of camelCase words that names a service
+    (adFailure -> ad, productCatalogFailure -> product-catalog, loadgeneratorFloodHomepage -> load-generator)."""
+    words = re.findall(r"[a-z]+|[A-Z][a-z]*", flag)
+    plain = {s.replace("-", ""): s for s in services}
+    for k in range(len(words), 0, -1):
+        key = "".join(words[:k]).lower()
+        if key in plain:
+            return plain[key]
+    return None
+
+
+def _flag_changes(versions: list[dict], services: list[str]) -> list[dict]:
+    """Flag-history records from flag-definition ConfigMaps: a change of a flag's default variant is a flag change,
+    as a flag system's audit log would record it."""
+    out, last = [], {}
+    for v in versions:
+        if v["kind"] != "ConfigMap":
+            continue
+        for key, value in v["spec"].get("data", {}).items():
+            flags = value.get("flags") if isinstance(value, dict) else None
+            if not isinstance(flags, dict):
+                continue
+            for name, spec in flags.items():
+                variant = spec.get("defaultVariant") if isinstance(spec, dict) else None
+                prev = last.get((v["name"], key, name))
+                last[(v["name"], key, name)] = variant
+                if prev is None or prev == variant:
+                    continue
+                on = str(variant).lower() not in ("off", "false", "0")
+                out.append({"flag": name, "service": flag_target(name, services) or v["name"], "at": v["at"],
+                            "action": "enabled" if on else "disabled", "rollout_percent": 100 if on else 0,
+                            "actor": "flag-config", "note": f"defaultVariant {prev} -> {variant} in ConfigMap {v['name']}"})
+    return out
+
+
 def _summarise(obj: dict) -> dict | None:
     """The parts of an object that can explain a fault, without status, managed fields or other churn."""
     kind, spec = obj.get("kind"), obj.get("spec") or {}
@@ -107,7 +154,7 @@ def _summarise(obj: dict) -> dict | None:
                 "ports": [{"port": p.get("port"), "target": p.get("targetPort"), "name": p.get("name")}
                           for p in spec.get("ports", [])]}
     if kind == "ConfigMap":
-        return {"data": {k: str(v)[:300] for k, v in (obj.get("data") or {}).items()}}
+        return {"data": {k: _parsed(v) for k, v in (obj.get("data") or {}).items()}}
     if kind == "Secret":
         return {"keys": sorted((obj.get("data") or {}).keys())}
     return spec or None
@@ -366,7 +413,9 @@ def import_scenario(n: int, client: httpx.Client | None = None) -> Path:
     for name, rows in (("logs.jsonl", logs), ("metrics.jsonl", metrics), ("deployments.jsonl", deployments),
                        ("comparisons.jsonl", comparisons), ("objects.jsonl", objects), ("spans.jsonl", spans)):
         (world / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
-    for name in ("flags.jsonl", "tickets.jsonl", "incidents.jsonl"):
+    flags = _flag_changes(objects, services)
+    (world / "flags.jsonl").write_text("".join(json.dumps(r) + "\n" for r in flags))
+    for name in ("tickets.jsonl", "incidents.jsonl"):
         (world / name).write_text("")
     (world / "faults.json").write_text("[]")
     answers = OUT / "answers"
@@ -401,7 +450,8 @@ def affected(alerts: list[dict]) -> list[str]:
 
 # ITBench fault category -> the taxonomy categories that describe it (docs/EVAL_PROTOCOL.md §2.6).
 CATEGORY_MAP = {"Change": {"bad_deploy", "config_change", "feature_flag", "schema_change"},
-                "Configuration": {"config_change"}, "Resource": {"resource_exhaustion", "noisy_neighbour"},
+                "Configuration": {"config_change"}, "Configuration Setting": {"config_change", "feature_flag"},
+                "Resource": {"resource_exhaustion", "noisy_neighbour"},
                 "Network": {"dependency_outage", "dns_failure"}}
 CONTAMINATED = (16, 21, 34, 80)  # used while building the importer; never part of the quotable set
 
@@ -414,13 +464,21 @@ def entities(answer_yaml: str, services: list[str]) -> list[str]:
     doc = yaml.safe_load(answer_yaml) or {}
     groups = {g["id"]: g for g in doc.get("groups") or []}
     roots = [g for g in groups.values() if g.get("root_cause")]
+    found: set[str] = set()
+    if any(g.get("kind") in ("ConfigMap", "Secret") for g in roots):
+        # A configuration object: its owning service, plus the services the flags named in the fault act on.
+        root = _root_fault(doc)
+        owner = re.sub(r"-(config|cm|secret)(-\d+)?$", "", root["entity"]["name"]) if root else ""
+        found |= {owner} & set(services)
+        for word in re.findall(r"[a-z]+(?:[A-Z][a-z]*)+", (root or {}).get("condition", "")):
+            if target := flag_target(word, services):
+                found.add(target)
     root_ids = {g["id"] for g in roots}
     chaos = any(g.get("kind", "").endswith("Chaos") for g in roots)
     # A chaos object is not a workload: the workloads it acts on are its first propagation targets. For any other
     # root cause the first targets are already symptoms (itb-034: the misconfigured cache's first target is cart).
     targets = [groups[p["target"]] for p in doc.get("propagations") or []
                if chaos and p.get("source") in root_ids and p.get("target") in groups]
-    found: set[str] = set()
     for g in roots + targets:
         for pattern in g.get("filter") or []:
             found |= {s for s in services if re.fullmatch(pattern, s) or re.fullmatch(pattern, f"{s}-x")}
@@ -436,10 +494,22 @@ def has_root_cause(answer_yaml: str) -> bool:
     return any(g.get("root_cause") for g in (yaml.safe_load(answer_yaml) or {}).get("groups") or [])
 
 
+def _root_fault(doc: dict) -> dict | None:
+    """The fault entry for the root cause. Older answer files also list symptom services as faults."""
+    faults = doc.get("fault") or []
+    roots = [g for g in doc.get("groups") or [] if g.get("root_cause")]
+    for f in faults:
+        name = f.get("entity", {}).get("name", "")
+        if any(name == g["id"] or g["id"].startswith(name) or any(re.fullmatch(p, name) for p in g.get("filter") or [])
+               for g in roots):
+            return f
+    return faults[0] if faults else None
+
+
 def fault_category(answer_yaml: str) -> tuple[str, str]:
     import yaml
 
-    fault = ((yaml.safe_load(answer_yaml) or {}).get("fault") or [{}])[0]
+    fault = _root_fault(yaml.safe_load(answer_yaml) or {}) or {}
     return fault.get("category", ""), fault.get("condition", "")
 
 
