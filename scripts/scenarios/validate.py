@@ -43,8 +43,11 @@ async def reachable(world: World, item: dict, start: str, end: str) -> str | Non
                              timeout=1.0, attempts=4, breaker_threshold=99)
     try:
         kind, needle, svc = item["kind"], item["contains"].lower(), item.get("service")
-        if kind == "logs":
-            result = await plane.logs.query_logs(svc, start, end, contains=None)
+        if kind == "logs":  # reachable if a natural query finds it: unfiltered, then by level, as an engineer would
+            for level in (None, "ERROR", "WARN"):
+                result = await plane.logs.query_logs(svc, start, end, level=level)
+                if result.evidence and needle in (result.evidence.summary + json.dumps(result.evidence.records, default=str)).lower():
+                    break
         elif kind == "metrics":
             result = await plane.metrics.query_metric(svc, item["contains"], start, end)
         elif kind == "flags":
