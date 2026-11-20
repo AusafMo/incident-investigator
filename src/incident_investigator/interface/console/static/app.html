@@ -11,10 +11,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/static/app.css?v=7">
 </head>
-<body>
+<body data-app="1">
 <header class="bar">
   <a class="brand" href="/" aria-label="Incident Investigator home">
-    <img src="/static/mark.svg" alt="" width="22" height="22"><span>Incident Investigator</span>
+    <span>Incident Investigator</span>
   </a>
   <form class="controls" id="run-form">
     <label class="field case">
@@ -28,7 +28,6 @@
     <button class="primary" id="go" type="submit">Investigate</button>
   </form>
   <div class="tail">
-    <a class="ghost" href="/results">How we tested</a>
     <label class="field replay">
       <span class="sr-only">Replay a past run</span>
       <select id="replay" aria-label="Replay a past run"><option value="">Replay a past run</option></select>
@@ -42,8 +41,12 @@
     <button class="ghost icon" id="theme" type="button" aria-label="Switch theme">◐</button>
   </div>
 </header>
+<nav class="views" id="views" aria-label="Sections">
+  <a href="#investigate" data-view="investigate">Investigate</a>
+  <!-- hub:nav:start --><!-- hub:nav:end -->
+</nav>
 
-<main>
+<main class="view" id="investigate">
   <section class="case-strip" aria-live="polite">
     <div class="incident" id="incident">
       <p class="empty-hint">Pick an incident and press Investigate. AI agents will look through the system's metrics,
@@ -108,11 +111,13 @@
     </article>
   </section>
 </main>
+<!-- hub:panes:start --><!-- hub:panes:end -->
 
 <footer class="foot">
   <span>Agents built on Microsoft Agent Framework. Every claim must cite data a tool actually returned.</span>
   <a href="/classic">Classic console</a>
 </footer>
-<script type="module" src="/static/app.js?v=8"></script>
+<script type="module" src="/static/app.js?v=9"></script>
+<!-- hub:scripts:start --><!-- hub:scripts:end -->
 </body>
 </html>

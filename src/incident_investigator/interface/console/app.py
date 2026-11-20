@@ -11,7 +11,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel
@@ -196,9 +196,9 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
             raise HTTPException(404, "report not ready")
         return json.loads(path.read_text())
 
-    @app.get("/results", response_class=HTMLResponse)
-    async def results_page() -> str:
-        return (STATIC / "results.html").read_text()
+    @app.get("/results")
+    async def results_page() -> RedirectResponse:
+        return RedirectResponse("/#results")  # the results are a tab of the one app page
 
     @app.get("/api/results")
     async def results() -> dict:

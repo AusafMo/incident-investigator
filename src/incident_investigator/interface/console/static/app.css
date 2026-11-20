@@ -302,3 +302,38 @@ main { padding-block: 18px; padding-left: max(20px, env(safe-area-inset-left, 0p
 .action-cards .why { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
 .action-cards .based { margin: 6px 0 0; font-size: 12px; color: var(--faint); }
 @media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } .hero { grid-template-columns: minmax(0, 1fr); } }
+
+/* --- sections: the console plus the docs, on one page ------------------------------------------------------------ */
+.views { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--bg);
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.views a { padding: 11px 12px 9px; color: var(--muted); text-decoration: none; font-size: 14px; white-space: nowrap;
+  border-bottom: 2px solid transparent; }
+.views a:hover { color: var(--text); }
+.views a[aria-current="page"] { color: var(--text); font-weight: 600; border-bottom-color: var(--text); }
+.view[hidden] { display: none !important; }
+body:not(.on-investigate) .controls, body:not(.on-investigate) .tail .field { display: none; }
+.pane { max-width: 1120px; margin: 0 auto; padding-block: 28px 56px; min-width: 0;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.pane h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 14px; text-wrap: balance; }
+.pane h2 { font-size: 22px; letter-spacing: -0.015em; margin: 32px 0 10px; }
+.pane h3 { font-size: 17px; margin: 22px 0 8px; }
+.pane p, .pane li { max-width: 78ch; }
+.pane ul, .pane ol { padding-left: 20px; display: grid; gap: 6px; }
+.pane table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0 18px; display: block; overflow-x: auto; }
+.pane th, .pane td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.pane pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 13px; }
+.pane pre.mermaid { text-align: center; }
+.pane a { color: var(--text); }
+.pane details.more { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px; }
+.pane details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 14px 0; }
+.cards > div { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 14px 16px; }
+.cards b { display: block; margin-bottom: 4px; }
+.cards p, .cards li { color: var(--muted); font-size: 14px; margin: 0; }
+.diagram { margin: 18px 0 28px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); }
+.diagram svg { width: 100%; height: auto; display: block; }
+.diagram figcaption { margin-top: 10px; color: var(--muted); font-size: 14px; max-width: 90ch; }
+.diagram-wrap { overflow-x: auto; }
+.diagram-wrap svg { min-width: 720px; }
+.pane .results-embed { padding: 0; max-width: none; }
+.stamp { color: var(--faint); font-size: 12px; margin-top: 40px; }

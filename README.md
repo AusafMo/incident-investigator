@@ -5,7 +5,11 @@ Kubernetes, work through misleading and missing data, and write an evidence-back
 causes with computed confidence, facts kept apart from assumptions, recommended actions, and an honest "can't tell
 yet" when the evidence is not there.
 
-the code: the overview, architecture diagrams, how we tested and the results, the pre-registered protocol and its
+from the code, in tabs:
+- a live investigation you can start or replay
+- the overview and architecture diagrams
+- how we tested and the results, in plain words
+- the pre-registered protocol and its independent review
 
 ## Run it in two steps
 

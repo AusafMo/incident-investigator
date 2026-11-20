@@ -423,7 +423,7 @@ async function investigate(ev) {
     $('replay').value = '';
     reset('live', system);
     state.runId = runId;
-    history.replaceState(null, '', `#${encodeURIComponent(runId)}`);
+    history.replaceState(null, '', `#run=${encodeURIComponent(runId)}`);
     stop = follow(runId, onEvent, () => { state.mode = state.report ? 'done' : state.mode; schedule(); refreshRuns(); });
   } catch (err) {
     toast(`Could not start: ${err.message}`);
@@ -486,10 +486,31 @@ async function init() {
   $('case').value = cases.some(c => c.name === 'sc-04') ? 'sc-04' : cases[0]?.name;
   reset('idle', system);
   await refreshRuns();
-  const fromHash = decodeURIComponent(location.hash.slice(1));
-  if (fromHash) {
-    const opt = [...$('replay').options].find(o => o.value === fromHash);
-    startReplay(fromHash, opt?.dataset.system);
+  route();
+  addEventListener('hashchange', route);
+}
+
+// --- sections: the live console plus the docs, one page --------------------------------------------------------
+function showView(id) {
+  const views = [...document.querySelectorAll('.view')];
+  const target = views.some(v => v.id === id) ? id : (views.some(v => v.id === 'overview') ? 'overview' : 'investigate');
+  for (const v of views) v.hidden = v.id !== target;
+  for (const a of document.querySelectorAll('#views a'))
+    a.dataset.view === target ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  document.body.classList.toggle('on-investigate', target === 'investigate');
+  if (target === 'architecture' && window.mermaid && !showView.drawn) { showView.drawn = true; window.mermaid.run(); }
+}
+function route() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (hash.startsWith('run=')) {  // a recorded or finished run: replay it in the console
+    const runId = hash.slice(4), opt = [...$('replay').options].find(o => o.value === runId);
+    showView('investigate');
+    if (state.runId !== runId) startReplay(runId, opt?.dataset.system);
+  } else if (hash && !document.getElementById(hash)?.classList.contains('view') && /\d{8}T|-r\d+$/.test(hash)) {
+    location.hash = `run=${hash}`;  // links from before sections existed
+  } else {
+    showView(hash);
+    window.scrollTo(0, 0);
   }
 }
 init();

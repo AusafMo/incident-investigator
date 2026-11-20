@@ -249,7 +249,7 @@ def _up(args) -> None:
     settings = Settings()
     live = settings.llm_api_key is not None and settings.llm_mode != "replay"
     print(f"Mode: {'live investigations with ' + settings.llm_model if live else 'replay-only (recorded runs)'}")
-    print(f"Also available: http://127.0.0.1:{port}/results (how we tested, in plain words)")
+    print("Architecture, results and the dataset are tabs in that page.")
     args.port = port
     _console(args)
 
