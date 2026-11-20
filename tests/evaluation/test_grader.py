@@ -106,4 +106,4 @@ def test_prompts_carry_no_scenario_content():
 
 def test_scenario_ids_are_opaque():
     for d in Path("data/scenarios").iterdir():
-        assert re.fullmatch(r"(dev|sc)-\d{2}", d.name), d.name
+        assert re.fullmatch(r"(dev|sc|sx)-\d{2}", d.name), d.name

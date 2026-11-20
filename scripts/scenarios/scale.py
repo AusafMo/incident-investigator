@@ -24,8 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2] / "data"
 TEAMS = ["catalog", "growth", "identity", "logistics", "platform", "data", "notifications", "risk"]
 DOMAINS = ["catalog-search", "catalog-images", "price-rules", "user-prefs", "user-profile", "session-store", "loyalty",
-           "referrals", "wishlist", "reviews", "recommendations-v2", "shipping-rates", "warehouse-sync",
-           "returns", "invoice-render", "tax-rates", "fx-rates", "fraud-score", "kyc-check", "consent",
+           "referrals", "wishlist", "reviews-svc", "recommendations-v2", "shipping-rates", "warehouse-sync",
+           "returns-svc", "invoice-render", "tax-rates", "fx-rates", "fraud-score", "kyc-check", "consent",
            "push-gateway", "sms-gateway", "newsletter", "ab-assign", "feature-store", "event-collector",
            "clickstream-etl", "report-scheduler", "export-jobs", "audit-log", "search-suggest", "geo-lookup",
            "address-validate", "media-cdn-origin", "thumbnailer", "translation", "support-chat", "status-page"]
