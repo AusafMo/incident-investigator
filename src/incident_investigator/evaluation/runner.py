@@ -17,7 +17,7 @@ from incident_investigator.application.service import investigate
 from incident_investigator.application.systems import runner_for
 from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
-from incident_investigator.evaluation.grader import Grade, grade_run
+from incident_investigator.evaluation.grader import Grade, crash_grade, grade_run
 
 SCENARIOS = Path("data/scenarios")
 
@@ -41,9 +41,9 @@ async def run_batch(batch: str, scenarios: list[str], systems: list[str], repeat
                 result = await investigate(SCENARIOS / sc, settings, system=system, runner=runner_for(system),
                                            caps=caps, run_id=run_id, knowledge="ephemeral")
                 grade = grade_run(result.run_dir)
-            except Exception as exc:  # a crashed run is recorded, never silently dropped
+            except Exception as exc:  # a crashed run is recorded and scored, never dropped
                 print(f"  {run_id}: crashed: {type(exc).__name__}: {exc}")
-                return
+                grade = crash_grade(run_id, sc, system, f"{type(exc).__name__}: {exc}")
             grades.append(grade)
             with (out_dir / "grades.jsonl").open("a") as f:
                 f.write(grade.model_dump_json() + "\n")
@@ -79,8 +79,13 @@ def summarise(grades: list[Grade]) -> dict:
             "accuracy_mean": _mean([g.score for g in gs]),
             "accuracy_median_of_repeats": _mean(majority),
             # Strict: only a full MATCH or PASS counts. Confident wrong: a conclusive verdict that is not a MATCH.
-            "accuracy_strict": _mean([1.0 if g.outcome in ("MATCH", "PASS") else 0.0 for g in gs]),
-            "confident_wrong": _mean([1.0 if g.verdict == "conclusive" and g.outcome != "MATCH" else 0.0 for g in gs]),
+            "accuracy_strict": _mean([g.score_strict for g in gs]),
+            "score_calibrated": _mean([g.score_calibrated for g in gs]),
+            "confident_wrong": _mean([1.0 if g.verdict == "conclusive" and g.outcome_v2 != "MATCH" and
+                                      g.expected_verdict == "conclusive" or g.outcome_v2 == "FAIL" else 0.0 for g in gs]),
+            "outcomes_v2": dict(sorted(Counter(g.outcome_v2 for g in gs).items())),
+            "crashes": sum(g.outcome_v2 == "CRASH" for g in gs),
+            "cap_bound": sum(g.termination_reason.startswith("budget") for g in gs),
             "outcomes": dict(sorted(Counter(g.outcome for g in gs).items())),
             "chain_coverage": _mean([g.chain_coverage for g in gs]),
             "grounding_precision": _mean([g.grounding_precision for g in gs]),
@@ -108,7 +113,9 @@ def to_markdown(batch: str, summary: dict) -> str:
     rows = [("Root-cause accuracy (mean score)", "accuracy_mean", "{:.2f}"),
             ("Accuracy, median of repeats per scenario", "accuracy_median_of_repeats", "{:.2f}"),
             ("Strict accuracy (MATCH or PASS only)", "accuracy_strict", "{:.2f}"),
-            ("Confident wrong (conclusive but not a MATCH), share of runs", "confident_wrong", "{:.2f}"),
+            ("Calibrated score (confident wrong = -0.5)", "score_calibrated", "{:.2f}"),
+            ("Confident wrong, share of runs", "confident_wrong", "{:.2f}"),
+            ("Crashed runs", "crashes", "{:d}"), ("Runs stopped by a budget cap", "cap_bound", "{:d}"),
             ("Causal-chain coverage", "chain_coverage", "{:.2f}"),
             ("Grounding precision (cited ids that tools returned)", "grounding_precision", "{:.3f}"),
             ("Key-evidence recall", "key_evidence_recall", "{:.2f}"),
@@ -122,7 +129,9 @@ def to_markdown(batch: str, summary: dict) -> str:
     for label, key, fmt in rows:
         cells = [(fmt.format(summary["systems"][s][key]) if summary["systems"][s][key] is not None else "-") for s in systems]
         out.append(f"| {label} | " + " | ".join(cells) + " |")
-    out.append("| Outcomes | " + " | ".join(", ".join(f"{k} {v}" for k, v in summary["systems"][s]["outcomes"].items())
+    out.append("| Outcomes (pre-registered) | " + " | ".join(", ".join(f"{k} {v}" for k, v in summary["systems"][s]["outcomes_v2"].items())
+                                                         for s in systems) + " |")
+    out.append("| Outcomes (legacy) | " + " | ".join(", ".join(f"{k} {v}" for k, v in summary["systems"][s]["outcomes"].items())
                                           for s in systems) + " |")
     out += ["", "## Per scenario", "", "| Scenario | Expected | " + " | ".join(systems) + " |", "|---|---|" + "---|" * len(systems)]
     for sc, cells in summary["scenarios"].items():

@@ -39,9 +39,9 @@ def by_question(routes):
 
 
 PROPOSE = scripted(
-    lambda m: call("propose_hypothesis", statement="Config change in v2.14.0 cut the DB pool size", service="payments-api",
+    lambda m: call("propose_hypothesis", upstream_considered="dependencies checked: no errors upstream", statement="Config change in v2.14.0 cut the DB pool size", service="payments-api",
                    category="config_change"),
-    lambda m: call("propose_hypothesis", statement="Slow queries on payments-db hold connections",
+    lambda m: call("propose_hypothesis", upstream_considered="dependencies checked: no errors upstream", statement="Slow queries on payments-db hold connections",
                    service="payments-db", category="resource_exhaustion"),
     lambda m: call("submit_ranking", note="Initial hypotheses from the reported error."),
 )

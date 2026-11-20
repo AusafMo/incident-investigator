@@ -54,6 +54,9 @@ class ToolGuard(FunctionMiddleware):
                 self.task_calls[task] += 1
             try:
                 await call_next()
+                if name in DATA_TOOLS and isinstance(context.result, str):
+                    run_left = self.ctx.state.caps.tool_calls - self.ctx.state.usage.tool_calls
+                    context.result += f"\n({max(run_left, 0)} data queries left in this run.)"
                 left = self.max_calls - self.all_calls[task]
                 if self.submit_tool and name != self.submit_tool and left <= 3 and isinstance(context.result, str):
                     context.result += (f"\n(Note: {max(left, 0)} tool calls left in this task. "

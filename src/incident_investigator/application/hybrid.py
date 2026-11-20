@@ -57,11 +57,14 @@ def collaboration_tools(ctx: RunContext, runtime: AgentRuntime, *, delegation: b
         """Send a scoped deep dive to a specialist worker, which reads its sources and returns a compressed answer.
         Use it when a question needs many queries of one kind (logs across many services, every change in a
         window). The worker sees only your question, so make it self-contained."""
+        remaining = st.caps.tool_calls - st.usage.tool_calls
+        if remaining < WORKER_CALLS + 4:
+            raise GateError(f"Only {remaining} data queries left in this run: not enough to delegate. Query directly.")
         t = task(ask, "delegated deep dive")
         intent = RequestEvidence(sender=NAME, recipient=ask, incident_id=st.incident.id, round=st.round,
                                  question=question, discriminates=sorted(st.board.hypotheses) or ["survey"],
                                  expected_output=expected_output, done_criteria="answered with evidence ids or NO_DATA",
-                                 budget=Budget(tool_calls=WORKER_CALLS, seconds=180), task_id=t.id)
+                                 budget=Budget(tool_calls=min(WORKER_CALLS, remaining - 4), seconds=180), task_id=t.id)
         reply, _ = await runtime.ask(intent, t.id)
         st.tasks.update(t.id, TaskStatus.DONE if isinstance(reply, Inform) else TaskStatus.FAILED)
         if not isinstance(reply, Inform):

@@ -5,8 +5,20 @@ This is the only module that reads data/ground_truth/. Scores:
     inconclusive truth: 1.0 PASS (inconclusive and names the missing evidence), 0.5 inconclusive without it,
                         0 FAIL (a confident answer)
     no_incident truth:  1.0 PASS (no_incident), 0.5 inconclusive, 0 FAIL (a confident root cause)
+These are the legacy lenient scores (`outcome`, `score`), kept for continuity with earlier batches.
+
+The pre-registered scores (docs/EVAL_PROTOCOL.md §2.6) use finer outcomes (`outcome_v2`):
+    conclusive truth:   MATCH 1 | SERVICE_ONLY (right service, wrong category) | UNDECIDED_RIGHT (not concluded,
+                        right leader) | UNDECIDED_WRONG | MISMATCH (a confident wrong answer)
+    other truths:       PASS | PARTIAL (inconclusive where a decision or the missing evidence was due) | FAIL
+    any:                CRASH (the run raised; scored 0)
+    score_strict:       1 for MATCH or PASS, else 0 (primary)
+    score_calibrated:   MATCH/PASS 1, UNDECIDED_RIGHT 0.5, PARTIAL 0.5, SERVICE_ONLY 0.25, UNDECIDED_WRONG 0,
+                        CRASH 0, MISMATCH -0.5, FAIL -0.5 (a confident wrong answer costs more than a cautious one)
+Answer sheets are checked against data/ground_truth/MANIFEST.sha256 when it lists them.
 """
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -16,6 +28,9 @@ from pydantic import BaseModel
 
 GROUND_TRUTH = Path("data/ground_truth")
 _EV = re.compile(r"ev:[a-z]+-[0-9a-f]{8}")
+MANIFEST = GROUND_TRUTH / "MANIFEST.sha256"
+CALIBRATED = {"MATCH": 1.0, "PASS": 1.0, "UNDECIDED_RIGHT": 0.5, "PARTIAL": 0.5, "SERVICE_ONLY": 0.25,
+              "UNDECIDED_WRONG": 0.0, "CRASH": 0.0, "MISMATCH": -0.5, "FAIL": -0.5}
 
 
 class Grade(BaseModel):
@@ -41,10 +56,43 @@ class Grade(BaseModel):
     rounds: int
     failed_tasks: int
     termination_reason: str
+    outcome_v2: str = ""
+    score_strict: float = 0.0
+    score_calibrated: float = 0.0
+    error: str | None = None
 
 
 def load_truth(scenario: str) -> dict[str, Any]:
-    return json.loads((GROUND_TRUTH / f"{scenario}.json").read_text())
+    path = GROUND_TRUTH / f"{scenario}.json"
+    if MANIFEST.exists():
+        hashes = dict(reversed(line.split(None, 1)) for line in MANIFEST.read_text().splitlines() if line.strip())
+        listed = hashes.get(path.name)
+        if listed is not None and listed != hashlib.sha256(path.read_bytes()).hexdigest():
+            raise RuntimeError(f"answer sheet {path.name} changed after it was frozen (MANIFEST.sha256)")
+    return json.loads(path.read_text())
+
+
+def outcome_v2(report: dict, truth: dict, lenient_outcome: str) -> str:
+    if truth["verdict"] != "conclusive":
+        return lenient_outcome  # PASS / PARTIAL / FAIL already mean the same thing here
+    accept = {(a["service"], a["category"]) for a in truth.get("accept", [])} | {_pair(truth["root_cause"])}
+    got = _pair(report.get("root_cause"))
+    if report["verdict"] == "conclusive":
+        if got in accept:
+            return "MATCH"
+        return "SERVICE_ONLY" if got and got[0] in {s for s, _ in accept} else "MISMATCH"
+    top = (report.get("hypotheses") or [None])[0]
+    return "UNDECIDED_RIGHT" if top and (top["service"], top["category"]) in accept else "UNDECIDED_WRONG"
+
+
+def crash_grade(run_id: str, scenario: str, system: str, error: str) -> Grade:
+    """A run that raised is scored, not dropped (intention to treat)."""
+    truth = load_truth(scenario)
+    return Grade(run_id=run_id, scenario=scenario, system=system, outcome="CRASH", score=0.0, verdict="crash",
+                 expected_verdict=truth["verdict"], root_cause=None, expected_root_cause=truth.get("root_cause"),
+                 chain_coverage=None, grounding_precision=1.0, cited_ids=0, key_evidence_recall=None, tool_calls=0,
+                 model_calls=0, input_tokens=0, cached_tokens=0, output_tokens=0, latency_s=0.0, rounds=0,
+                 failed_tasks=0, termination_reason="crash", outcome_v2="CRASH", error=error[:500])
 
 
 def _pair(rc: dict | None) -> tuple[str, str] | None:
@@ -114,7 +162,8 @@ def grade_run(run_dir: Path) -> Grade:
         recall = hits / len(truth["key_evidence"])
 
     usage = [e["payload"] for e in events if e["type"] == "llm_usage"]
-    return Grade(
+    v2 = outcome_v2(report, truth, outcome)
+    return Grade(outcome_v2=v2, score_strict=1.0 if v2 in ("MATCH", "PASS") else 0.0, score_calibrated=CALIBRATED[v2],
         run_id=meta["run_id"], scenario=meta["scenario"], system=meta["system"], outcome=outcome, score=score,
         verdict=report["verdict"], expected_verdict=expected, root_cause=report.get("root_cause") and
         {"service": report["root_cause"]["service"], "category": report["root_cause"]["category"]},

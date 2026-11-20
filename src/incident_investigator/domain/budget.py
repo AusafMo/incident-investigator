@@ -9,6 +9,8 @@ class BudgetCaps(BaseModel):
     tokens: int = 800_000
     wall_seconds: float = 600.0
     web_searches: int = 2
+    # A 4th round earned by progress (multi-agent only). Off for controlled comparisons.
+    extension: bool = False
 
 
 class BudgetUsage(BaseModel):

@@ -47,7 +47,7 @@ async def test_passing_gate_refuses_doubt_but_allows_a_named_rival(tmp_path):
 
 
 async def test_final_round_needs_a_decision_unless_the_round_made_progress(tmp_path):
-    ctx = await ctx_with_strong_leader(tmp_path, round=3, caps=BudgetCaps(rounds=3))
+    ctx = await ctx_with_strong_leader(tmp_path, round=3, caps=BudgetCaps(rounds=3, extension=True))
     ctx.round_start_leader = ("H1", 0.80)  # no progress this round
     verdict = verdict_tool(ctx)
     with pytest.raises(GateError, match="final round"):
@@ -63,16 +63,20 @@ async def test_insufficient_needs_the_missing_evidence(tmp_path):
     verdict = verdict_tool(ctx)
     with pytest.raises(GateError, match="missing evidence"):
         verdict("insufficient", "H1")
-    verdict("insufficient", "H1", missing=["node CPU steal for the window"])
+    with pytest.raises(GateError, match="never failed"):
+        verdict("insufficient", "H1", missing=["query_logs: node CPU steal for the window"])
+    ctx.tool_outcomes.append(("query_logs", "NO_DATA"))
+    verdict("insufficient", "H1", missing=["query_logs: node CPU steal for the window",
+                                           "none_available: hypervisor steal counters"])
     assert isinstance(ctx.submissions["T1-critic-1"], Refuse)
 
 
 async def test_round_two_caps_the_board_at_three_active_theories(tmp_path):
     ctx = await ctx_with_strong_leader(tmp_path, round=2)
     propose = {f.__name__: f for f in state_tools(ctx, "reasoning", {"propose_hypothesis"})}["propose_hypothesis"]
-    propose("Kernel upgrade changed TCP defaults", "payments-api", FaultCategory.NOISY_NEIGHBOUR)
+    propose("Kernel upgrade changed TCP defaults", "payments-api", FaultCategory.NOISY_NEIGHBOUR, "payments-db checked: query latency normal")
     with pytest.raises(GateError, match="already active"):
-        propose("DNS cache expired", "payments-api", FaultCategory.DNS_FAILURE)
+        propose("DNS cache expired", "payments-api", FaultCategory.DNS_FAILURE, "payments-db checked: query latency normal")
 
 
 async def test_expected_demand_can_still_be_no_incident(tmp_path):
@@ -86,3 +90,24 @@ async def test_expected_demand_can_still_be_no_incident(tmp_path):
     st.round = 1
     ctx.current_task["critic"] = "T1-critic-1"
     assert verdict_tool(ctx)("no_incident", h.id, gap="runbook documents this month-end load as normal") == "submitted"
+
+
+async def test_under_claiming_faces_the_same_rule(tmp_path):
+    from incident_investigator.application.tools import state_tools
+
+    ctx = await ctx_with_strong_leader(tmp_path)
+    ctx.current_task["single-agent"] = "T1-single-agent-1"
+    report = {f.__name__: f for f in state_tools(ctx, "single-agent", {"submit_report"})}["submit_report"]
+    with pytest.raises(GateError, match="never failed"):
+        report("Pool exhausted.", "inconclusive", missing_evidence=["query_metric: pool wait time for payments-api"])
+    assert report("Pool exhausted.", "inconclusive",
+                  missing_evidence=["none_available: database server-side connection logs"]) == "submitted"
+
+
+async def test_convergence_cap_applies_from_half_the_budget(tmp_path):
+    ctx = await ctx_with_strong_leader(tmp_path, round=1)
+    ctx.state.usage.tool_calls = ctx.state.caps.tool_calls // 2
+    propose = {f.__name__: f for f in state_tools(ctx, "single-agent", {"propose_hypothesis"})}["propose_hypothesis"]
+    propose("Kernel upgrade changed TCP defaults", "payments-api", FaultCategory.NOISY_NEIGHBOUR, "payments-db checked: query latency normal")
+    with pytest.raises(GateError, match="already active"):
+        propose("DNS cache expired", "payments-api", FaultCategory.DNS_FAILURE, "payments-db checked: query latency normal")

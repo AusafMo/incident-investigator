@@ -66,6 +66,8 @@ class RunContext:
     frozen_views: dict[str, str] = field(default_factory=dict)
     # Verifier bookkeeping: questions already asked, and whether a progress-earned extra round is still available.
     challenge_questions: list[str] = field(default_factory=list)
+    # (tool, status) of every data-tool call: the sources a "missing evidence" claim may cite.
+    tool_outcomes: list[tuple[str, str]] = field(default_factory=list)
     round_start_leader: tuple[str | None, float] = (None, 0.0)
     extension_used: bool = False
 
@@ -73,7 +75,7 @@ class RunContext:
     def extension_available(self) -> bool:
         """One extra round is earned only if the current round moved the investigation: the leader changed or its
         probability rose by at least 0.15. A run that is not converging stops at the round cap."""
-        if self.extension_used:
+        if self.extension_used or not self.state.caps.extension:
             return False
         from incident_investigator.application import assessment  # local import: assessment imports this module's deps
 

@@ -27,7 +27,7 @@ NAME = "single-agent"
 ROLE = Role(NAME, "Investigates the incident alone, end to end.", OBSERVABILITY_DATA | CHANGE_DATA,
             frozenset({"view_state", "read_evidence", "record_fact", "record_inference", "record_assumption",
                        "flag_contradiction", "resolve_contradiction", "add_open_question", "propose_hypothesis",
-                       "label_evidence", "set_hypothesis_status", "submit_report"}), 80)
+                       "label_evidence", "set_hypothesis_status", "submit_report"}), 120)
 
 
 def _instructions(*extra: str) -> str:
@@ -37,7 +37,7 @@ def _instructions(*extra: str) -> str:
 
 
 async def run_single_agent(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
-    return await run_investigator(ctx, client_factory, slack)
+    return await run_investigator(ctx, client_factory, slack, extra_prompt=("self_verify",))
 
 
 async def run_investigator(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None, *,

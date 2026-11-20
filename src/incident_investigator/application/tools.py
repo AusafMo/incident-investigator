@@ -29,11 +29,33 @@ DATA_TOOLS = {"list_metrics", "query_metric", "query_logs", "search_traces", "li
               "flag_history", "search_tickets", "get_topology", "get_baselines", "similar_incidents", "search_error",
               "scan_metrics", "scan_errors", "find_services", "describe_object", "object_changes"}
 Pivot = Annotated[str, Field(description="When the problem started (usually the incident's impact start), UTC ISO-8601")]
-# From round 2 the board holds a leader and at most two rivals.
+# From round 2, or once half the data budget is spent, the board holds a leader and at most two rivals.
 MAX_ACTIVE_FROM_ROUND_2 = 3
+NONE_AVAILABLE = "none_available"
+
+
+def check_missing(ctx: RunContext, items: list[str]) -> None:
+    """A "missing evidence" claim must name its source: "<data tool>: detail" for a tool that was called and failed,
+    returned no data or partial data, or "none_available: detail" for data no connector offers. Blocks demands for
+    evidence that a tool could have fetched but nobody asked for."""
+    aliases = {"topology": "get_topology", "baselines": "get_baselines"}  # connector op name -> tool name
+    failed = {aliases.get(tool, tool) for tool, status in ctx.tool_outcomes if status != "OK"}
+    for item in items:
+        source, _, detail = item.partition(":")
+        source = source.strip()
+        if len(detail.strip()) < 10:
+            raise GateError(f'Missing evidence must read "<source>: <what>", got {item[:80]!r}.')
+        if source == NONE_AVAILABLE:
+            continue
+        if source not in DATA_TOOLS:
+            raise GateError(f"Unknown source {source!r}: name a data tool or {NONE_AVAILABLE}.")
+        if source not in failed:
+            raise GateError(f"{source} never failed or returned empty in this run: query it instead of listing it "
+                            f"as missing.")
 
 
 def _ingest(ctx: RunContext, agent: str, result: ToolResult) -> str:
+    ctx.tool_outcomes.append((result.tool, str(result.status)))
     if result.evidence is not None:
         ctx.state.ledger.register_evidence(result.evidence)
     if not result.cached:
@@ -246,16 +268,21 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
     def propose_hypothesis(statement: Annotated[str, Field(description="A specific, testable root-cause claim")],
                            service: Annotated[str, Field(description="Where the cause originates (the changed or failing "
                                                                      "service), not where the symptom appears")],
-                           category: Annotated[FaultCategory, Field(description="Fault category, by WHAT changed or failed, not how it shipped: a config value -> config_change; a schema or migration -> schema_change; a flag -> feature_flag; bad_deploy only for a code defect or a broken rollout itself")]) -> str:
+                           category: Annotated[FaultCategory, Field(description="Fault category, by WHAT changed or failed, not how it shipped: a config value -> config_change; a schema or migration -> schema_change; a flag -> feature_flag; bad_deploy only for a code defect or a broken rollout itself")],
+                           upstream_considered: Annotated[str, Field(min_length=15, description="Which dependency of this "
+                                                                     "service you examined, and why the chain does not "
+                                                                     "start there")]) -> str:
         """Add a competing root-cause hypothesis. Its prior comes from the category, not from you."""
         active = [h for h in st.board.hypotheses.values() if h.status == HypothesisStatus.ACTIVE]
-        if st.round >= 2 and len(active) >= MAX_ACTIVE_FROM_ROUND_2:
-            # Convergence: from round 2 a new theory has to displace one, not pile on.
+        converging = st.round >= 2 or st.usage.tool_calls >= st.caps.tool_calls / 2
+        if converging and len(active) >= MAX_ACTIVE_FROM_ROUND_2:
+            # Convergence: from round 2 (or half the budget) a new theory has to displace one, not pile on.
             raise GateError(f"{len(active)} hypotheses are already active. Refute or merge the weakest "
                             f"({', '.join(h.id for h in active)}) before proposing another.")
         h = st.board.propose(statement, service, category, by=agent, round=st.round,
                              known_services=st.known_services)
-        bus.emit(EventType.HYPOTHESES_PROPOSED, agent=agent, hypothesis=h.model_dump(mode="json"))
+        bus.emit(EventType.HYPOTHESES_PROPOSED, agent=agent, hypothesis=h.model_dump(mode="json"),
+                 upstream_considered=upstream_considered)
         scores()
         return f"proposed {h.id} ({h.family} family)"
 
@@ -346,7 +373,9 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
                                                Field(description="For challenge: the one verification check that fails")] = None,
                        evidence_ids: Annotated[list[str], Field(description="For challenge: evidence showing the "
                                                                             "check fails")] = [],  # noqa: B006
-                       missing: Annotated[list[str], Field(description="For insufficient: evidence that would decide it")] = [],  # noqa: B006
+                       missing: Annotated[list[str], Field(description='For insufficient: "<data tool>: what" for a tool '
+                                                                   'that failed or returned no data, or "none_available: '
+                                                                   'what" for data no connector offers')] = [],  # noqa: B006
                        gap: Annotated[str | None, Field(description="For challenge: what is missing or wrong")] = None,
                        question: Annotated[str | None, Field(description="For challenge: the one concrete question to answer next")] = None,
                        refutes_if: Annotated[str | None, Field(description="For challenge: which answer would refute which hypothesis")] = None,
@@ -360,6 +389,11 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
         if decision == "insufficient":
             if not missing:
                 raise GateError("List the missing evidence that would decide it.")
+            check_missing(ctx, missing)
+            computed = assessment.check(st).checks
+            if final_round and all(v for k, v in computed.items() if k != "critic_approved") and \
+                    (failed_check not in ("rival", "origin") or not evidence_ids):
+                raise GateError("The computed checks pass. Approve, or name a rival/origin failed_check with evidence.")
             msg = _validated(Refuse, performative="FAILURE", reason="evidence insufficient to conclude",
                              partial="; ".join(missing), **common)
             ctx.submissions[ctx.task_for(agent)] = msg
@@ -415,7 +449,9 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
                       verdict: Literal["conclusive", "inconclusive", "no_incident"],
                       causal_chain: Annotated[list[str], Field(description="Cause to effect, one step per item")] = [],  # noqa: B006
                       actions: list[ActionInput] = [],  # noqa: B006
-                      missing_evidence: Annotated[list[str], Field(description="Evidence that would decide it (required if inconclusive)")] = [],  # noqa: B006
+                      missing_evidence: Annotated[list[str], Field(description='Required if inconclusive: "<data tool>: what" '
+                                                                           'for a tool that failed or returned no data, or '
+                                                                           '"none_available: what"')] = [],  # noqa: B006
                       ruled_out: Annotated[list[str], Field(description="Explanations ruled out, with why")] = [],  # noqa: B006
                       not_checked: Annotated[list[str], Field(description="Things you could not check")] = [],  # noqa: B006
                       lessons: Annotated[list[LessonInput], Field(description="Up to 3 reusable notes for future "
@@ -435,6 +471,9 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
             raise GateError(f"Lessons name unknown services: {', '.join(unknown_services)}.")
         if verdict == "inconclusive" and not missing_evidence:
             raise GateError("An inconclusive report must list the missing evidence that would decide it.")
+        if verdict == "inconclusive" and all(v for k, v in assessment.check(st).checks.items() if k != "critic_approved"):
+            # Under-claiming faces the same rule as the verifier's "insufficient": name a source that really failed.
+            check_missing(ctx, missing_evidence)
         if verdict == "conclusive" and not causal_chain:
             raise GateError("A conclusive report needs a causal chain from root cause to symptom.")
         for a in actions:

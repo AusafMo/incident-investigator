@@ -107,3 +107,16 @@ def test_prompts_carry_no_scenario_content():
 def test_scenario_ids_are_opaque():
     for d in Path("data/scenarios").iterdir():
         assert re.fullmatch(r"(dev|sc|sx)-\d{2}", d.name), d.name
+
+
+def test_pre_registered_outcomes_separate_confidence_from_correctness():
+    from incident_investigator.evaluation.grader import outcome_v2
+
+    truth = {"verdict": "conclusive", "root_cause": {"service": "a", "category": "config_change"}, "accept": []}
+    report = lambda verdict, svc, cat: {"verdict": verdict, "root_cause": {"service": svc, "category": cat},  # noqa: E731
+                                        "hypotheses": [{"service": svc, "category": cat}]}
+    assert outcome_v2(report("conclusive", "a", "config_change"), truth, "") == "MATCH"
+    assert outcome_v2(report("conclusive", "a", "bad_deploy"), truth, "") == "SERVICE_ONLY"
+    assert outcome_v2(report("conclusive", "b", "config_change"), truth, "") == "MISMATCH"
+    assert outcome_v2(report("inconclusive", "a", "config_change") | {"root_cause": None}, truth, "") == "UNDECIDED_RIGHT"
+    assert outcome_v2(report("inconclusive", "b", "dns_failure") | {"root_cause": None}, truth, "") == "UNDECIDED_WRONG"

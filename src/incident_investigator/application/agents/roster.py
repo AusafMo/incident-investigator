@@ -37,7 +37,7 @@ ROLES: dict[str, Role] = {r.name: r for r in (
          frozenset(), frozenset({"view_state", "read_evidence", "propose_hypothesis", "label_evidence", "set_hypothesis_status",
                                  "record_inference", "record_assumption", "flag_contradiction", "submit_ranking"}), 30),
     Role("critic", "Verifies the leading theory and decides whether the investigation may stop.",
-         frozenset(), frozenset({"view_state", "read_evidence", "add_open_question", "submit_verdict"}), 8),
+         frozenset(), frozenset({"view_state", "read_evidence", "add_open_question", "submit_verdict"}), 12),
     Role("reporter", "Writes the final report and remediation recommendations.",
          frozenset(), frozenset({"view_state", "read_evidence", "record_fact", "record_inference", "record_assumption",
                                  "submit_report"}), 24),
