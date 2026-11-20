@@ -1,4 +1,4 @@
-"""The three development scenarios from the blueprint walkthrough. Used for tuning; never scored.
+"""The three development scenarios from the design walkthrough. Used for tuning; never scored.
 
 Run: uv run python scripts/scenarios/dev.py
 """

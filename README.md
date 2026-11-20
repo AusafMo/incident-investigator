@@ -31,8 +31,9 @@ Other one-liners:
 ```bash
 uv run pytest -q                                   # the test suite: offline, no key needed
 uv run investigator investigate sc-04              # one investigation in the terminal
-uv run python scripts/scenarios/heldout.py --seed $(git rev-parse eval-final-code) && \
+uv run python scripts/scenarios/heldout.py --seed ab3f229fc9ae3d4142b59da53f34f8ac7e6adaf6 && \
   uv run python scripts/scenarios/validate.py      # regenerate and validate the 30 held-out worlds
+                                                   # (the seed is the frozen code's commit, tag eval-final-code)
 ```
 
 What's inside:
@@ -125,7 +126,7 @@ src/incident_investigator/
   simulation/      scenario worlds and vendor-shaped synthetic upstreams with fault injection
   evaluation/      grader and batch runner
   interface/       CLI and the console (FastAPI + server-sent events)
-data/scenarios/    3 development + 14 scored scenario worlds (no answers inside)
+data/scenarios/    3 development, 14 scored, 30 held-out (hx) and 14 scale (sx) worlds (no answers inside)
 data/ground_truth/ answer sheets, read only by the grader
 scripts/scenarios/ the scripts that generate the worlds and answer sheets
 tests/             mirrors the source layout

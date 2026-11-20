@@ -1,4 +1,4 @@
-"""The confidence function reproduces the blueprint walkthrough numbers exactly."""
+"""The confidence function reproduces the design walkthrough numbers exactly."""
 
 import pytest
 

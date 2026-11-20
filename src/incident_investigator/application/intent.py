@@ -2,7 +2,7 @@
 
 A2A has no field for intent, so it travels as a declared extension in a JSON part. Messages that are
 vague (no concrete question, no done criteria) fail validation and are rejected by the receiving agent.
-Performatives follow FIPA-ACL speech acts; see docs/blueprint.html, section 07.
+Performatives follow FIPA-ACL speech acts.
 """
 
 import json

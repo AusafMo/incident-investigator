@@ -1,8 +1,7 @@
 # Decision log
 
-Decisions made during implementation without an explicit approval, beyond what
-[`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) already records. Each entry says what was decided, why, and
-what it costs. Newest last.
+Decisions made during implementation without an explicit approval, beyond the agreed plan. Each entry says what
+was decided, why, and what it costs. Newest last.
 
 ## Data plane
 
