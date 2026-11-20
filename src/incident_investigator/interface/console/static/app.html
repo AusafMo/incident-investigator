@@ -49,8 +49,7 @@
 <main class="view" id="investigate">
   <section class="case-strip" aria-live="polite">
     <div class="incident" id="incident">
-      <p class="empty-hint">Pick an incident and press Investigate. AI agents will look through the system's metrics,
-        logs and recent changes to find what broke, and every step appears here as it happens.</p>
+      <p class="empty-hint">Pick an incident, press Investigate, and watch the agents work.</p>
     </div>
     <div class="progress">
       <p class="mode-banner" id="mode-banner" aria-live="polite"></p>
@@ -60,12 +59,9 @@
   </section>
 
   <ol class="intro" id="intro" aria-label="How it works">
-    <li><b>An alert fires.</b> Something in production looks wrong, like errors climbing on a service. That is all the
-      agents are told.</li>
-    <li><b>Agents investigate.</b> They query the same tools an on-call engineer would: metrics, logs, traces,
-      deploys, feature flags and Kubernetes. Each finding has to point to real data.</li>
-    <li><b>An answer is checked, then reported.</b> A cause is only reported as found once the evidence makes it at
-      least 60% likely and a separate reviewer agrees. Otherwise the report says what is missing.</li>
+    <li><b>An alert fires</b>That's all the agents are told.</li>
+    <li><b>Agents investigate</b>Metrics, logs, deploys, flags, Kubernetes.</li>
+    <li><b>Checked, then reported</b>Only at 60%+ likely, with a reviewer's OK.</li>
   </ol>
 
   <section class="stage">

@@ -6,10 +6,9 @@ causes with computed confidence, facts kept apart from assumptions, recommended 
 yet" when the evidence is not there.
 
 from the code, in tabs:
-- a live investigation you can start or replay
-- the overview and architecture diagrams
-- how we tested and the results, in plain words
-- the pre-registered protocol and its independent review
+- **Investigate:** start a live investigation or replay a recorded one
+- **Architecture:** diagrams, with the decisions and requirements map folded in
+- **Results:** the comparison with a single agent, in plain words (full evaluation, protocol and review folded in)
 
 ## Run it in two steps
 

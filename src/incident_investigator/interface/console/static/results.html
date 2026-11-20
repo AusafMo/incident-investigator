@@ -78,30 +78,23 @@
   <section class="lede">
     <h1>Does a team of AI agents find the cause of an outage better than one agent?</h1>
     <p class="answer" id="answer">Loading the results…</p>
-    <p>Everything below comes from one pre-registered test: the rules for judging it were fixed before it ran, and an
-      independent reviewer checked the numbers afterwards.</p>
+    <p>One pre-registered test. Rules fixed before it ran; numbers checked by an independent reviewer.</p>
   </section>
 
   <section aria-labelledby="how">
     <h2 id="how">How we tested</h2>
-    <p class="sub">The short version: give four different setups the same broken systems and check their answers
-      against an answer key they never see.</p>
+
     <ol class="steps">
-      <li><b>Build incidents nobody has seen</b>30 realistic outages, each in a system of 40-60 services with
-        thousands of log lines, red herrings and unrelated noise. They were generated after the code was frozen.</li>
-      <li><b>Hide the answer</b>Each incident has a sealed answer key: the real cause, or "nothing is broken", or
-        "the data can't tell". The agents never see it.</li>
-      <li><b>Run every setup twice</b>Four setups × 30 incidents × 2 tries = 240 investigations, with the same model,
-        tools and budgets for all.</li>
-      <li><b>Score strictly</b>Full marks only for the exact right answer. A confident wrong answer counts against a
-        setup more than an honest "not sure".</li>
+      <li><b>30 new incidents</b>Realistic outages, made after the code froze.</li>
+      <li><b>Hidden answers</b>The agents never see the answer key.</li>
+      <li><b>4 setups × 2 tries</b>240 investigations, same tools and budget.</li>
+      <li><b>Strict scoring</b>Only the exact answer counts.</li>
     </ol>
   </section>
 
   <section aria-labelledby="setups">
     <h2 id="setups">The four setups</h2>
-    <p class="sub">Each uses the same tools and has the same rule: a cause is only reported once the evidence makes it
-      at least 60% likely. They differ in who does the work and who checks it.</p>
+    <p class="sub">Same tools and rules. They differ in who digs and who checks.</p>
     <div class="setups" id="setup-cards"></div>
   </section>
 
@@ -111,23 +104,20 @@
     <div style="display:grid; gap:18px">
       <figure class="chart" style="margin:0">
         <h3>How often each setup got the exact answer</h3>
-        <p class="note">The bar is the share of the 60 investigations each setup got exactly right; the thin line
-          shows how far that could move by chance. The lines overlap, so no setup is proven better.</p>
+        <p class="note">Thin line: the range chance allows. They overlap, so no winner.</p>
         <svg id="c-accuracy" role="img" aria-label="Accuracy per setup with uncertainty ranges"></svg>
         <details class="numbers"><summary>Show the numbers</summary><table id="t-accuracy"></table></details>
       </figure>
       <figure class="chart" style="margin:0">
-        <h3>Finding a cause is easy; knowing when not to answer is where they differ</h3>
-        <p class="note">Share answered correctly, split by what the right answer was. The last two groups are small
-          (8 and 6 investigations per setup), so treat them as hints, not proof.</p>
+        <h3>Where they differ: knowing when not to answer</h3>
+        <p class="note">Last two groups are small; hints, not proof.</p>
         <div class="legend-row" id="legend"></div>
         <div class="multiples" id="c-truth"></div>
         <details class="numbers"><summary>Show the numbers</summary><table id="t-truth"></table></details>
       </figure>
       <figure class="chart" style="margin:0">
         <h3>What each setup costs</h3>
-        <p class="note">AI model calls per investigation. More agents means more calls, and the team setup needs
-          about 2.7 times as many as a single agent, for no gain in accuracy.</p>
+        <p class="note">AI model calls per investigation.</p>
         <svg id="c-cost" role="img" aria-label="Model calls per investigation per setup"></svg>
         <details class="numbers"><summary>Show the numbers</summary><table id="t-cost"></table></details>
       </figure>
@@ -137,35 +127,26 @@
   <section aria-labelledby="stats" class="twocol">
     <div>
       <h2 id="stats">What the statistics say</h2>
-      <p class="sub">The judging rules were written before the test: a setup "helps" only if it beats the single agent
-        by 15 points with confidence.</p>
+      <p class="sub">"Helps" needs a clear 15-point win.</p>
       <ul class="verdicts" id="verdicts"></ul>
     </div>
     <div>
       <h2>On real outage data</h2>
-      <p class="sub">We also ran 11 real recorded outages from ITBench-Lite, a public benchmark of a demo web shop
-        breaking in real ways.</p>
+      <p class="sub">11 real recorded outages (ITBench-Lite).</p>
       <table class="plain" id="t-itbench"></table>
-      <p class="fine">Counted strictly: a confident answer naming the service the fault actually hit. None of the setups
-        is reliable on this real data, and none is better than the others.</p>
+      <p class="fine">No setup is reliable here, and none is better.</p>
     </div>
   </section>
 
   <section aria-labelledby="means">
     <h2 id="means">What it means</h2>
     <ul class="takeaways">
-      <li><b>Splitting the work across a team of agents did not help.</b> It cost up to 2.7× more and was not more
-        accurate.</li>
-      <li><b>Every setup found real causes at a similar rate.</b> The hard part is saying "nothing is broken" or "I
-        can't tell" when that is the truth.</li>
-      <li><b>A second opinion looks promising.</b> One investigator plus an independent reviewer had the best scores
-        for knowing when not to answer, at only about 20% more cost. The test is too small to prove it.</li>
-      <li><b>This fits what others have found:</b> agent teams pay off when work can be split into independent
-        parallel searches, or when there is more data than one agent can hold. These incidents needed neither.</li>
+      <li><b>A team of agents did not help</b>, and cost up to 2.7× more.</li>
+      <li><b>All setups find real causes about equally.</b> Saying "nothing's broken" is the hard part.</li>
+      <li><b>A reviewer looks promising</b> for that, at about 20% more cost. Not yet proven.</li>
+      <li><b>Matches the field:</b> agent teams help with parallel searches or too much data for one agent.</li>
     </ul>
-    <p class="fine">Limits: one AI model, two tries per incident, generated incidents, and a test sized to detect
-      differences of about 25 points. A larger run is planned. Full details: the evaluation results, the
-      pre-registered protocol and the independent final review in the project's docs folder.</p>
+    <p class="fine">Limits: one model, two tries, generated incidents. A larger run is planned.</p>
   </section>
 </main>
 
@@ -194,7 +175,7 @@ function setupCard(arm) {
   const nodes = s.nodes.map(([x, y, label]) => `<g><rect x="${x - 34}" y="${y - 11}" width="68" height="22" rx="6" fill="var(--panel)" stroke="${c}" stroke-width="1.5"/>
     <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10" font-family="var(--sans)" fill="var(--text)">${label}</text></g>`).join('');
   return `<article class="setup"><svg viewBox="0 0 240 134" role="img" aria-label="${esc(arm.label)} diagram">${edges}${nodes}</svg>
-    <h3><i style="background:${c}"></i>${esc(arm.label)}</h3><p class="like">${s.like}</p><p class="how">${s.how}</p>
+    <h3><i style="background:${c}"></i>${esc(arm.label)}</h3><p class="like">${s.like}</p>
     <p class="cost">${arm.calls.toFixed(0)} model calls per investigation (${arm.calls_ratio.toFixed(2)}× a single agent)</p></article>`;
 }
 
@@ -240,10 +221,9 @@ async function init() {
   const r = window.RESULTS || await (await fetch('/api/results')).json();  // the hub embeds the data; the site fetches it
   if (!r.arms) { $('answer').textContent = 'No results yet. Run the evaluation first.'; return; }
   const arms = r.arms, by = Object.fromEntries(arms.map(a => [a.key, a]));
-  $('answer').innerHTML = `<b>No, not here.</b> Across ${r.runs} investigations of ${r.worlds} brand-new incidents, a
-    team of agents was no more accurate than a single agent (${pct(by['multi-agent'].strict)} against ${pct(by['single-agent'].strict)})
-    and needed ${by['multi-agent'].calls_ratio.toFixed(1)}× as many AI calls. A single agent with an independent reviewer
-    did best (${pct(by['single-verified'].strict)}), though the difference is too small to prove.`;
+  $('answer').innerHTML = `<b>No, not here.</b> Team of agents: ${pct(by['multi-agent'].strict)} right, against
+    ${pct(by['single-agent'].strict)} for one agent, at ${by['multi-agent'].calls_ratio.toFixed(1)}× the AI calls. One agent
+    plus a reviewer: ${pct(by['single-verified'].strict)}, the best, but not proven.`;
   $('setup-cards').innerHTML = arms.map(setupCard).join('');
   $('results-sub').textContent = `${r.runs} investigations: ${r.worlds} incidents, ${arms.length} setups, ${r.repeats} tries each.`;
   hbars($('c-accuracy'), arms, a => a.strict, { ci: a => a.ci });
