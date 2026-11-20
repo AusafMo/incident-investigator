@@ -92,6 +92,10 @@ class Orchestrator:
             self._phase(Phase.CRITIQUE)
             verdict = await self._critique(ranking)
             await self._progress_update()
+            if isinstance(verdict, Approve) and verdict.target == "no_incident":
+                self.approval = verdict
+                self.state.critic_approved = False
+                return "critic concluded no incident"
             if isinstance(verdict, Approve) and assessment.check(self.state).conclusive:
                 self.approval = verdict
                 return "critic approved; all checks passed"
@@ -181,7 +185,7 @@ class Orchestrator:
         msg = msg.model_copy(update={"recipient": "critic", "task_id": task.id, "round": self.state.round})
         verdict = await self._send(msg, task)
         if isinstance(verdict, Approve):
-            self.state.critic_approved = True
+            self.state.critic_approved = verdict.target != "no_incident"
             self.challenge = None
         else:
             self.challenge = verdict if isinstance(verdict, Challenge) else None

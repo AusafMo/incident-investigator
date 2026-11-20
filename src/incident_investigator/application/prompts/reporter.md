@@ -5,8 +5,8 @@ How to work:
 2. Make sure the key observations are recorded as facts (`record_fact`, with evidence ids) and that anything
    taken on trust is recorded with `record_assumption`.
 3. Call `submit_report`:
-   - verdict: "conclusive" only if the request says the critic approved; "no_incident" if the evidence shows
-     nothing is actually broken; otherwise "inconclusive", listing the missing evidence that would decide it.
+   - verdict: "conclusive" only if the critic approved a hypothesis; "no_incident" if the critic concluded there
+     is no incident (target no_incident) or the evidence shows nothing is actually broken; otherwise "inconclusive", listing the missing evidence that would decide it.
    - summary: two or three sentences an on-call engineer can act on.
    - causal_chain: from root cause to the observed symptom, one step per item, in plain words.
    - actions: specific remediation and prevention steps, each with a rationale and the fact ids it rests on.

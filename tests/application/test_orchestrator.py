@@ -212,3 +212,16 @@ async def test_conclusive_claim_is_downgraded_when_checks_fail(tmp_path):
     result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), client_factory=factory(routes),
                                caps=BudgetCaps(rounds=1), connector_timeout=0.05)
     assert result.report.verdict == Verdict.INCONCLUSIVE
+
+
+async def test_critic_can_conclude_no_incident(tmp_path):
+    no_incident = scripted(lambda m: call("submit_verdict", decision="no_incident", target="none",
+                                          gap="Load matches the documented month-end close; errors are normal."))
+    weak = scripted(lambda m: call("submit_ranking", note="Nothing stands out."))
+    report = scripted(lambda m: call("submit_report", summary="Expected load; no action.", verdict="no_incident"))
+    routes = multi_routes(critic=no_incident, reporter=report)
+    routes["reasoning"] = by_question({"initial hypotheses": PROPOSE, "label every piece": weak})
+    result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), client_factory=factory(routes),
+                               connector_timeout=0.05)
+    assert result.ctx.state.round == 1
+    assert result.report.verdict == Verdict.NO_INCIDENT and result.report.termination_reason == "critic concluded no incident"

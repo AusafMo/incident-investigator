@@ -291,15 +291,27 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
         bus.emit(EventType.A2A_MESSAGE, agent=agent, direction="reply", intent=msg.model_dump(mode="json"))
         return "submitted"
 
-    def submit_verdict(decision: Literal["approve", "challenge"],
+    def submit_verdict(decision: Literal["approve", "challenge", "no_incident"],
                        target: Annotated[str, Field(description="Hypothesis id the verdict is about")],
                        gap: Annotated[str | None, Field(description="For challenge: what is missing or wrong")] = None,
                        question: Annotated[str | None, Field(description="For challenge: the one concrete question to answer next")] = None,
                        refutes_if: Annotated[str | None, Field(description="For challenge: which answer would refute which hypothesis")] = None,
                        ask: Annotated[Literal["observability", "change", "reconciler"] | None,
                                       Field(description="For challenge: which agent should answer")] = None) -> str:
-        """Finish your task: approve the leading hypothesis, or challenge with one targeted request. Call once, last."""
+        """Finish your task: approve the leading hypothesis, challenge with one targeted request, or conclude there is
+        no incident (the system behaved as expected; give the reason in gap). Call once, last."""
         common = dict(sender=agent, recipient="orchestrator", incident_id=st.incident.id, round=max(st.round, 1))
+        if decision == "no_incident":
+            board = assessment.board(st)
+            if board.top is not None and board.top.probability >= 0.6:
+                raise GateError(f"Cannot conclude no incident: {board.top.hypothesis_id} is at "
+                                f"P={board.top.probability:.2f}. Approve or challenge it instead.")
+            if not gap or len(gap.strip()) < 15:
+                raise GateError("Give the reason the system behaved as expected in gap.")
+            msg = _validated(Approve, target="no_incident", checks={"no_incident": True, "reason": gap.strip()}, **common)
+            ctx.submissions[ctx.task_for(agent)] = msg
+            bus.emit(EventType.CRITIC_VERDICT, agent=agent, decision=decision, intent=msg.model_dump(mode="json"))
+            return "submitted"
         if decision == "approve":
             checks = assessment.check(st).checks | {"critic_approved": True}
             failing = [k for k, v in checks.items() if not v]

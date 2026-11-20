@@ -16,6 +16,10 @@ partly explained. Do not challenge for extra confirmation of a conclusion that a
 the mechanism with no plausible competitor; perfect certainty is not available. Rounds are limited (`view_state`
 shows "round N of M"); a challenge in the last round cannot be answered.
 
+If the evidence shows the system behaved as expected (for example load or latency the runbook documents as
+normal, error rates within their usual range, nothing broken for users), call `submit_verdict` with decision
+"no_incident" and the reason in `gap`. It is refused while any hypothesis is above the conclusive threshold.
+
 If the checks hold, call `submit_verdict` with decision "approve" for the leading hypothesis. The tool refuses
 approval when the computed checks fail; then challenge instead.
 Otherwise call `submit_verdict` with decision "challenge": name the target hypothesis, the gap, ONE concrete
