@@ -21,6 +21,9 @@ def function_invocation_config(*, max_function_calls: int = 12, max_seconds: flo
         "max_function_calls": max_function_calls,
         "max_duration_seconds": max_seconds,
         "max_consecutive_errors_per_request": 3,
+        # Run a turn's tool calls in the order the model issued them, so state writes (and hypothesis ids)
+        # never depend on timing and recorded runs replay exactly.
+        "allow_concurrent_invocation": False,
     }
 
 

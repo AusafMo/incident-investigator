@@ -6,8 +6,10 @@ issues byte-identical keys as long as prompts and tool results are deterministic
 """
 
 import hashlib
+import itertools
 import json
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+import os
+from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -42,16 +44,48 @@ def _canonical_tool(tool: Any) -> dict[str, Any]:
     return {"name": name, "parameters": params}
 
 
-def request_key(model: str, messages: Sequence[Message], options: Mapping[str, Any] | None) -> str:
+def _canonical(model: str, messages: Sequence[Message], options: Mapping[str, Any] | None) -> dict[str, Any]:
     options = options or {}
-    canonical = {
+    return {
         "model": model,
         "messages": [_canonical_message(m) for m in messages],
         "tools": [_canonical_tool(t) for t in options.get("tools") or []],
         "options": {k: options[k] for k in _KEYED_OPTIONS if options.get(k) is not None},
     }
+
+
+def _key(canonical: dict[str, Any]) -> str:
     blob = json.dumps(canonical, sort_keys=True, default=str, ensure_ascii=False)
     return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def request_key(model: str, messages: Sequence[Message], options: Mapping[str, Any] | None) -> str:
+    return _key(_canonical(model, messages, options))
+
+
+def candidate_keys(model: str, messages: Sequence[Message], options: Mapping[str, Any] | None,
+                   limit: int = 720) -> Iterator[str]:
+    """The exact key first, then the same request with the trailing tool results in other orders.
+
+    The framework runs a turn's tool calls concurrently and appends results as they finish, so a recorded
+    request can hold the same results in a different order. Replay accepts any ordering of that last block.
+    """
+    canonical = _canonical(model, messages, options)
+    yield _key(canonical)
+    msgs = canonical["messages"]
+    start = len(msgs)
+    while start > 0 and msgs[start - 1]["contents"] and all(
+            c.get("type") == "function_result" for c in msgs[start - 1]["contents"]):
+        start -= 1
+    tail = msgs[start:]
+    if len(tail) > 1:
+        units, rebuild = tail, lambda perm: msgs[:start] + list(perm)
+    elif len(tail) == 1 and len(tail[0]["contents"]) > 1:
+        units, rebuild = tail[0]["contents"], lambda perm: msgs[:start] + [{**tail[0], "contents": list(perm)}]
+    else:
+        return
+    for perm in itertools.islice(itertools.permutations(units), 1, limit):
+        yield _key({**canonical, "messages": rebuild(perm)})
 
 
 class RecordReplayMiddleware(ChatMiddleware):
@@ -75,9 +109,15 @@ class RecordReplayMiddleware(ChatMiddleware):
         path = self.store_dir / f"{key}.json"
 
         if self.mode == "replay":
-            if not path.exists():
+            found = next((p for k in candidate_keys(self.model, context.messages, context.options)
+                          if (p := self.store_dir / f"{k}.json").exists()), None)
+            if found is None:
+                if dump := os.environ.get("REPLAY_DEBUG_DIR"):
+                    Path(dump).mkdir(parents=True, exist_ok=True)
+                    (Path(dump) / f"miss-{key[:12]}.json").write_text(json.dumps(
+                        _canonical(self.model, context.messages, context.options), indent=1, default=str))
                 raise ReplayMissError(f"no recorded response for request {key[:12]}")
-            context.result = ChatResponse.from_dict(json.loads(path.read_text()))
+            context.result = ChatResponse.from_dict(json.loads(found.read_text()))
             self.hits += 1
             return
 

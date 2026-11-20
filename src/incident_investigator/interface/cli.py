@@ -115,7 +115,7 @@ async def _itbench(args) -> None:
     async def one(n: int) -> None:
         async with sem:
             result = await investigate(itbench.OUT / f"itb-{n:03d}", settings, run_id=f"itbench-{n:03d}",
-                                       caps=BudgetCaps(wall_seconds=1800, tokens=1_500_000), knowledge="ephemeral")
+                                       caps=BudgetCaps(wall_seconds=1800, tokens=1_500_000))
             rows.append(itbench.compare(result.run_dir, n) | {"tokens": result.ctx.state.usage.tokens,
                                                               "wall_s": round(result.ctx.state.usage.wall_seconds)})
             print(rows[-1])
