@@ -67,13 +67,18 @@ def manifest_sha() -> str | None:
     return hashlib.sha256(MANIFEST.read_bytes()).hexdigest() if MANIFEST.exists() else None
 
 
-def load_truth(scenario: str) -> dict[str, Any]:
-    path = GROUND_TRUTH / f"{scenario}.json"
+def check_frozen(path: Path) -> None:
+    """Refuse an answer file whose hash differs from the one frozen in MANIFEST.sha256 (if it is listed)."""
     if MANIFEST.exists():
         hashes = dict(reversed(line.split(None, 1)) for line in MANIFEST.read_text().splitlines() if line.strip())
         listed = hashes.get(path.name)
         if listed is not None and listed != hashlib.sha256(path.read_bytes()).hexdigest():
-            raise RuntimeError(f"answer sheet {path.name} changed after it was frozen (MANIFEST.sha256)")
+            raise RuntimeError(f"answer file {path.name} changed after it was frozen (MANIFEST.sha256)")
+
+
+def load_truth(scenario: str) -> dict[str, Any]:
+    path = GROUND_TRUTH / f"{scenario}.json"
+    check_frozen(path)
     return json.loads(path.read_text())
 
 

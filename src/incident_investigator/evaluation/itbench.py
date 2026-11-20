@@ -449,6 +449,10 @@ def compare(run_dir: Path, n: int) -> dict:
     alerting service would have scored, so trivial credit is visible."""
     report = json.loads((run_dir / "report.json").read_text())
     answers = OUT / "answers"
+    from incident_investigator.evaluation.grader import check_frozen
+
+    for name in (f"itb-{n:03d}.entities.json", f"itb-{n:03d}.yaml"):
+        check_frozen(answers / name)
     entity_set = json.loads((answers / f"itb-{n:03d}.entities.json").read_text())
     category, condition = fault_category((answers / f"itb-{n:03d}.yaml").read_text())
     incident = json.loads((OUT / f"itb-{n:03d}" / "incident.json").read_text())
