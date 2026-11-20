@@ -75,3 +75,9 @@ async def test_a_conclusive_claim_without_approval_is_downgraded(tmp_path):
     assert build_report(ctx.state, system="hybrid", narrative=narrative, termination_reason="t").verdict == "inconclusive"
     ctx.state.critic_approved = True
     assert build_report(ctx.state, system="hybrid", narrative=narrative, termination_reason="t").verdict == "conclusive"
+
+
+async def test_single_verified_has_only_the_verifier(tmp_path):
+    ctx = await ctx_with_strong_leader(tmp_path)
+    names = [f.__name__ for f in collaboration_tools(ctx, StubRuntime(lambda i: None), delegation=False)]
+    assert names == ["verify"]

@@ -54,7 +54,8 @@ Agent and tool spans (OpenTelemetry GenAI conventions) go to `runs/traces.jsonl`
 | `LLM_API_KEY` | — | Required for live runs |
 | `LLM_MODEL` | `deepseek-v4-1-flash-261017` | Model id at that endpoint |
 | `LLM_MODE` | `live` | `record` stores every response; `replay` serves them back with no key |
-| `LLM_THINKING` | provider default | `disabled` is about 2x faster; `enabled` reasons before each answer |
+| `LLM_THINKING` | `enabled` | `disabled` is about 2x faster; `enabled` reasons before each answer |
+| `LLM_REASONING_EFFORT` | provider default (`high`) | `none`, `low`, `high` or `max`; sent only when set |
 | `FIRECRAWL_API_KEY` | — | Optional: gated web search for unfamiliar errors (2 searches per run) |
 | `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID` | — | Optional: post to real Slack; otherwise a local synthetic Slack |
 | `KB_DIR` | — | Optional: a persistent knowledge base (JSON stub of a document store); runs write results and lessons back. Unset: a read-only copy per run |

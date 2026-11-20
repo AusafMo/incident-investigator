@@ -144,7 +144,7 @@ details.math summary { cursor: pointer; color: var(--accent); font-weight: 600; 
     </div>
     <div class="group">
       <select id="scenario-select" aria-label="Scenario"></select>
-      <select id="system-select" aria-label="System"><option>multi-agent</option><option>single-agent</option><option>hybrid</option></select>
+      <select id="system-select" aria-label="System"><option>multi-agent</option><option>single-agent</option><option>single-verified</option><option>hybrid</option></select>
       <button class="btn primary" id="start">Start run</button>
     </div>
   </div>
@@ -246,7 +246,7 @@ function flowPath(from, to, idx) {
 }
 
 // ---- event -> visual flows ----
-const agentNode = a => NODES[a] ? a : (a === 'single-agent' || a === 'hybrid' ? 'baseline' : 'orchestrator');
+const agentNode = a => NODES[a] ? a : (['single-agent', 'single-verified', 'hybrid'].includes(a) ? 'baseline' : 'orchestrator');
 function flowsFor(e) {
   const p = e.payload || {}, a = agentNode(e.agent || 'orchestrator');
   switch (e.type) {

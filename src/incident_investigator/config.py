@@ -11,7 +11,7 @@ LlmMode = Literal["live", "record", "replay"]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore", env_ignore_empty=True)
 
     # Any OpenAI-compatible chat-completions endpoint.
     llm_base_url: str = "https://ark.ap-southeast.bytepluses.com/api/v3"
@@ -22,7 +22,10 @@ class Settings(BaseSettings):
     llm_cache_dir: Path = Path("runs/llm-cache")
     # Provider reasoning switch, sent as ModelArk's `thinking` field. "disabled" is the fastest
     # (no reasoning tokens, about half the latency); unset uses the provider default.
-    llm_thinking: Literal["enabled", "disabled", "auto"] | None = None
+    llm_thinking: Literal["enabled", "disabled", "auto"] | None = "enabled"
+    # Reasoning depth when thinking is on, sent as `reasoning_effort` ("none" turns reasoning off). Unset uses
+    # the provider default, which is "high" for DeepSeek V4.1 Flash; every recorded batch so far ran that way.
+    llm_reasoning_effort: Literal["none", "low", "high", "max"] | None = None
 
     # Web search through the official Firecrawl MCP server. Empty key disables it.
     firecrawl_api_key: SecretStr | None = None

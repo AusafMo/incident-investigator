@@ -40,7 +40,7 @@ MAX_VERIFICATIONS = 3
 WORKER_CALLS = 8
 
 
-def collaboration_tools(ctx: RunContext, runtime: AgentRuntime) -> list:
+def collaboration_tools(ctx: RunContext, runtime: AgentRuntime, *, delegation: bool = True) -> list:
     st = ctx.state
     verifications = 0
     # No extension round here: the last verification must decide (an unset round_start_leader made one look earned).
@@ -101,13 +101,26 @@ def collaboration_tools(ctx: RunContext, runtime: AgentRuntime) -> list:
             return f"Verifier: evidence insufficient. Missing: {verdict.partial}. Report verdict inconclusive with it."
         return "The verifier gave no verdict; report inconclusive unless the evidence is decisive."
 
-    return [delegate, verify]
+    return [delegate, verify] if delegation else [verify]
 
 
 async def run_hybrid(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
-    runtime = AgentRuntime(ctx, client_factory, (*WORKERS, "critic"), default_options=request_options(ctx.settings))
+    return await _run(ctx, client_factory, slack, name=NAME, delegation=True)
+
+
+async def run_single_verified(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
+    """The single agent plus the verifier, without workers: isolates what the verifier alone adds or costs."""
+    return await _run(ctx, client_factory, slack, name="single-verified", delegation=False)
+
+
+async def _run(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None, *, name: str,
+               delegation: bool) -> Report:
+    roles = (*WORKERS, "critic") if delegation else ("critic",)
+    runtime = AgentRuntime(ctx, client_factory, roles, default_options=request_options(ctx.settings))
     try:
-        return await run_investigator(ctx, client_factory, slack, name=NAME, extra_prompt=("hybrid",),
-                                      extra_tools=collaboration_tools(ctx, runtime), self_approves=False)
+        return await run_investigator(ctx, client_factory, slack, name=name,
+                                      extra_prompt=("verify", "delegate") if delegation else ("verify",),
+                                      extra_tools=collaboration_tools(ctx, runtime, delegation=delegation),
+                                      self_approves=False)
     finally:
         await runtime.aclose()

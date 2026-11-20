@@ -78,6 +78,9 @@ def summarise(grades: list[Grade]) -> dict:
             "runs": len(gs),
             "accuracy_mean": _mean([g.score for g in gs]),
             "accuracy_median_of_repeats": _mean(majority),
+            # Strict: only a full MATCH or PASS counts. Confident wrong: a conclusive verdict that is not a MATCH.
+            "accuracy_strict": _mean([1.0 if g.outcome in ("MATCH", "PASS") else 0.0 for g in gs]),
+            "confident_wrong": _mean([1.0 if g.verdict == "conclusive" and g.outcome != "MATCH" else 0.0 for g in gs]),
             "outcomes": dict(sorted(Counter(g.outcome for g in gs).items())),
             "chain_coverage": _mean([g.chain_coverage for g in gs]),
             "grounding_precision": _mean([g.grounding_precision for g in gs]),
@@ -104,6 +107,8 @@ def summarise(grades: list[Grade]) -> dict:
 def to_markdown(batch: str, summary: dict) -> str:
     rows = [("Root-cause accuracy (mean score)", "accuracy_mean", "{:.2f}"),
             ("Accuracy, median of repeats per scenario", "accuracy_median_of_repeats", "{:.2f}"),
+            ("Strict accuracy (MATCH or PASS only)", "accuracy_strict", "{:.2f}"),
+            ("Confident wrong (conclusive but not a MATCH), share of runs", "confident_wrong", "{:.2f}"),
             ("Causal-chain coverage", "chain_coverage", "{:.2f}"),
             ("Grounding precision (cited ids that tools returned)", "grounding_precision", "{:.3f}"),
             ("Key-evidence recall", "key_evidence_recall", "{:.2f}"),

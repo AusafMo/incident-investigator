@@ -43,6 +43,7 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--concurrency", type=int, default=4)
     ev.add_argument("--wall-seconds", type=float, default=600.0, help="Per-run wall-time cap")
     ev.add_argument("--tokens", type=int, default=800_000, help="Per-run token cap")
+    ev.add_argument("--tool-calls", type=int, default=40, help="Per-run data tool-call cap")
     ev.add_argument("--mode", choices=["live", "record", "replay"], default="record",
                     help="record (default) stores LLM responses so the batch can be replayed offline")
 
@@ -50,6 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
     itb.add_argument("action", choices=["import", "run"])
     itb.add_argument("scenarios", nargs="+", type=int, help="ITBench SRE scenario numbers, e.g. 16 21 80 102")
     itb.add_argument("--concurrency", type=int, default=2)
+    itb.add_argument("--tool-calls", type=int, default=40, help="Per-run data tool-call cap")
     itb.add_argument("--systems", default="multi-agent", help=f"Comma-separated: {', '.join(SYSTEMS)}")
     enq = sub.add_parser("enqueue", help="Queue investigations for workers.")
     enq.add_argument("scenarios", nargs="+", help="Scenario names under data/scenarios")
@@ -104,8 +106,8 @@ async def _eval(args) -> None:
         print(f"  [{len(done)}/{total}] {g.scenario} {g.system}: {g.outcome} ({g.verdict}) "
               f"tokens={g.input_tokens + g.output_tokens} {g.latency_s:.0f}s")
 
-    caps = BudgetCaps(wall_seconds=args.wall_seconds, tokens=args.tokens)
-    print(f"caps: {caps.model_dump()} thinking={settings.llm_thinking}")
+    caps = BudgetCaps(wall_seconds=args.wall_seconds, tokens=args.tokens, tool_calls=args.tool_calls)
+    print(f"caps: {caps.model_dump()} thinking={settings.llm_thinking} effort={settings.llm_reasoning_effort or 'provider default'}")
     await run_batch(args.batch, scenarios, systems, args.repeats, settings, concurrency=args.concurrency,
                     caps=caps, on_done=progress)
     print((Path("docs/eval") / args.batch / "results.md").read_text())
@@ -126,7 +128,8 @@ async def _itbench(args) -> None:
         async with sem:
             run_id = f"itbench-{n:03d}" + ("" if system == "multi-agent" else f"-{system}")
             result = await investigate(itbench.OUT / f"itb-{n:03d}", settings, run_id=run_id, system=system,
-                                       runner=runner_for(system), caps=BudgetCaps(wall_seconds=1800, tokens=1_500_000))
+                                       runner=runner_for(system),
+                                       caps=BudgetCaps(wall_seconds=1800, tokens=1_500_000, tool_calls=args.tool_calls))
             rows.append(itbench.compare(result.run_dir, n) | {"system": system, "tokens": result.ctx.state.usage.tokens,
                                                               "wall_s": round(result.ctx.state.usage.wall_seconds)})
             print(rows[-1])
