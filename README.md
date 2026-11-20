@@ -33,6 +33,10 @@ uv run investigator investigate dev-01             # one investigation; report u
 uv run investigator investigate dev-01 --system single-agent
 uv run investigator console                        # opens the console at http://127.0.0.1:8765
 uv run investigator eval --batch mine --repeats 1  # scored scenarios, both systems, graded
+
+# many investigations across worker processes (resume on another worker if one dies)
+uv run investigator enqueue dev-01 dev-02 dev-03
+uv run investigator worker &  uv run investigator worker &  wait
 ```
 
 Each run writes `runs/<run_id>/`: `events.jsonl` (everything that happened), `report.json` / `report.md`,
@@ -50,6 +54,7 @@ Agent and tool spans (OpenTelemetry GenAI conventions) go to `runs/traces.jsonl`
 | `LLM_THINKING` | provider default | `disabled` is about 2x faster; `enabled` reasons before each answer |
 | `FIRECRAWL_API_KEY` | — | Optional: gated web search for unfamiliar errors (2 searches per run) |
 | `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID` | — | Optional: post to real Slack; otherwise a local synthetic Slack |
+| `KB_DIR` | — | Optional: a persistent knowledge base (JSON stub of a document store); runs write results and lessons back. Unset: a read-only copy per run |
 
 ## Repository layout
 
@@ -80,7 +85,9 @@ tests/             mirrors the source layout
 - **DeepSeek tool calls sometimes leak as text** on ModelArk. A middleware repairs complete calls;
   truncated ones are lost and recovered by a nudge.
 - **LangWatch export is a stub.** Traces go to a local JSONL file.
-- **Not multi-replica.** One process holds a run's state in memory.
+- **Single-host scaling only.** Workers, leases, checkpoints and the knowledge base use file-backed stubs with
+  file locks. The multi-host backends (Redis/SQS/Postgres queue, object storage, MongoDB) are designed in
+  `docs/ARCHITECTURE.md`, not built.
 
 ## External dependencies
 

@@ -40,7 +40,7 @@ async def run_batch(batch: str, scenarios: list[str], systems: list[str], repeat
             run_id = f"{batch}-{sc}-{system}-r{r}"
             try:
                 result = await investigate(SCENARIOS / sc, settings, system=system, runner=RUNNERS[system],
-                                           caps=caps, run_id=run_id)
+                                           caps=caps, run_id=run_id, knowledge="ephemeral")
                 grade = grade_run(result.run_dir)
             except Exception as exc:  # a crashed run is recorded, never silently dropped
                 print(f"  {run_id}: crashed: {type(exc).__name__}: {exc}")

@@ -117,6 +117,7 @@ class InvestigationState:
         lg = self.ledger
         return {
             "incident_id": self.incident.id,
+            "known_services": sorted(self.known_services),
             "phase": str(self.phase),
             "round": self.round,
             "critic_approved": self.critic_approved,
@@ -133,3 +134,33 @@ class InvestigationState:
             "tasks": [t.model_dump() for t in self.tasks.tasks.values()],
             "failures": list(self.failures),
         }
+
+    @classmethod
+    def from_snapshot(cls, incident: Incident, snap: dict[str, Any]) -> "InvestigationState":
+        """Rebuild the shared state from a checkpoint (used to resume a run on another worker)."""
+        from incident_investigator.domain.evidence import Evidence
+        from incident_investigator.domain.hypotheses import EvidenceLabel, Hypothesis
+        from incident_investigator.domain.ledger import Assumption, Contradiction, Fact, Inference, OpenQuestion
+
+        state = cls(incident, BudgetCaps(**snap["caps"]))
+        state.usage = BudgetUsage(**snap["usage"])
+        state.phase, state.round = Phase(snap["phase"]), snap["round"]
+        state.critic_approved = snap["critic_approved"]
+        state.failures = list(snap["failures"])
+        state.known_services = set(snap.get("known_services", []))
+        lg = state.ledger
+        lg.evidence = {k: Evidence.model_validate(v) for k, v in snap["evidence"].items()}
+        lg.facts = {d["id"]: Fact.model_validate(d) for d in snap["facts"]}
+        lg.inferences = {d["id"]: Inference.model_validate(d) for d in snap["inferences"]}
+        lg.assumptions = {d["id"]: Assumption.model_validate(d) for d in snap["assumptions"]}
+        lg.contradictions = {d["id"]: Contradiction.model_validate(d) for d in snap["contradictions"]}
+        lg.questions = {d["id"]: OpenQuestion.model_validate(d) for d in snap["questions"]}
+        state.board.hypotheses = {d["id"]: Hypothesis.model_validate(d) for d in snap["hypotheses"]}
+        state.board.labels = {(d["evidence_id"], d["hypothesis_id"]): EvidenceLabel.model_validate(d)
+                              for d in snap["labels"]}
+        for d in snap["tasks"]:
+            task = Task.model_validate(d)
+            state.tasks.tasks[task.id] = task
+            key = (task.round, task.agent)
+            state.tasks._counters[key] = max(state.tasks._counters.get(key, 0), int(task.id.rsplit("-", 1)[1]))
+        return state

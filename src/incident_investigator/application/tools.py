@@ -144,6 +144,11 @@ class LabelInput(BaseModel):
     rationale: str = Field(min_length=5, description="One sentence on why")
 
 
+class LessonInput(BaseModel):
+    service: str = Field(description="Service the lesson is about")
+    lesson: str = Field(min_length=15, description="A short, reusable note for future investigations")
+
+
 class ActionInput(BaseModel):
     action: str = Field(min_length=8, description="What to do, as an instruction")
     rationale: str = Field(min_length=8, description="Why, in one sentence")
@@ -334,13 +339,22 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
                       actions: list[ActionInput] = [],  # noqa: B006
                       missing_evidence: Annotated[list[str], Field(description="Evidence that would decide it (required if inconclusive)")] = [],  # noqa: B006
                       ruled_out: Annotated[list[str], Field(description="Explanations ruled out, with why")] = [],  # noqa: B006
-                      not_checked: Annotated[list[str], Field(description="Things you could not check")] = []) -> str:  # noqa: B006
+                      not_checked: Annotated[list[str], Field(description="Things you could not check")] = [],  # noqa: B006
+                      lessons: Annotated[list[LessonInput], Field(description="Up to 3 reusable notes for future "
+                                                                              "investigations of these services")] = []) -> str:  # noqa: B006
         """Finish the investigation: submit the report narrative. Hypotheses, facts and probabilities are taken from
         the shared state automatically. Call once, last."""
         try:
             actions = [ActionInput.model_validate(a) for a in actions]
         except ValidationError as exc:
             raise GateError(f"Action rejected: {exc.errors()[0]['loc']}: {exc.errors()[0]['msg']}") from exc
+        try:
+            lessons = [LessonInput.model_validate(l) for l in lessons][:3]
+        except ValidationError as exc:
+            raise GateError(f"Lesson rejected: {exc.errors()[0]['loc']}: {exc.errors()[0]['msg']}") from exc
+        unknown_services = [l.service for l in lessons if st.known_services and l.service not in st.known_services]
+        if unknown_services:
+            raise GateError(f"Lessons name unknown services: {', '.join(unknown_services)}.")
         if verdict == "inconclusive" and not missing_evidence:
             raise GateError("An inconclusive report must list the missing evidence that would decide it.")
         if verdict == "conclusive" and not causal_chain:
@@ -352,7 +366,7 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
         ctx.submissions[ctx.task_for(agent)] = {
             "summary": summary, "verdict": verdict, "causal_chain": causal_chain,
             "actions": [a.model_dump() for a in actions], "missing_evidence": missing_evidence,
-            "ruled_out": ruled_out, "not_checked": not_checked,
+            "ruled_out": ruled_out, "not_checked": not_checked, "lessons": [l.model_dump() for l in lessons],
         }
         return "submitted"
 

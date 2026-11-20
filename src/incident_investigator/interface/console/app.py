@@ -30,7 +30,7 @@ class StartRun(BaseModel):
     rounds: int = 3
 
 
-def build_app(settings: Settings | None = None) -> FastAPI:
+def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0) -> FastAPI:
     settings = settings or Settings()
     app = FastAPI(title="Incident investigation console")
     live: dict[str, EventBus] = {}
@@ -52,7 +52,7 @@ def build_app(settings: Settings | None = None) -> FastAPI:
     async def runs() -> list[dict]:
         items = list_runs(settings.runs_dir) if settings.runs_dir.exists() else []
         for item in items:
-            item["live"] = item["run_id"] in live
+            item["live"] = item["run_id"] in live or not (settings.runs_dir / item["run_id"] / "report.json").exists()
             report = settings.runs_dir / item["run_id"] / "report.json"
             if report.exists():
                 r = json.loads(report.read_text())
@@ -74,8 +74,17 @@ def build_app(settings: Settings | None = None) -> FastAPI:
             while (event := await queue.get()) is not None:
                 yield ServerSentEvent(data=event.model_dump(mode="json"), event="event", id=str(event.seq))
         else:
-            for event in read_events(_run_dir(run_id)):
-                yield ServerSentEvent(data=event.model_dump(mode="json"), event="event", id=str(event.seq))
+            # A run in another process (a worker, another console replica): follow its log until it finishes.
+            run_dir, sent, idle = _run_dir(run_id), 0, 0.0
+            while True:
+                events = read_events(run_dir)
+                for event in events[sent:]:
+                    yield ServerSentEvent(data=event.model_dump(mode="json"), event="event", id=str(event.seq))
+                sent = len(events)
+                if (run_dir / "report.json").exists() or idle > follow_timeout:
+                    break
+                await asyncio.sleep(0.5)
+                idle = idle + 0.5 if len(read_events(run_dir)) == sent else 0.0
         yield ServerSentEvent(data={"run_id": run_id}, event="end")
 
     @app.get("/api/runs/{run_id}/report")

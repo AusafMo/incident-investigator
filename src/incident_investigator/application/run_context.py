@@ -21,14 +21,15 @@ current_agent: ContextVar[str | None] = ContextVar("current_agent", default=None
 class EventBus:
     """Ordered, append-only event log with live subscribers (the console) and sinks (the run log)."""
 
-    def __init__(self, run_id: str, sinks: list[Sink] | None = None) -> None:
+    def __init__(self, run_id: str, sinks: list[Sink] | None = None, *, start_seq: int = 0) -> None:
         self.run_id = run_id
+        self.start_seq = start_seq
         self.events: list[Event] = []
         self.sinks = list(sinks or [])
         self._subscribers: list[asyncio.Queue[Event | None]] = []
 
     def emit(self, type: EventType | str, *, agent: str | None = None, **payload: Any) -> Event:
-        event = Event(run_id=self.run_id, seq=len(self.events), type=EventType(type),
+        event = Event(run_id=self.run_id, seq=self.start_seq + len(self.events), type=EventType(type),
                       agent=agent or current_agent.get(), payload=payload)
         self.events.append(event)
         for sink in self.sinks:
@@ -64,6 +65,9 @@ class RunContext:
     # agent -> state view frozen when a parallel round was dispatched (keeps prompts independent of timing)
     frozen_views: dict[str, str] = field(default_factory=dict)
     started: float = field(default_factory=time.monotonic)
+    # Persistence hooks for multi-worker runs (set by the service layer).
+    checkpoint: Callable[[dict[str, Any]], Any] | None = None
+    resume_from: dict[str, Any] | None = None
 
     def tick_wall(self) -> None:
         self.state.usage.wall_seconds = time.monotonic() - self.started

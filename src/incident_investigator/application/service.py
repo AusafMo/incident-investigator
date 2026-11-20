@@ -17,6 +17,8 @@ from incident_investigator.domain.graph import InvestigationState
 from incident_investigator.domain.report import Report
 from incident_investigator.infrastructure.connectors.notify.slack import SlackNotifier
 from incident_investigator.infrastructure.connectors.registry import build_data_plane
+from incident_investigator.infrastructure.knowledge.base import KnowledgeBase
+from incident_investigator.infrastructure.knowledge.store import JsonStore
 from incident_investigator.infrastructure.llm.client import build_chat_client, request_options
 from incident_investigator.infrastructure.run_store import RunStore
 from incident_investigator.simulation.local_server import serve_locally
@@ -45,7 +47,8 @@ def default_client_factory(settings: Settings) -> ClientFactory:
 async def run_multi_agent(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
     runtime = AgentRuntime(ctx, client_factory, default_options=request_options(ctx.settings))
     try:
-        return await Orchestrator(ctx, runtime, slack=slack).run()
+        return await Orchestrator(ctx, runtime, slack=slack, checkpoint=ctx.checkpoint,
+                                  resume_from=ctx.resume_from).run()
     finally:
         await runtime.aclose()
 
@@ -61,19 +64,33 @@ async def investigate(
     run_id: str | None = None,
     bus: EventBus | None = None,
     connector_timeout: float = 2.0,
+    knowledge: str = "auto",
+    resume: bool = False,
+    worker: str | None = None,
 ) -> RunResult:
     world = World.load(scenario_dir)
     run_id = run_id or f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{world.incident.id}-{system}"
-    store = RunStore(settings.runs_dir, run_id)
+    store_out = RunStore(settings.runs_dir, run_id)
+    checkpoint = store_out.load_checkpoint() if resume else None
     bus = bus or EventBus(run_id)
     bus.run_id = run_id
-    bus.sinks.append(store.write_event)
-    store.write_json("meta.json", {"run_id": run_id, "incident_id": world.incident.id, "system": system,
+    if checkpoint is not None:
+        bus.start_seq = store_out.event_count()
+    bus.sinks.append(store_out.write_event)
+    if checkpoint is None:
+        store_out.write_json("meta.json", {"run_id": run_id, "incident_id": world.incident.id, "system": system,
                                    "scenario": scenario_dir.name, "title": world.incident.title,
                                    "started_at": datetime.now(UTC).isoformat(), "llm_mode": settings.llm_mode,
                                    "model": settings.llm_model})
 
     upstreams = build_upstreams(world, timeout_delay=connector_timeout + 0.5)
+
+    # Knowledge base: persistent when KB_DIR is set (and not in evaluation), otherwise a read-only copy per run.
+    persistent = settings.kb_dir is not None and knowledge == "auto"
+    store = JsonStore(settings.kb_dir if persistent else store_dir_for(settings, run_id))
+    kb = KnowledgeBase(store)
+    await kb.sync_from_world(world)
+    store.read_only = not persistent
 
     async def on_event(kind: str, payload: dict) -> None:
         bus.emit(kind, **payload)
@@ -82,10 +99,18 @@ async def investigate(
                if settings.web_search_enabled else None)
     plane = build_data_plane(base_urls=upstreams.base_urls, repos=repo_map(world), transports=asgi_transports(upstreams),
                              timeout=connector_timeout, web_mcp_url=mcp_url, web_searches=settings.web_searches_per_run,
-                             mode=settings.llm_mode, store_dir=settings.llm_cache_dir / "web", on_event=on_event)
-    state = InvestigationState(world.incident, caps)
-    state.known_services = {svc.name for svc in world.context.services}
+                             mode=settings.llm_mode, store_dir=settings.llm_cache_dir / "web", on_event=on_event,
+                             kb=kb)
+    if checkpoint is not None:
+        state = InvestigationState.from_snapshot(world.incident, checkpoint["state"])
+    else:
+        state = InvestigationState(world.incident, caps)
+        state.known_services = {svc.name for svc in world.context.services}
     ctx = RunContext(run_id=run_id, system=system, state=state, data=plane, bus=bus, settings=settings)
+    ctx.checkpoint = store_out.save_checkpoint
+    ctx.resume_from = ({**checkpoint, "worker": worker} if checkpoint is not None else None)
+    if checkpoint is not None:  # wall time continues from where the previous worker stopped
+        ctx.started -= state.usage.wall_seconds
     client_factory = client_factory or default_client_factory(settings)
 
     async with contextlib.AsyncExitStack() as stack:
@@ -99,11 +124,18 @@ async def investigate(
         finally:
             await plane.aclose()
 
-    store.write_json("report.json", report.model_dump(mode="json"))
-    store.write_text("report.md", to_markdown(report))
-    store.write_json("state.json", state.snapshot())
-    store.write_json("slack.json", upstreams.slack.messages)
-    store.write_json("faults.json", upstreams.injector.log)
-    store.close()
+    if persistent:
+        await kb.record_run(report, run_id=run_id, system=system, critic_approved=state.critic_approved,
+                            services=world.incident.affected_services, title=world.incident.title)
+    store_out.write_json("report.json", report.model_dump(mode="json"))
+    store_out.write_text("report.md", to_markdown(report))
+    store_out.write_json("state.json", state.snapshot())
+    store_out.write_json("slack.json", upstreams.slack.messages)
+    store_out.write_json("faults.json", upstreams.injector.log)
+    store_out.close()
     bus.close()
-    return RunResult(run_id=run_id, run_dir=store.dir, report=report, ctx=ctx)
+    return RunResult(run_id=run_id, run_dir=store_out.dir, report=report, ctx=ctx)
+
+
+def store_dir_for(settings: Settings, run_id: str):
+    return settings.runs_dir / run_id / "kb"

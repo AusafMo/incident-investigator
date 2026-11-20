@@ -26,6 +26,21 @@ class RunStore:
         path.write_text(text)
         return path
 
+    def save_checkpoint(self, checkpoint: dict[str, Any]) -> Path:
+        """Atomic write, so a crash mid-save never leaves a torn checkpoint."""
+        tmp = self.dir / "checkpoint.json.tmp"
+        tmp.write_text(json.dumps(checkpoint, default=str))
+        tmp.replace(self.dir / "checkpoint.json")
+        return self.dir / "checkpoint.json"
+
+    def load_checkpoint(self) -> dict[str, Any] | None:
+        path = self.dir / "checkpoint.json"
+        return json.loads(path.read_text()) if path.exists() else None
+
+    def event_count(self) -> int:
+        path = self.dir / "events.jsonl"
+        return sum(1 for line in path.read_text().splitlines() if line.strip()) if path.exists() else 0
+
     def close(self) -> None:
         self._events.close()
 

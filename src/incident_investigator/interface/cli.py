@@ -49,6 +49,16 @@ def build_parser() -> argparse.ArgumentParser:
     itb.add_argument("action", choices=["import", "run"])
     itb.add_argument("scenarios", nargs="+", type=int, help="ITBench SRE scenario numbers, e.g. 16 21 80 102")
     itb.add_argument("--concurrency", type=int, default=2)
+    enq = sub.add_parser("enqueue", help="Queue investigations for workers.")
+    enq.add_argument("scenarios", nargs="+", help="Scenario names under data/scenarios")
+    enq.add_argument("--system", choices=["multi-agent", "single-agent"], default="multi-agent")
+    enq.add_argument("--queue", default="runs/queue")
+
+    wk = sub.add_parser("worker", help="Process queued investigations; run several for multiple replicas.")
+    wk.add_argument("--id", default=None, help="Worker id (default: host-pid)")
+    wk.add_argument("--queue", default="runs/queue")
+    wk.add_argument("--lease", type=float, default=60.0, help="Lease seconds; renewed every third of it")
+    wk.add_argument("--forever", action="store_true", help="Keep polling instead of exiting when the queue is empty")
 
     con = sub.add_parser("console", help="Open the live investigation console in the browser.")
     con.add_argument("--port", type=int, default=8765)
@@ -133,6 +143,33 @@ async def _itbench(args) -> None:
     print("\n".join(lines))
 
 
+def _enqueue(args) -> None:
+    from datetime import UTC, datetime
+
+    from incident_investigator.infrastructure.queue import JsonFileQueue
+
+    queue = JsonFileQueue(Path(args.queue))
+    for name in args.scenarios:
+        path = scenario_path(name)
+        run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%S%f}-{path.name}-{args.system}"
+        job_id = queue.enqueue({"scenario": str(path), "run_id": run_id, "system": args.system})
+        print(f"queued {job_id}: {path.name} ({args.system}) -> runs/{run_id}")
+    print(queue.counts())
+
+
+async def _worker(args) -> None:
+    import os
+    import socket
+
+    from incident_investigator.application.worker import work
+    from incident_investigator.infrastructure.queue import JsonFileQueue
+
+    worker = args.id or f"{socket.gethostname()}-{os.getpid()}"
+    logging.getLogger("incident_investigator").setLevel(logging.INFO)
+    done = await work(JsonFileQueue(Path(args.queue)), Settings(), worker, lease=args.lease, forever=args.forever)
+    print(f"{worker}: processed {done} runs")
+
+
 def _tracing(settings: Settings) -> None:
     from incident_investigator.infrastructure.telemetry import setup_tracing
 
@@ -159,7 +196,7 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("agent_framework").setLevel(logging.CRITICAL)
-    if args.command in ("investigate", "eval", "console"):
+    if args.command in ("investigate", "eval", "console", "worker"):
         _tracing(Settings())
     if args.command == "investigate":
         asyncio.run(_investigate(args))
@@ -167,6 +204,10 @@ def main(argv: list[str] | None = None) -> None:
         asyncio.run(_eval(args))
     elif args.command == "itbench":
         asyncio.run(_itbench(args))
+    elif args.command == "enqueue":
+        _enqueue(args)
+    elif args.command == "worker":
+        asyncio.run(_worker(args))
     elif args.command == "console":
         _console(args)
     else:

@@ -36,7 +36,8 @@ ME = "orchestrator"
 
 
 class Orchestrator:
-    def __init__(self, ctx: RunContext, runtime: AgentRuntime, *, slack: SlackNotifier | None = None) -> None:
+    def __init__(self, ctx: RunContext, runtime: AgentRuntime, *, slack: SlackNotifier | None = None,
+                 checkpoint=None, resume_from: dict[str, Any] | None = None) -> None:
         self.ctx = ctx
         self.rt = runtime
         self.slack = slack
@@ -44,15 +45,25 @@ class Orchestrator:
         self.challenge: Challenge | None = None
         self.approval: Approve | None = None
         self.slack_ts: str | None = None
+        self.checkpoint = checkpoint  # callable(dict) persisting a checkpoint, or None
+        self.resume_from = resume_from
 
     # --- entry point ---------------------------------------------------------------------------------
     async def run(self) -> Report:
         inc = self.state.incident
-        self.ctx.bus.emit(EventType.RUN_STARTED, agent=ME, incident=inc.model_dump(mode="json"),
-                          mode=str(inc.mode), system=self.ctx.system, caps=self.state.caps.model_dump())
-        self._register_intake_evidence()
-        await self._notify(f"Investigating {inc.id} ({inc.severity}): {inc.title}. "
-                           f"Starting {'from the reported error' if inc.mode == Mode.HYPOTHESIS_FIRST else 'with a survey'}.")
+        if self.resume_from is not None:
+            raw = self.resume_from.get("challenge")
+            self.challenge = Challenge.model_validate(raw) if raw else None
+            self.ctx.bus.emit(EventType.RUN_RESUMED, agent=ME, round=self.state.round + 1,
+                              worker=self.resume_from.get("worker"), system=self.ctx.system,
+                              caps=self.state.caps.model_dump())
+            await self._notify(f"Resuming {inc.id} at round {self.state.round + 1} on another worker.")
+        else:
+            self.ctx.bus.emit(EventType.RUN_STARTED, agent=ME, incident=inc.model_dump(mode="json"),
+                              mode=str(inc.mode), system=self.ctx.system, caps=self.state.caps.model_dump())
+            self._register_intake_evidence()
+            await self._notify(f"Investigating {inc.id} ({inc.severity}): {inc.title}. "
+                               f"Starting {'from the reported error' if inc.mode == Mode.HYPOTHESIS_FIRST else 'with a survey'}.")
         reason = "unknown"
         try:
             reason = await self._loop()
@@ -66,6 +77,7 @@ class Orchestrator:
         while True:
             if not self.state.usage.can_start_round(self.state.caps):
                 return f"budget: {self.state.usage.exceeded(self.state.caps) or 'rounds'}"
+            self._save_checkpoint()
             self.state.round += 1
             self.state.usage.rounds = self.state.round
             self.state.critic_approved = False
@@ -262,6 +274,16 @@ class Orchestrator:
         self.ctx.tick_wall()
         spent = self.state.usage.exceeded(self.state.caps)
         return f"budget: {spent}" if spent else None
+
+    def _save_checkpoint(self) -> None:
+        """State at a round boundary: a resumed run restarts at the next round with nothing lost."""
+        if self.checkpoint is None:
+            return
+        self.ctx.tick_wall()
+        self.checkpoint({"state": self.state.snapshot(),
+                         "challenge": self.challenge.model_dump(mode="json") if self.challenge else None,
+                         "events": self.ctx.bus.start_seq + len(self.ctx.bus.events)})
+        self.ctx.bus.emit(EventType.CHECKPOINT_SAVED, agent=ME, next_round=self.state.round + 1)
 
     def _register_intake_evidence(self) -> None:
         inc = self.state.incident
