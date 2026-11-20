@@ -31,6 +31,7 @@ uv run pytest               # 60+ tests, offline, no key needed
 ```bash
 uv run investigator investigate dev-01             # one investigation; report under runs/<id>/
 uv run investigator investigate dev-01 --system single-agent
+uv run investigator investigate dev-01 --system hybrid  # one investigator + workers + verifier
 uv run investigator console                        # opens the console at http://127.0.0.1:8765
 uv run investigator eval --batch mine --repeats 1  # scored scenarios, both systems, graded
 

@@ -50,6 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     itb.add_argument("action", choices=["import", "run"])
     itb.add_argument("scenarios", nargs="+", type=int, help="ITBench SRE scenario numbers, e.g. 16 21 80 102")
     itb.add_argument("--concurrency", type=int, default=2)
+    itb.add_argument("--systems", default="multi-agent", help=f"Comma-separated: {', '.join(SYSTEMS)}")
     enq = sub.add_parser("enqueue", help="Queue investigations for workers.")
     enq.add_argument("scenarios", nargs="+", help="Scenario names under data/scenarios")
     enq.add_argument("--system", choices=list(SYSTEMS), default="multi-agent")
@@ -119,26 +120,29 @@ async def _itbench(args) -> None:
             print("imported", itbench.import_scenario(n))
         return
     settings, sem, rows = Settings(), asyncio.Semaphore(args.concurrency), []
+    systems = args.systems.split(",")
 
-    async def one(n: int) -> None:
+    async def one(n: int, system: str) -> None:
         async with sem:
-            result = await investigate(itbench.OUT / f"itb-{n:03d}", settings, run_id=f"itbench-{n:03d}",
-                                       caps=BudgetCaps(wall_seconds=1800, tokens=1_500_000))
-            rows.append(itbench.compare(result.run_dir, n) | {"tokens": result.ctx.state.usage.tokens,
+            run_id = f"itbench-{n:03d}" + ("" if system == "multi-agent" else f"-{system}")
+            result = await investigate(itbench.OUT / f"itb-{n:03d}", settings, run_id=run_id, system=system,
+                                       runner=runner_for(system), caps=BudgetCaps(wall_seconds=1800, tokens=1_500_000))
+            rows.append(itbench.compare(result.run_dir, n) | {"system": system, "tokens": result.ctx.state.usage.tokens,
                                                               "wall_s": round(result.ctx.state.usage.wall_seconds)})
             print(rows[-1])
 
-    await asyncio.gather(*(one(n) for n in args.scenarios))
-    lines = ["# ITBench-Lite sense check (unscored)", "",
-             "Real telemetry from ITBench-Lite SRE snapshots (Apache-2.0), imported with "
-             "`investigator itbench import`. One multi-agent run each; no tuning on this data.", "",
-             "| Scenario | Injected fault | Verdict | Named service | Matches fault entity | Category | Tokens | Wall (s) |",
-             "|---|---|---|---|---|---|---|---|"]
-    for r in sorted(rows, key=lambda r: r["scenario"]):
-        lines.append(f"| {r['scenario']} | {r['fault'][:90]} | {r['verdict']} | {r['named_service']} | "
-                     f"{'yes' if r['service_match'] else 'no'} | {r['category']} | {r['tokens']:,} | {r['wall_s']} |")
-    Path("docs/ITBENCH.md").write_text("\n".join(lines) + "\n")
-    print("\n".join(lines))
+    await asyncio.gather(*(one(n, system) for system in systems for n in args.scenarios))
+    out = Path("docs/itbench")
+    out.mkdir(parents=True, exist_ok=True)
+    for system in systems:
+        lines = [f"# ITBench-Lite runs: {system}", "",
+                 "| Scenario | Injected fault | Verdict | Named service | Matches fault entity | Category | Tokens | Wall (s) |",
+                 "|---|---|---|---|---|---|---|---|"]
+        for r in sorted((r for r in rows if r["system"] == system), key=lambda r: r["scenario"]):
+            lines.append(f"| {r['scenario']} | {r['fault'][:90]} | {r['verdict']} | {r['named_service']} | "
+                         f"{'yes' if r['service_match'] else 'no'} | {r['category']} | {r['tokens']:,} | {r['wall_s']} |")
+        (out / f"{system}.md").write_text("\n".join(lines) + "\n")
+        print("\n".join(lines))
 
 
 def _enqueue(args) -> None:

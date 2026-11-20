@@ -170,6 +170,34 @@ One MAF agent with the same data tools, state tools, evidence gate, confidence f
 and fault seeds, but no orchestrator, specialists, reconciler, critic or A2A. The comparison therefore isolates
 the effect of collaboration.
 
+### Hybrid: one context, scoped workers, independent verifier
+
+Added after the evaluation showed no gain from splitting the investigation across peers (see
+[EVAL_RESULTS.md](./EVAL_RESULTS.md#round-2-tuning-and-a-third-system)). The baseline's agent keeps the whole
+investigation in one context and gets two extra tools:
+
+```mermaid
+flowchart LR
+    I["Investigator<br/>(all connectors, full timeline,<br/>hypothesis board)"]
+    W1["observability worker<br/>(A2A)"]
+    W2["change worker<br/>(A2A)"]
+    V["verifier<br/>(A2A)"]
+    G{{"evidence gate +<br/>computed confidence"}}
+    I -- "delegate: scoped question" --> W1
+    I -- "delegate: scoped question" --> W2
+    W1 -- "compressed answer + evidence ids" --> I
+    W2 -- "compressed answer + evidence ids" --> I
+    I -- "verify (max 3)" --> V
+    V -- "approve / challenge / insufficient / no_incident" --> I
+    I -- "all writes" --> G
+```
+
+- `delegate` sends a self-contained question to a worker. The worker is the same A2A agent the multi-agent system
+  uses, with 8 data queries. Workers dig; they never hold the theory.
+- `verify` runs the same verifier and gate rules as the multi-agent system. Only its approval allows a conclusive
+  report.
+- Run it with `--system hybrid`. Code: `application/hybrid.py`; the shared loop is `baseline.run_investigator`.
+
 ## Knowledge base
 
 A document store in the MongoDB idiom (`infrastructure/knowledge/store.py`), stubbed as one JSON file per
