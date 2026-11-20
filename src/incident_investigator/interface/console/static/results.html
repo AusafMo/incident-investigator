@@ -237,7 +237,7 @@ async function init() {
     document.documentElement.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('theme', document.documentElement.dataset.theme); } catch {}
   });
-  const r = await (await fetch('/api/results')).json();
+  const r = window.RESULTS || await (await fetch('/api/results')).json();  // the hub embeds the data; the site fetches it
   if (!r.arms) { $('answer').textContent = 'No results yet. Run the evaluation first.'; return; }
   const arms = r.arms, by = Object.fromEntries(arms.map(a => [a.key, a]));
   $('answer').innerHTML = `<b>No, not here.</b> Across ${r.runs} investigations of ${r.worlds} brand-new incidents, a

@@ -1,32 +1,47 @@
 # Incident Investigator
 
-A multi-agent system that investigates production incidents: it plans an investigation, queries logs,
-metrics, traces, deployments, config and flag changes, tickets and past incidents, works through
-contradictory and missing data, and writes an evidence-backed report with ranked hypotheses, computed
-confidence, facts kept apart from assumptions, and an honest "inconclusive" when the evidence is not there.
+AI agents that investigate production incidents: they query metrics, logs, traces, deploys, config, flags and
+Kubernetes, work through misleading and missing data, and write an evidence-backed report. The report has ranked
+causes with computed confidence, facts kept apart from assumptions, recommended actions, and an honest "can't tell
+yet" when the evidence is not there.
 
-- **Three systems to compare**: this multi-agent system, a single-agent baseline and a `hybrid` (one
-  investigator with scoped workers and an independent verifier). See [EVAL_RESULTS.md](docs/EVAL_RESULTS.md).
-- **Seven agents**, each a real [A2A](https://a2a-protocol.org) 1.0 server: orchestrator, observability,
-  change & dependency, reconciler, reasoning, verifier, reporter. Built on Microsoft Agent Framework (MAF).
-- **Every claim goes through a tool call.** A fact must cite evidence ids that a tool returned in this run;
-  anything else is refused and the agent retries within a cap.
-- **Confidence is computed, not guessed**: the model labels evidence, a fixed function turns labels into
-  probabilities, and "none of the above" keeps probability when the evidence is weak.
-- **A live console** to start runs, watch them, and replay any past run step by step.
-- **A blind evaluation** on 14 scored scenarios against a single-agent baseline that has the same tools.
+the code: the overview, architecture diagrams, how we tested and the results, the pre-registered protocol and its
 
-architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · results: [`docs/EVAL_RESULTS.md`](docs/EVAL_RESULTS.md) ·
+## Run it in two steps
 
-## Setup
-
-Requirements: Python 3.13 and [uv](https://docs.astral.sh/uv/). An LLM key is needed only for live runs.
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) (one line; it brings Python 3.13).
+2. From the repo folder:
 
 ```bash
-uv sync
-cp .env.example .env        # then set LLM_API_KEY (any OpenAI-compatible endpoint works)
-uv run pytest               # 60+ tests, offline, no key needed
+uv run investigator up
 ```
+
+That installs everything, asks once for an LLM key (press Enter to skip), and opens the site:
+
+- **Without a key** you can replay real recorded investigations, including all four setups on a held-out
+  incident and on real ITBench-Lite telemetry, and read "How we tested".
+- **With a key** (any OpenAI-compatible endpoint; the defaults target DeepSeek V4.1 Flash), *Investigate* starts
+  a live run. The page says **Live** and counts the model calls as they happen.
+
+Other one-liners:
+
+```bash
+uv run pytest -q                                   # the test suite: offline, no key needed
+uv run investigator investigate sc-04              # one investigation in the terminal
+uv run python scripts/scenarios/heldout.py --seed $(git rev-parse eval-final-code) && \
+  uv run python scripts/scenarios/validate.py      # regenerate and validate the 30 held-out worlds
+```
+
+What's inside:
+
+- **Four setups compared** on the same tools and budgets: a seven-agent team (orchestrator, observability,
+  change, reconciler, reasoning, verifier, reporter; each agent a real [A2A](https://a2a-protocol.org) 1.0 server
+  on Microsoft Agent Framework), a single agent, a single agent with a verifier, and a hybrid.
+- **Every claim goes through a tool call.** A fact must cite evidence ids a tool returned in this run.
+- **Confidence is computed, not guessed.** The model labels evidence; a fixed function turns labels into
+  probabilities, with a "none of the above" share.
+- **A pre-registered evaluation** on 30 held-out incidents, designed and signed off by an independent reviewer
+  ([EVAL_RESULTS.md](docs/EVAL_RESULTS.md)).
 
 ## Use
 
