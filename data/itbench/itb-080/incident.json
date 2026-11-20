@@ -1,0 +1,42 @@
+{
+  "id": "ITB-80",
+  "title": "RequestLatency on frontend-proxy",
+  "severity": "SEV2",
+  "description": "Alerts firing in the application namespace: RequestLatency on frontend-proxy: Latency in service frontend-proxy in namespace otel-demo is above 1500ms (current: 15000s); RequestErrorRate on frontend: Request error rate in service frontend in namespace otel-demo is above 0 (current: 2.422222222222222); NoRequestsDetected on ad: Service ad in namespace otel-demo has 0 requests; RequestErrorRate on checkout: Request error rate in service checkout in namespace otel-demo is above 0 (current: 0.05555555555555555)",
+  "impact_started_at": "2025-12-15T17:41:31.067025Z",
+  "declared_at": "2025-12-15T17:46:31.067025Z",
+  "affected_services": [
+    "frontend-proxy",
+    "frontend",
+    "ad",
+    "checkout"
+  ],
+  "alerts": [
+    {
+      "name": "RequestLatency",
+      "service": "frontend-proxy",
+      "fired_at": "2025-12-15T17:41:31.067025Z",
+      "summary": "Latency in service frontend-proxy in namespace otel-demo is above 1500ms (current: 15000s)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "frontend",
+      "fired_at": "2025-12-15T17:53:31.067025Z",
+      "summary": "Request error rate in service frontend in namespace otel-demo is above 0 (current: 2.422222222222222)"
+    },
+    {
+      "name": "NoRequestsDetected",
+      "service": "ad",
+      "fired_at": "2025-12-15T17:54:22.956417Z",
+      "summary": "Service ad in namespace otel-demo has 0 requests"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "checkout",
+      "fired_at": "2025-12-15T18:06:31.067025Z",
+      "summary": "Request error rate in service checkout in namespace otel-demo is above 0 (current: 0.05555555555555555)"
+    }
+  ],
+  "reports": [],
+  "error_signature": null
+}

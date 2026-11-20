@@ -79,8 +79,9 @@ def test_inconclusive_and_no_incident_rules(tmp_path, truth):
 
 
 def test_only_the_grader_reads_ground_truth():
+    # Only evaluation code may know where answers live; the world loader mentions it only to refuse it.
     offenders = [str(p) for p in SRC.rglob("*.py") if "ground_truth" in p.read_text()
-                 and p.name not in ("grader.py", "world.py")]
+                 and "evaluation" not in p.parts and p.name != "world.py"]
     assert offenders == []
 
 

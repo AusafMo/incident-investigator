@@ -1,0 +1,82 @@
+{
+  "id": "ITB-34",
+  "title": "RequestErrorRate on frontend-proxy",
+  "severity": "SEV2",
+  "description": "Alerts firing in the application namespace: RequestErrorRate on frontend-proxy: Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111); RequestLatency on frontend-proxy: Latency in service frontend-proxy in namespace otel-demo is above 1500ms (current: 15000s); CPUThrottlingHigh on prometheus-kube-prometheus-kubelet: 43.89% throttling of CPU in namespace otel-demo for container postgresql in pod postgresql-c7fd45b87-2d46r on cluster .; RequestLatency on frontend: Latency in service frontend in namespace otel-demo is above 1500ms (current: 15000s); NoRequestsDetected on shipping: Service shipping in namespace otel-demo has 0 requests; NoRequestsDetected on fraud-detection: Service fraud-detection in namespace otel-demo has 0 requests",
+  "impact_started_at": "2025-12-15T17:43:35.424627Z",
+  "declared_at": "2025-12-15T17:48:35.424627Z",
+  "affected_services": [
+    "frontend-proxy",
+    "frontend",
+    "shipping",
+    "fraud-detection",
+    "cart",
+    "email",
+    "quote",
+    "accounting"
+  ],
+  "alerts": [
+    {
+      "name": "RequestErrorRate",
+      "service": "frontend-proxy",
+      "fired_at": "2025-12-15T17:43:35.424627Z",
+      "summary": "Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111)"
+    },
+    {
+      "name": "RequestLatency",
+      "service": "frontend-proxy",
+      "fired_at": "2025-12-15T17:50:35.424627Z",
+      "summary": "Latency in service frontend-proxy in namespace otel-demo is above 1500ms (current: 15000s)"
+    },
+    {
+      "name": "CPUThrottlingHigh",
+      "service": "prometheus-kube-prometheus-kubelet",
+      "fired_at": "2025-12-15T17:50:52.616212Z",
+      "summary": "43.89% throttling of CPU in namespace otel-demo for container postgresql in pod postgresql-c7fd45b87-2d46r on cluster ."
+    },
+    {
+      "name": "RequestLatency",
+      "service": "frontend",
+      "fired_at": "2025-12-15T17:51:35.424627Z",
+      "summary": "Latency in service frontend in namespace otel-demo is above 1500ms (current: 15000s)"
+    },
+    {
+      "name": "NoRequestsDetected",
+      "service": "shipping",
+      "fired_at": "2025-12-15T17:52:08.403757Z",
+      "summary": "Service shipping in namespace otel-demo has 0 requests"
+    },
+    {
+      "name": "NoRequestsDetected",
+      "service": "fraud-detection",
+      "fired_at": "2025-12-15T17:52:08.403757Z",
+      "summary": "Service fraud-detection in namespace otel-demo has 0 requests"
+    },
+    {
+      "name": "NoRequestsDetected",
+      "service": "cart",
+      "fired_at": "2025-12-15T17:52:08.403757Z",
+      "summary": "Service cart in namespace otel-demo has 0 requests"
+    },
+    {
+      "name": "NoRequestsDetected",
+      "service": "email",
+      "fired_at": "2025-12-15T17:52:08.403757Z",
+      "summary": "Service email in namespace otel-demo has 0 requests"
+    },
+    {
+      "name": "NoRequestsDetected",
+      "service": "quote",
+      "fired_at": "2025-12-15T17:52:08.403757Z",
+      "summary": "Service quote in namespace otel-demo has 0 requests"
+    },
+    {
+      "name": "NoRequestsDetected",
+      "service": "accounting",
+      "fired_at": "2025-12-15T17:52:08.403757Z",
+      "summary": "Service accounting in namespace otel-demo has 0 requests"
+    }
+  ],
+  "reports": [],
+  "error_signature": null
+}

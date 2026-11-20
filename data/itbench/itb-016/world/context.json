@@ -1,0 +1,246 @@
+{
+  "services": [
+    {
+      "name": "accounting",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/accounting",
+      "depends_on": []
+    },
+    {
+      "name": "ad",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/ad",
+      "depends_on": []
+    },
+    {
+      "name": "cart",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/cart",
+      "depends_on": []
+    },
+    {
+      "name": "checkout",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/checkout",
+      "depends_on": []
+    },
+    {
+      "name": "currency",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/currency",
+      "depends_on": []
+    },
+    {
+      "name": "email",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/email",
+      "depends_on": []
+    },
+    {
+      "name": "flagd",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/flagd",
+      "depends_on": []
+    },
+    {
+      "name": "fraud",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/fraud",
+      "depends_on": []
+    },
+    {
+      "name": "fraud-detection",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/fraud-detection",
+      "depends_on": []
+    },
+    {
+      "name": "frontend",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/frontend",
+      "depends_on": []
+    },
+    {
+      "name": "frontend-proxy",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/frontend-proxy",
+      "depends_on": []
+    },
+    {
+      "name": "image",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/image",
+      "depends_on": []
+    },
+    {
+      "name": "kafka",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/kafka",
+      "depends_on": []
+    },
+    {
+      "name": "load",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/load",
+      "depends_on": []
+    },
+    {
+      "name": "otel",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/otel",
+      "depends_on": []
+    },
+    {
+      "name": "payment",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/payment",
+      "depends_on": []
+    },
+    {
+      "name": "postgresql",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/postgresql",
+      "depends_on": []
+    },
+    {
+      "name": "product-catalog",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/product-catalog",
+      "depends_on": []
+    },
+    {
+      "name": "quote",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/quote",
+      "depends_on": []
+    },
+    {
+      "name": "recommendation",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/recommendation",
+      "depends_on": []
+    },
+    {
+      "name": "shipping",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/shipping",
+      "depends_on": []
+    },
+    {
+      "name": "valkey-cart",
+      "owner": "otel-demo",
+      "tier": 2,
+      "repo": "otel-demo/valkey-cart",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "accounting": {
+      "cpu_cores": 0.005,
+      "memory_working_set_mib": 124.467
+    },
+    "ad": {
+      "cpu_cores": 0.007,
+      "memory_working_set_mib": 334.529
+    },
+    "cart": {
+      "cpu_cores": 0.012,
+      "memory_working_set_mib": 54.374
+    },
+    "checkout": {
+      "cpu_cores": 0.005,
+      "memory_working_set_mib": 12.425
+    },
+    "currency": {
+      "cpu_cores": 0.003,
+      "memory_working_set_mib": 2.943
+    },
+    "email": {
+      "cpu_cores": 0.004,
+      "memory_working_set_mib": 49.119
+    },
+    "flagd": {
+      "cpu_cores": 0.004,
+      "memory_working_set_mib": 165.983
+    },
+    "fraud": {
+      "cpu_cores": 0.011,
+      "memory_working_set_mib": 333.628
+    },
+    "frontend": {
+      "cpu_cores": 0.05,
+      "memory_working_set_mib": 115.994
+    },
+    "frontend-proxy": {
+      "cpu_cores": 0.012,
+      "memory_working_set_mib": 19.322
+    },
+    "image": {
+      "cpu_cores": 0.001,
+      "memory_working_set_mib": 4.873
+    },
+    "kafka": {
+      "cpu_cores": 0.019,
+      "memory_working_set_mib": 536.604
+    },
+    "load": {
+      "cpu_cores": 0.042,
+      "memory_working_set_mib": 70.744
+    },
+    "otel": {
+      "cpu_cores": 0.046,
+      "memory_working_set_mib": 109.758
+    },
+    "payment": {
+      "cpu_cores": 0.007,
+      "memory_working_set_mib": 95.479
+    },
+    "postgresql": {
+      "cpu_cores": 0.003,
+      "memory_working_set_mib": 39.85
+    },
+    "product-catalog": {
+      "cpu_cores": 0.008,
+      "memory_working_set_mib": 12.484
+    },
+    "quote": {
+      "cpu_cores": 0.002,
+      "memory_working_set_mib": 17.072
+    },
+    "recommendation": {
+      "cpu_cores": 0.011,
+      "memory_working_set_mib": 39.841
+    },
+    "shipping": {
+      "cpu_cores": 0.001,
+      "memory_working_set_mib": 3.222
+    },
+    "valkey-cart": {
+      "cpu_cores": 0.002,
+      "memory_working_set_mib": 3.504
+    }
+  },
+  "runbooks": {}
+}

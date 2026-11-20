@@ -1,0 +1,78 @@
+{
+  "id": "ITB-21",
+  "title": "RequestErrorRate on frontend-proxy",
+  "severity": "SEV2",
+  "description": "Alerts firing in the application namespace: RequestErrorRate on frontend-proxy: Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111); CPUThrottlingHigh on prometheus-kube-prometheus-kubelet: 67.51% throttling of CPU in namespace otel-demo for container cart in pod cart-755465879b-4p8d9 on cluster .; RequestErrorRate on frontend: Request error rate in service frontend in namespace otel-demo is above 0 (current: 0.17777777777777776); RequestErrorRate on cart: Request error rate in service cart in namespace otel-demo is above 0 (current: 0.04444444444444444); KubePodCrashLooping on prometheus-kube-state-metrics: Pod otel-demo/valkey-cart-58df56c79c-4cvft (valkey-cart) is in waiting state (reason: \"CrashLoopBackOff\") on cluster .; CrashLoopBackOffPodsDetected on cluster: Pods in CrashLoopBackOff state in namespace otel-demo above 0 (current: 1)",
+  "impact_started_at": "2025-12-15T17:37:06.215027Z",
+  "declared_at": "2025-12-15T17:42:06.215027Z",
+  "affected_services": [
+    "frontend-proxy",
+    "frontend",
+    "cart",
+    "checkout"
+  ],
+  "alerts": [
+    {
+      "name": "RequestErrorRate",
+      "service": "frontend-proxy",
+      "fired_at": "2025-12-15T17:37:06.215027Z",
+      "summary": "Request error rate in service frontend-proxy in namespace otel-demo is above 0 (current: 0.01111111111111111)"
+    },
+    {
+      "name": "CPUThrottlingHigh",
+      "service": "prometheus-kube-prometheus-kubelet",
+      "fired_at": "2025-12-15T17:53:52.826641Z",
+      "summary": "67.51% throttling of CPU in namespace otel-demo for container cart in pod cart-755465879b-4p8d9 on cluster ."
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "frontend",
+      "fired_at": "2025-12-15T17:54:06.215027Z",
+      "summary": "Request error rate in service frontend in namespace otel-demo is above 0 (current: 0.17777777777777776)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "cart",
+      "fired_at": "2025-12-15T17:55:06.215027Z",
+      "summary": "Request error rate in service cart in namespace otel-demo is above 0 (current: 0.04444444444444444)"
+    },
+    {
+      "name": "KubePodCrashLooping",
+      "service": "prometheus-kube-state-metrics",
+      "fired_at": "2025-12-15T17:56:40.103847Z",
+      "summary": "Pod otel-demo/valkey-cart-58df56c79c-4cvft (valkey-cart) is in waiting state (reason: \"CrashLoopBackOff\") on cluster ."
+    },
+    {
+      "name": "CrashLoopBackOffPodsDetected",
+      "service": "cluster",
+      "fired_at": "2025-12-15T17:56:48.187561Z",
+      "summary": "Pods in CrashLoopBackOff state in namespace otel-demo above 0 (current: 1)"
+    },
+    {
+      "name": "RequestLatency",
+      "service": "frontend-proxy",
+      "fired_at": "2025-12-15T17:57:06.215027Z",
+      "summary": "Latency in service frontend-proxy in namespace otel-demo is above 1500ms (current: 15000s)"
+    },
+    {
+      "name": "RequestLatency",
+      "service": "frontend",
+      "fired_at": "2025-12-15T17:57:06.215027Z",
+      "summary": "Latency in service frontend in namespace otel-demo is above 1500ms (current: 15000s)"
+    },
+    {
+      "name": "RequestLatency",
+      "service": "cart",
+      "fired_at": "2025-12-15T17:57:06.215027Z",
+      "summary": "Latency in service cart in namespace otel-demo is above 1500ms (current: 15000s)"
+    },
+    {
+      "name": "RequestErrorRate",
+      "service": "checkout",
+      "fired_at": "2025-12-15T17:58:06.215027Z",
+      "summary": "Request error rate in service checkout in namespace otel-demo is above 0 (current: 0.04246851851851852)"
+    }
+  ],
+  "reports": [],
+  "error_signature": null
+}
