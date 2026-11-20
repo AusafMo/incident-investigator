@@ -39,8 +39,9 @@ KEEP_METRICS = {
 }
 HOUSEKEEPING_ALERTS = {"InfoInhibitor", "Watchdog"}
 _LEVELS = {"INFORMATION": "INFO", "INFORMATIONAL": "INFO", "WARNING": "WARN", "CRITICAL": "ERROR", "FATAL": "ERROR"}
-_POD_SUFFIX = re.compile(r"-[a-z0-9]{8,10}-[a-z0-9]{5}$|-[a-z0-9]{5}$")
-_RS_SUFFIX = re.compile(r"-[a-z0-9]{8,10}$")
+# Kubernetes hash suffixes contain a digit; plain words such as "collector" or "generator" must survive.
+_POD_SUFFIX = re.compile(r"-(?=[a-z0-9]*\d)[a-z0-9]{8,10}-[a-z0-9]{5}$|-(?=[a-z0-9]*\d)[a-z0-9]{5}$")
+_RS_SUFFIX = re.compile(r"-(?=[a-z0-9]*\d)[a-z0-9]{8,10}$")
 csv.field_size_limit(sys.maxsize)
 
 
