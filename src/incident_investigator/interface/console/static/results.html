@@ -117,7 +117,7 @@
       </figure>
       <figure class="chart" style="margin:0">
         <h3>What each setup costs</h3>
-        <p class="note">AI model calls per investigation.</p>
+        <p class="note">AI model calls per investigation. *Latency measured under extra load.</p>
         <svg id="c-cost" role="img" aria-label="Model calls per investigation per setup"></svg>
         <details class="numbers"><summary>Show the numbers</summary><table id="t-cost"></table></details>
       </figure>
@@ -143,7 +143,7 @@
     <ul class="takeaways">
       <li><b>A team of agents did not help</b>, and cost up to 2.7× more.</li>
       <li><b>All setups find real causes about equally.</b> Saying "nothing's broken" is the hard part.</li>
-      <li><b>A reviewer looks promising</b> for that, at about 20% more cost. Not yet proven.</li>
+      <li><b>A critic looks promising</b> for that, at about 20% more cost. Not yet proven.</li>
       <li><b>Matches the field:</b> agent teams help with parallel searches or too much data for one agent.</li>
     </ul>
     <p class="fine">Limits: one model, two tries, generated incidents. A larger run is planned.</p>
@@ -161,11 +161,11 @@ const SETUPS = {
   'single-agent': { like: 'One detective working alone.', how: 'A single AI agent with every tool does the whole investigation and decides for itself when it is done.',
     nodes: [[120, 60, 'Investigator']], edges: [] },
   'single-verified': { like: 'One detective, plus a second opinion before closing the case.', how: 'The same single agent, but a separate reviewer must agree before a cause is reported.',
-    nodes: [[120, 40, 'Investigator'], [120, 100, 'Reviewer']], edges: [[0, 1]] },
-  hybrid: { like: 'A lead detective with two assistants and a reviewer.', how: 'One agent keeps the whole picture and hands out focused digging jobs to helpers. A reviewer checks the answer.',
-    nodes: [[120, 32, 'Lead'], [52, 92, 'Helper'], [188, 92, 'Helper'], [120, 116, 'Reviewer']], edges: [[0, 1], [0, 2], [0, 3]] },
-  'multi-agent': { like: 'A team with a manager, specialists, a reviewer and a writer.', how: 'Seven agents split the work: a planner, data specialists, a theory builder, a reviewer and a report writer.',
-    nodes: [[120, 22, 'Manager'], [46, 66, 'Data'], [120, 66, 'Conflicts'], [194, 66, 'Changes'], [76, 112, 'Theories'], [164, 112, 'Reviewer']],
+    nodes: [[120, 40, 'Investigator'], [120, 100, 'Critic']], edges: [[0, 1]] },
+  hybrid: { like: 'A lead detective with two assistants and a critic.', how: 'One agent keeps the whole picture and hands out focused digging jobs to helpers. A reviewer checks the answer.',
+    nodes: [[120, 32, 'Lead'], [52, 92, 'Helper'], [188, 92, 'Helper'], [120, 116, 'Critic']], edges: [[0, 1], [0, 2], [0, 3]] },
+  'multi-agent': { like: 'A team: orchestrator, specialists, a critic and a reporter.', how: 'Seven agents split the work: a planner, data specialists, a theory builder, a reviewer and a report writer.',
+    nodes: [[120, 22, 'Orchestrator'], [46, 66, 'Observability'], [120, 66, 'Reconciler'], [194, 66, 'Dependency'], [76, 112, 'Reasoning'], [164, 112, 'Critic']],
     edges: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [4, 5]] },
 };
 
@@ -223,7 +223,7 @@ async function init() {
   const arms = r.arms, by = Object.fromEntries(arms.map(a => [a.key, a]));
   $('answer').innerHTML = `<b>No, not here.</b> Team of agents: ${pct(by['multi-agent'].strict)} right, against
     ${pct(by['single-agent'].strict)} for one agent, at ${by['multi-agent'].calls_ratio.toFixed(1)}× the AI calls. One agent
-    plus a reviewer: ${pct(by['single-verified'].strict)}, the best, but not proven.`;
+    plus a critic: ${pct(by['single-verified'].strict)}, the best, but not proven.`;
   $('setup-cards').innerHTML = arms.map(setupCard).join('');
   $('results-sub').textContent = `${r.runs} investigations: ${r.worlds} incidents, ${arms.length} setups, ${r.repeats} tries each.`;
   hbars($('c-accuracy'), arms, a => a.strict, { ci: a => a.ci });
@@ -232,9 +232,9 @@ async function init() {
   table('t-truth', ['Setup', 'Real cause to find', 'Nothing is broken', "Data can't tell"], arms.map(a => [esc(a.label), pct(a.by_truth.conclusive), pct(a.by_truth.no_incident), pct(a.by_truth.inconclusive)]));
   const maxCalls = Math.ceil(Math.max(...arms.map(a => a.calls)) / 20) * 20;
   hbars($('c-cost'), arms, a => a.calls, { max: maxCalls, fmt: v => `${Math.round(v)}` });
-  table('t-cost', ['Setup', 'Model calls', 'vs single agent', 'Tokens vs single', 'Output tokens vs single'], arms.map(a => [esc(a.label), a.calls.toFixed(0), `${a.calls_ratio.toFixed(2)}×`, `${a.tokens_ratio.toFixed(2)}×`, `${a.output_ratio.toFixed(2)}×`]));
+  table('t-cost', ['Setup', 'Model calls', 'vs single', 'Tokens vs single', 'Data tool calls', 'Latency*', 'Key evidence found'], arms.map(a => [esc(a.label), a.calls.toFixed(0), `${a.calls_ratio.toFixed(2)}×`, `${a.tokens_ratio.toFixed(2)}×`, a.tool_calls?.toFixed(0) ?? '', a.latency_s ? `${a.latency_s}s` : '', a.recall != null ? pct(a.recall) : '']));
   const plain = { equivalent: 'about the same, but only at the edge of the margin and not robust', inconclusive: 'no clear difference', helps: 'better', hurts: 'worse' };
-  const label = { 'single-verified - single-agent': 'Single + reviewer vs single agent', 'hybrid - single-agent': 'Hybrid vs single agent', 'multi-agent - single-agent': 'Multi-agent team vs single agent' };
+  const label = { 'single-verified - single-agent': 'Single + critic vs single agent', 'hybrid - single-agent': 'Hybrid vs single agent', 'multi-agent - single-agent': 'Multi-agent team vs single agent' };
   $('verdicts').innerHTML = r.decisions.map(d => `<li><b>${label[d.contrast] || d.contrast}: ${plain[d.decision] || d.decision}</b>
     <span class="muted">Difference ${d.estimate >= 0 ? '+' : ''}${Math.round(d.estimate * 100)} points; plausibly anywhere from ${Math.round(d.ci95[0] * 100)} to +${Math.round(d.ci95[1] * 100)}.</span></li>`).join('');
   table('t-itbench', ['Setup', 'Named the right service, confidently', 'Any confident match'], arms.map(a => {

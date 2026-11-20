@@ -78,10 +78,10 @@ function narrate(e) {
     }
     case 'critic_verdict': {
       const i = p.intent || {};
-      add('check', { approve: `The reviewer double-checked the evidence and agrees: ${named(i.target)} is the cause.`,
-                     challenge: `The reviewer isn't convinced yet and asks: ${i.question || i.gap || 'for one more test'}`,
-                     insufficient: `The reviewer says there isn't enough evidence to decide.`,
-                     no_incident: `The reviewer concludes nothing is actually broken.` }[p.decision] || `The reviewer: ${p.decision}.`);
+      add('check', { approve: `The critic double-checked the evidence and agrees: ${named(i.target)} is the cause.`,
+                     challenge: `The critic isn't convinced yet and asks: ${i.question || i.gap || 'for one more test'}`,
+                     insufficient: `The critic says there isn't enough evidence to decide.`,
+                     no_incident: `The critic concludes nothing is actually broken.` }[p.decision] || `The critic: ${p.decision}.`);
       break;
     }
     case 'slack_posted': if (p.final) add('check', 'Posted the answer to the on-call channel.'); break;
@@ -287,8 +287,8 @@ function renderVerdict() {
   if (!v) { box.hidden = true; return; }
   box.hidden = false;
   box.className = `verdict ${v.decision}`;
-  const title = { approve: `The reviewer agrees: ${named(v.target)} is the cause`, challenge: `The reviewer isn't convinced about ${named(v.target)} yet`,
-                  insufficient: 'The reviewer: not enough evidence to decide', no_incident: 'The reviewer: nothing is broken' }[v.decision] || v.decision;
+  const title = { approve: `The critic agrees: ${named(v.target)} is the cause`, challenge: `The critic isn't convinced about ${named(v.target)} yet`,
+                  insufficient: 'The critic: not enough evidence to decide', no_incident: 'The critic: nothing is broken' }[v.decision] || v.decision;
   box.innerHTML = `<b>${esc(title)}</b>${v.gap ? `<span>${esc(v.gap)}</span>` : ''}${v.question ? `<span class="muted">Asks next: ${esc(v.question)}</span>` : ''}${v.partial ? `<span class="muted">Missing: ${esc(v.partial)}</span>` : ''}`;
 }
 
@@ -385,7 +385,7 @@ function renderReport() {
       ${lead ? ring(lead.probability, 'Confidence in the leading cause') : ''}
       <div class="hero-text"><span class="v ${esc(r.verdict)}">${esc(verdictWord)}</span><p class="headline">${esc(headline)}</p>
         <p class="facts-line">${lead ? `${fmt.pct(lead.probability)} likely` : ''}${margin != null ? `, ${margin} points ahead of the next cause` : ''}.
-          ${approved ? 'A separate reviewer checked the evidence and agreed.' : r.verdict === 'conclusive' ? '' : 'The reviewer did not sign off on a cause.'}</p></div>
+          ${approved ? 'The critic checked the evidence and agreed.' : r.verdict === 'conclusive' ? '' : 'The critic did not sign off on a cause.'}</p></div>
       <p class="summary">${esc(r.summary)}</p>
     </div>
     <ul class="covers" aria-label="What the report covers">${[['Ranked causes', hyps.length], ['Evidence for and against', hyps.length], ['Confidence', lead],

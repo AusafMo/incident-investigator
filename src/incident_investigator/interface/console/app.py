@@ -39,7 +39,7 @@ class StartRun(BaseModel):
     fast: bool = False
 
 
-ARMS = (("single-agent", "Single agent"), ("single-verified", "Single + reviewer"), ("hybrid", "Hybrid"),
+ARMS = (("single-agent", "Single agent"), ("single-verified", "Single + critic"), ("hybrid", "Hybrid"),
         ("multi-agent", "Multi-agent team"))
 
 
@@ -78,6 +78,8 @@ def summarise_results(batch: Path, itbench_batch: Path) -> dict:
                                   / cost(base, lambda r: r["input_tokens"] + r["output_tokens"]), 2),
             "output_ratio": round(cost(g, lambda r: r["output_tokens"]) / cost(base, lambda r: r["output_tokens"]), 2),
             "calls": round(cost(g, lambda r: r["model_calls"]), 1),
+            "tool_calls": round(cost(g, lambda r: r["tool_calls"]), 1), "latency_s": round(cost(g, lambda r: r["latency_s"])),
+            "recall": round(statistics.fmean(r["key_evidence_recall"] for r in g if r["key_evidence_recall"] is not None), 2),
             "capped": sum(r["termination_reason"].startswith("budget") for r in g)})
     decisions = []
     analysis = batch / "analysis.json"

@@ -22,10 +22,10 @@ const CONNECTOR_SOURCE = {
 export const AGENTS = {
   orchestrator:      { label: 'Orchestrator',  role: 'Plans each round' },
   observability:     { label: 'Observability', role: 'Metrics, logs, traces' },
-  change:            { label: 'Change',        role: 'Deploys, flags, configs' },
+  change:            { label: 'Dependency',    role: 'Deploys, configs, dependencies' },
   reconciler:        { label: 'Reconciler',    role: 'Settles conflicting evidence' },
   reasoning:         { label: 'Reasoning',     role: 'Ranks the theories' },
-  critic:            { label: 'Verifier',      role: 'Checks the leader' },
+  critic:            { label: 'Critic',        role: 'Checks the leading cause' },
   reporter:          { label: 'Reporter',      role: 'Writes the report' },
   'single-agent':    { label: 'Investigator',  role: 'One agent, every tool' },
   'single-verified': { label: 'Investigator',  role: 'One agent, reviewed' },
@@ -35,7 +35,7 @@ export const AGENTS = {
 export const SYSTEMS = {
   'multi-agent':     { label: 'Multi-agent', agents: ['orchestrator', 'observability', 'change', 'reconciler', 'reasoning', 'critic', 'reporter'] },
   'single-agent':    { label: 'Single agent', agents: ['single-agent'] },
-  'single-verified': { label: 'Single + verifier', agents: ['single-verified', 'critic'] },
+  'single-verified': { label: 'Single + critic', agents: ['single-verified', 'critic'] },
   hybrid:            { label: 'Hybrid', agents: ['hybrid', 'observability', 'change', 'critic'] },
 };
 

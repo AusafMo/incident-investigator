@@ -137,8 +137,14 @@ tests/             mirrors the source layout
   synthetic upstreams that support only the query subset the connectors generate. Traces, feature flags,
   tickets, past incidents and system context are fixture-backed behind the same interface.
 - **System context is a snapshot assumed to be current.** Keeping it fresh (knowledge sync) is designed, not built.
-- **Tuned on three development scenarios with thinking disabled.** Prompts and confidence weights were fixed
-  before the scored runs.
+- **The quoted result is a sample run.** It has 2 repeats on 30 held-out worlds and can detect only effects of
+  about 25 points. A 5-repeat run is committed to (`docs/EVAL_PROTOCOL.md`, A7).
+- **Some tuning used scored scenarios.** Round-2 fixes came partly from the 14 scored scenarios (disclosed in
+  `docs/DECISIONS.md`). The quoted result uses held-out worlds generated after the code froze.
+- **The held-out worlds have no deliberately contradicting observations.** They do have misleading evidence and
+  tool failures. Contradictions are covered by the 14-scenario set (sc-10, sc-11, sc-12).
+- **On ITBench-Lite, the frozen impact-time rule** dates the impact before the injected fault in about half of the
+  new scenarios (A6). This hurts every setup equally.
 - **One model for everything.** The deterministic grader avoids an LLM judge sharing the model's blind spots.
 - **DeepSeek tool calls sometimes leak as text** on ModelArk. A middleware repairs complete calls;
   truncated ones are lost and recovered by a nudge.
@@ -154,10 +160,13 @@ tests/             mirrors the source layout
 | An OpenAI-compatible LLM endpoint (default: DeepSeek V4.1 Flash on BytePlus ModelArk) | all agents | live runs (not tests, not replay) |
 | Firecrawl MCP server (`mcp.firecrawl.dev`) | gated web search | optional |
 | Slack Web API | report delivery | optional |
+| Google Fonts | site typography | optional (falls back to system fonts) |
+| jsDelivr (mermaid) | the folded architecture diagrams in the site | optional |
+| Hugging Face (ITBench-Lite dataset) | `investigator itbench select/import` | only to re-import real telemetry |
 
 Python libraries are pinned in `pyproject.toml`: `agent-framework-core`, `-openai` and `-a2a` (MAF slim install),
 `a2a-sdk`, `mcp`, `fastapi`, `uvicorn`, `httpx`, `pydantic`, `pydantic-settings`, `slack-sdk`,
-`opentelemetry-sdk`, `tenacity` (retries), `purgatory` (circuit breakers).
+`opentelemetry-sdk`, `tenacity` (retries), `purgatory` (circuit breakers), `pyyaml` (ITBench answer files).
 
 ## Built with an AI coding assistant
 
