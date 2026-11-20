@@ -25,6 +25,18 @@ from incident_investigator.simulation.local_server import serve_locally
 from incident_investigator.simulation.upstreams import asgi_transports, build_upstreams, repo_map
 from incident_investigator.simulation.world import World
 
+def controls() -> dict:
+    """The code version a run used, for the evaluation record."""
+    import subprocess
+
+    def git(*args: str) -> str:
+        try:
+            return subprocess.run(["git", *args], capture_output=True, text=True, timeout=5).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return ""
+    return {"git_sha": git("rev-parse", "HEAD"), "git_dirty": bool(git("status", "--porcelain", "--untracked-files=no"))}
+
+
 # Bound to a run context; returns the report. The multi-agent system and the baseline both fit.
 SystemRunner = Callable[[RunContext, ClientFactory, SlackNotifier | None], Any]
 
@@ -67,6 +79,7 @@ async def investigate(
     knowledge: str = "auto",
     resume: bool = False,
     worker: str | None = None,
+    meta_extra: dict | None = None,
 ) -> RunResult:
     world = World.load(scenario_dir)
     run_id = run_id or f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{world.incident.id}-{system}"
@@ -81,7 +94,9 @@ async def investigate(
         store_out.write_json("meta.json", {"run_id": run_id, "incident_id": world.incident.id, "system": system,
                                    "scenario": scenario_dir.name, "title": world.incident.title,
                                    "started_at": datetime.now(UTC).isoformat(), "llm_mode": settings.llm_mode,
-                                   "model": settings.llm_model})
+                                   "model": settings.llm_model, "llm_thinking": settings.llm_thinking,
+                                   "llm_reasoning_effort": settings.llm_reasoning_effort or "provider default",
+                                   "caps": (caps or BudgetCaps()).model_dump(), **controls(), **(meta_extra or {})})
 
     upstreams = build_upstreams(world, timeout_delay=connector_timeout + 0.5)
 

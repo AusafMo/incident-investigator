@@ -17,7 +17,7 @@ from incident_investigator.application.service import investigate
 from incident_investigator.application.systems import runner_for
 from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
-from incident_investigator.evaluation.grader import Grade, crash_grade, grade_run
+from incident_investigator.evaluation.grader import Grade, crash_grade, grade_run, manifest_sha
 
 SCENARIOS = Path("data/scenarios")
 
@@ -39,7 +39,9 @@ async def run_batch(batch: str, scenarios: list[str], systems: list[str], repeat
             run_id = f"{batch}-{sc}-{system}-r{r}"
             try:
                 result = await investigate(SCENARIOS / sc, settings, system=system, runner=runner_for(system),
-                                           caps=caps, run_id=run_id, knowledge="ephemeral")
+                                           caps=caps, run_id=run_id, knowledge="ephemeral",
+                                           meta_extra={"batch": batch, "concurrency": concurrency, "repeat": r,
+                                                       "truth_manifest_sha": manifest_sha()})
                 grade = grade_run(result.run_dir)
             except Exception as exc:  # a crashed run is recorded and scored, never dropped
                 print(f"  {run_id}: crashed: {type(exc).__name__}: {exc}")

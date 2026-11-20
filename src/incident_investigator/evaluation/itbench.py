@@ -371,7 +371,10 @@ def import_scenario(n: int, client: httpx.Client | None = None) -> Path:
     (world / "faults.json").write_text("[]")
     answers = OUT / "answers"
     answers.mkdir(parents=True, exist_ok=True)
-    (answers / f"itb-{n:03d}.yaml").write_text(client.get(f"{RESOLVE}/{base}/ground_truth.yaml", follow_redirects=True).text)
+    answer = client.get(f"{RESOLVE}/{base}/ground_truth.yaml", follow_redirects=True).text
+    (answers / f"itb-{n:03d}.yaml").write_text(answer)
+    # The fault entity set, resolved against this import's catalogue (written at import time, before any run).
+    (answers / f"itb-{n:03d}.entities.json").write_text(json.dumps(entities(answer, services)))
     return out
 
 
@@ -396,23 +399,94 @@ def affected(alerts: list[dict]) -> list[str]:
     return out[:8]
 
 
-def fault_service(answer_yaml: str) -> tuple[str, str, str]:
-    """(service token, category, condition) of the root-cause entity, from ITBench's ground truth."""
-    name = re.search(r"name:\s*(\S+)", answer_yaml)
-    cat = re.search(r"category:\s*(\S+)", answer_yaml)
-    cond = re.search(r"condition:\s*(.+)", answer_yaml)
-    token = (name.group(1) if name else "").removeprefix("otel-demo-")
-    token = re.sub(r"-(deployment|service|pod)(-\d+)?$|-(memory-stress|jvm-chaos|network-partition|namespace-\d+)$", "", token)
-    return token, cat.group(1) if cat else "", cond.group(1).strip() if cond else ""
+# ITBench fault category -> the taxonomy categories that describe it (docs/EVAL_PROTOCOL.md §2.6).
+CATEGORY_MAP = {"Change": {"bad_deploy", "config_change", "feature_flag", "schema_change"},
+                "Configuration": {"config_change"}, "Resource": {"resource_exhaustion", "noisy_neighbour"},
+                "Network": {"dependency_outage", "dns_failure"}}
+CONTAMINATED = (16, 21, 34, 80)  # used while building the importer; never part of the quotable set
+
+
+def entities(answer_yaml: str, services: list[str]) -> list[str]:
+    """The fault entity set E: catalogue services matched by the root-cause group's filters; for a chaos-injected
+    fault, also the workloads it acts on (its first propagation targets and the services its condition names)."""
+    import yaml
+
+    doc = yaml.safe_load(answer_yaml) or {}
+    groups = {g["id"]: g for g in doc.get("groups") or []}
+    roots = [g for g in groups.values() if g.get("root_cause")]
+    root_ids = {g["id"] for g in roots}
+    chaos = any(g.get("kind", "").endswith("Chaos") for g in roots)
+    # A chaos object is not a workload: the workloads it acts on are its first propagation targets. For any other
+    # root cause the first targets are already symptoms (itb-034: the misconfigured cache's first target is cart).
+    targets = [groups[p["target"]] for p in doc.get("propagations") or []
+               if chaos and p.get("source") in root_ids and p.get("target") in groups]
+    found: set[str] = set()
+    for g in roots + targets:
+        for pattern in g.get("filter") or []:
+            found |= {s for s in services if re.fullmatch(pattern, s) or re.fullmatch(pattern, f"{s}-x")}
+    if chaos:  # the workloads a chaos object targets are also named in the fault condition
+        condition = " ".join(f.get("condition", "") for f in doc.get("fault") or []).lower()
+        found |= {s for s in services if re.search(rf"(?<![\w-]){re.escape(s)}(?![\w-])", condition)}
+    return sorted(found)
+
+
+def has_root_cause(answer_yaml: str) -> bool:
+    import yaml
+
+    return any(g.get("root_cause") for g in (yaml.safe_load(answer_yaml) or {}).get("groups") or [])
+
+
+def fault_category(answer_yaml: str) -> tuple[str, str]:
+    import yaml
+
+    fault = ((yaml.safe_load(answer_yaml) or {}).get("fault") or [{}])[0]
+    return fault.get("category", ""), fault.get("condition", "")
 
 
 def compare(run_dir: Path, n: int) -> dict:
+    """Strict ITBench scoring: the named service must be in the fault entity set and its category must describe the
+    fault class; strict credit also needs a conclusive verdict. The alert-service floor shows what naming the first
+    alerting service would have scored, so trivial credit is visible."""
     report = json.loads((run_dir / "report.json").read_text())
-    token, category, condition = fault_service((OUT / "answers" / f"itb-{n:03d}.yaml").read_text())
+    answers = OUT / "answers"
+    entity_set = json.loads((answers / f"itb-{n:03d}.entities.json").read_text())
+    category, condition = fault_category((answers / f"itb-{n:03d}.yaml").read_text())
+    incident = json.loads((OUT / f"itb-{n:03d}" / "incident.json").read_text())
     top = (report.get("hypotheses") or [{}])[0]
-    named = (report.get("root_cause") or {}).get("service") or top.get("service") or ""
-    return {"scenario": f"itb-{n:03d}", "fault": f"{category}: {condition}", "fault_service": token,
-            "verdict": report["verdict"], "named_service": named,
-            "service_match": bool(token) and (token in named or named in token),
-            "category": (report.get("root_cause") or {}).get("category") or top.get("category"),
+    rc = report.get("root_cause") or {}
+    named, named_cat = rc.get("service") or top.get("service") or "", rc.get("category") or top.get("category") or ""
+    service_hit = named in entity_set
+    category_hit = named_cat in CATEGORY_MAP.get(category, set())
+    first_alerting = (incident.get("affected_services") or [""])[0]
+    return {"scenario": f"itb-{n:03d}", "fault": f"{category}: {condition}", "entities": entity_set,
+            "verdict": report["verdict"], "named_service": named, "category": named_cat,
+            "service_hit": service_hit, "category_hit": category_hit,
+            "strict": report["verdict"] == "conclusive" and service_hit and category_hit,
+            "alert_service_floor": first_alerting in entity_set,
             "leading_hypothesis": top.get("statement", "")[:200]}
+
+
+def select(wanted: int = 12, client: httpx.Client | None = None) -> tuple[list[int], list[tuple[int, str]]]:
+    """The pre-registered selection rule: scenario numbers in ascending order, skipping the contaminated ones; keep
+    the first `wanted` that import with a firing app-namespace alert and a root-cause group. Every skip is recorded."""
+    client = client or httpx.Client(timeout=120)
+    listing = client.get(TREE).json()
+    numbers = sorted(int(x["path"].rsplit("-", 1)[1]) for x in listing if "/Scenario-" in x["path"])
+    kept, skipped = [], []
+    for n in numbers:
+        if len(kept) >= wanted:
+            break
+        if n in CONTAMINATED:
+            skipped.append((n, "contaminated (used while building the importer)"))
+            continue
+        answer = client.get(f"{RESOLVE}/Scenario-{n}/ground_truth.yaml", follow_redirects=True)
+        if answer.status_code != 200 or not has_root_cause(answer.text):
+            skipped.append((n, "no ground truth with a root-cause group"))
+            continue
+        try:
+            import_scenario(n, client)
+        except SystemExit as exc:
+            skipped.append((n, str(exc)))
+            continue
+        kept.append(n)
+    return kept, skipped

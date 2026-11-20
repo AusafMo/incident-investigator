@@ -62,6 +62,11 @@ class Grade(BaseModel):
     error: str | None = None
 
 
+def manifest_sha() -> str | None:
+    """The hash of the frozen answer-sheet manifest, recorded with every evaluation run."""
+    return hashlib.sha256(MANIFEST.read_bytes()).hexdigest() if MANIFEST.exists() else None
+
+
 def load_truth(scenario: str) -> dict[str, Any]:
     path = GROUND_TRUTH / f"{scenario}.json"
     if MANIFEST.exists():

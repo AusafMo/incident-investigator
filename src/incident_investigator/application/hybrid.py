@@ -81,7 +81,7 @@ def collaboration_tools(ctx: RunContext, runtime: AgentRuntime, *, delegation: b
         ranked = [row["id"] for row in payload["rows"]]
         if not ranked:
             raise GateError("Propose and label hypotheses before asking for verification.")
-        if verifications >= MAX_VERIFICATIONS:
+        if verifications >= min(MAX_VERIFICATIONS, st.caps.rounds):  # the same cap as the multi-agent rounds
             raise GateError("The verifier has been asked the maximum number of times; write the report on its last verdict.")
         verifications += 1
         st.round = st.usage.rounds = verifications  # the verifier sees "round N of 3" and must decide in the last
@@ -99,7 +99,7 @@ def collaboration_tools(ctx: RunContext, runtime: AgentRuntime, *, delegation: b
         if isinstance(verdict, Challenge):
             return (f"Verifier CHALLENGED {verdict.target}: {verdict.gap}\nTest: {verdict.question}\n"
                     f"Refutes if: {verdict.refutes_if}\nRun that test (or delegate it to {verdict.recipient}), "
-                    f"re-label, then verify again ({MAX_VERIFICATIONS - verifications} left).")
+                    f"re-label, then verify again ({min(MAX_VERIFICATIONS, st.caps.rounds) - verifications} left).")
         if isinstance(verdict, Refuse):
             return f"Verifier: evidence insufficient. Missing: {verdict.partial}. Report verdict inconclusive with it."
         return "The verifier gave no verdict; report inconclusive unless the evidence is decisive."

@@ -1,6 +1,7 @@
 """Command-line entry point."""
 
 import argparse
+import json
 import asyncio
 import logging
 from pathlib import Path
@@ -23,6 +24,16 @@ def scenario_path(name: str) -> Path:
     raise SystemExit(f"Scenario not found: {name}. Available: {', '.join(sorted(p.name for p in SCENARIOS.iterdir()))}")
 
 
+def _cap_args(p: argparse.ArgumentParser) -> None:
+    """The same per-run caps for every command that compares systems."""
+    p.add_argument("--rounds", type=int, default=3, help="Round cap (multi-agent) / verification cap")
+    p.add_argument("--tool-calls", type=int, default=40, help="Per-run data tool-call cap")
+    p.add_argument("--tokens", type=int, default=800_000, help="Per-run token cap")
+    p.add_argument("--wall-seconds", type=float, default=600.0, help="Per-run wall-time cap")
+    p.add_argument("--web-searches", type=int, default=2, help="Per-run web-search cap (0 disables)")
+    p.add_argument("--extension", action="store_true", help="Allow a 4th multi-agent round earned by progress")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="investigator", description="Multi-agent incident investigation.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -41,22 +52,19 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--systems", default="multi-agent,single-agent", help=f"Comma-separated: {', '.join(SYSTEMS)}")
     ev.add_argument("--repeats", type=int, default=1)
     ev.add_argument("--concurrency", type=int, default=4)
-    ev.add_argument("--wall-seconds", type=float, default=600.0, help="Per-run wall-time cap")
-    ev.add_argument("--tokens", type=int, default=800_000, help="Per-run token cap")
-    ev.add_argument("--tool-calls", type=int, default=40, help="Per-run data tool-call cap")
+    _cap_args(ev)
     ev.add_argument("--mode", choices=["live", "record", "replay"], default="record",
                     help="record (default) stores LLM responses so the batch can be replayed offline")
 
-    itb = sub.add_parser("itbench", help="ITBench-Lite sense check (unscored).")
-    itb.add_argument("action", choices=["import", "run"])
-    itb.add_argument("scenarios", nargs="+", type=int, help="ITBench SRE scenario numbers, e.g. 16 21 80 102")
-    itb.add_argument("--concurrency", type=int, default=2)
-    itb.add_argument("--tool-calls", type=int, default=40, help="Per-run data tool-call cap")
+    itb = sub.add_parser("itbench", help="ITBench-Lite: select, import and run real-telemetry scenarios.")
+    itb.add_argument("action", choices=["select", "import", "run"])
+    itb.add_argument("scenarios", nargs="*", type=int, help="ITBench SRE scenario numbers (import, run)")
+    itb.add_argument("--wanted", type=int, default=12, help="select: how many scenarios to keep")
+    itb.add_argument("--batch", default="itbench", help="run: results go to docs/itbench/<batch>/")
     itb.add_argument("--systems", default="multi-agent", help=f"Comma-separated: {', '.join(SYSTEMS)}")
-    enq = sub.add_parser("enqueue", help="Queue investigations for workers.")
-    enq.add_argument("scenarios", nargs="+", help="Scenario names under data/scenarios")
-    enq.add_argument("--system", choices=list(SYSTEMS), default="multi-agent")
-    enq.add_argument("--queue", default="runs/queue")
+    itb.add_argument("--repeats", type=int, default=1)
+    itb.add_argument("--concurrency", type=int, default=2)
+    _cap_args(itb)
 
     wk = sub.add_parser("worker", help="Process queued investigations; run several for multiple replicas.")
     wk.add_argument("--id", default=None, help="Worker id (default: host-pid)")
@@ -106,7 +114,8 @@ async def _eval(args) -> None:
         print(f"  [{len(done)}/{total}] {g.scenario} {g.system}: {g.outcome} ({g.verdict}) "
               f"tokens={g.input_tokens + g.output_tokens} {g.latency_s:.0f}s")
 
-    caps = BudgetCaps(wall_seconds=args.wall_seconds, tokens=args.tokens, tool_calls=args.tool_calls)
+    caps = BudgetCaps(rounds=args.rounds, tool_calls=args.tool_calls, tokens=args.tokens,
+                      wall_seconds=args.wall_seconds, web_searches=args.web_searches, extension=args.extension)
     print(f"caps: {caps.model_dump()} thinking={settings.llm_thinking} effort={settings.llm_reasoning_effort or 'provider default'}")
     await run_batch(args.batch, scenarios, systems, args.repeats, settings, concurrency=args.concurrency,
                     caps=caps, on_done=progress)
@@ -121,31 +130,60 @@ async def _itbench(args) -> None:
         for n in args.scenarios:
             print("imported", itbench.import_scenario(n))
         return
-    settings, sem, rows = Settings(), asyncio.Semaphore(args.concurrency), []
-    systems = args.systems.split(",")
-
-    async def one(n: int, system: str) -> None:
-        async with sem:
-            run_id = f"itbench-{n:03d}" + ("" if system == "multi-agent" else f"-{system}")
-            result = await investigate(itbench.OUT / f"itb-{n:03d}", settings, run_id=run_id, system=system,
-                                       runner=runner_for(system),
-                                       caps=BudgetCaps(wall_seconds=1800, tokens=1_500_000, tool_calls=args.tool_calls))
-            rows.append(itbench.compare(result.run_dir, n) | {"system": system, "tokens": result.ctx.state.usage.tokens,
-                                                              "wall_s": round(result.ctx.state.usage.wall_seconds)})
-            print(rows[-1])
-
-    await asyncio.gather(*(one(n, system) for system in systems for n in args.scenarios))
-    out = Path("docs/itbench")
-    out.mkdir(parents=True, exist_ok=True)
-    for system in systems:
-        lines = [f"# ITBench-Lite runs: {system}", "",
-                 "| Scenario | Injected fault | Verdict | Named service | Matches fault entity | Category | Tokens | Wall (s) |",
-                 "|---|---|---|---|---|---|---|---|"]
-        for r in sorted((r for r in rows if r["system"] == system), key=lambda r: r["scenario"]):
-            lines.append(f"| {r['scenario']} | {r['fault'][:90]} | {r['verdict']} | {r['named_service']} | "
-                         f"{'yes' if r['service_match'] else 'no'} | {r['category']} | {r['tokens']:,} | {r['wall_s']} |")
-        (out / f"{system}.md").write_text("\n".join(lines) + "\n")
+    if args.action == "select":
+        kept, skipped = itbench.select(args.wanted)
+        lines = ["# ITBench-Lite selection", "", f"Rule: ascending scenario numbers, skip {list(itbench.CONTAMINATED)}, "
+                 f"keep the first {args.wanted} that import with a firing app alert and a root-cause group.", "",
+                 f"Kept: {kept}", "", "Skipped:"] + [f"- {n}: {why}" for n, why in skipped]
+        Path("docs/itbench").mkdir(parents=True, exist_ok=True)
+        Path("docs/itbench/selection.md").write_text("\n".join(lines) + "\n")
         print("\n".join(lines))
+        return
+    settings, sem = Settings(), asyncio.Semaphore(args.concurrency)
+    systems, batch = args.systems.split(","), args.batch
+    caps = BudgetCaps(rounds=args.rounds, tool_calls=args.tool_calls, tokens=args.tokens,
+                      wall_seconds=args.wall_seconds, web_searches=args.web_searches, extension=args.extension)
+    print(f"{len(args.scenarios) * len(systems) * args.repeats} runs; caps: {caps.model_dump()} "
+          f"thinking={settings.llm_thinking} effort={settings.llm_reasoning_effort or 'provider default'}")
+    out = Path("docs/itbench") / batch
+    out.mkdir(parents=True, exist_ok=True)
+    rows: list[dict] = []
+
+    async def one(n: int, system: str, r: int) -> None:
+        async with sem:
+            run_id = f"{batch}-itb-{n:03d}-{system}-r{r}"
+            try:
+                result = await investigate(itbench.OUT / f"itb-{n:03d}", settings, run_id=run_id, system=system,
+                                           runner=runner_for(system), caps=caps, knowledge="ephemeral",
+                                           meta_extra={"batch": batch, "concurrency": args.concurrency, "repeat": r})
+                usage = result.ctx.state.usage
+                row = itbench.compare(result.run_dir, n) | {"tokens": usage.tokens, "tool_calls": usage.tool_calls,
+                                                            "wall_s": round(usage.wall_seconds)}
+            except Exception as exc:  # scored as a miss, never dropped
+                row = {"scenario": f"itb-{n:03d}", "verdict": "crash", "strict": False, "service_hit": False,
+                       "category_hit": False, "error": f"{type(exc).__name__}: {exc}"[:300]}
+            row |= {"system": system, "repeat": r, "run_id": run_id}
+            rows.append(row)
+            with (out / "grades.jsonl").open("a") as f:
+                f.write(json.dumps(row) + "\n")
+            print(f"  {run_id}: strict={row['strict']} service={row['service_hit']} {row.get('named_service', '')}")
+
+    # Interleaved like the scored batches: repeats outer, scenario, then system.
+    await asyncio.gather(*(one(n, system, r) for r in range(1, args.repeats + 1) for n in args.scenarios
+                           for system in systems))
+    lines = [f"# ITBench-Lite: {batch}", "", "| System | Strict | Service in fault entity | Category matches | "
+             "Conclusive | Mean tokens |", "|---|---|---|---|---|---|"]
+    for system in systems:
+        rs = [r for r in rows if r["system"] == system]
+        mean = lambda key, rs=rs: sum(bool(r.get(key)) for r in rs) / len(rs)  # noqa: E731
+        tokens = sum(r.get("tokens", 0) for r in rs) / len(rs)
+        lines.append(f"| {system} | {mean('strict'):.2f} | {mean('service_hit'):.2f} | {mean('category_hit'):.2f} | "
+                     f"{sum(r['verdict'] == 'conclusive' for r in rs) / len(rs):.2f} | {tokens:,.0f} |")
+    floor = {r["scenario"]: r.get("alert_service_floor") for r in rows if "alert_service_floor" in r}
+    lines += ["", f"Alert-service floor (naming the first alerting service would hit the fault entity): "
+              f"{sum(map(bool, floor.values()))}/{len(floor)} scenarios."]
+    (out / "results.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
 
 
 def _enqueue(args) -> None:
