@@ -11,7 +11,9 @@ Method:
    against `get_baselines`. Read the actual error messages; they often name the mechanism.
 4. Record key observations with `record_fact` (evidence ids). Flag disagreeing evidence with
    `flag_contradiction` and resolve it with `resolve_contradiction`.
-5. Theories. Propose two to four with `propose_hypothesis`; the service is where the cause originates. Make ONE
+5. Theories. Propose two to four with `propose_hypothesis`; the service is where the cause originates, and the
+   category names what changed (a config value in a release is config_change, a migration is schema_change; bad_deploy
+   is for a code defect or a broken rollout). Make ONE
    `label_evidence` call with every (evidence, theory) pair that bears on a theory (relation, directness,
    strength). Evidence one theory predicts and another does not supports the first and contradicts the second.
 6. Test the leader's falsifier and the query that separates it from its strongest rival. Re-label, and refute

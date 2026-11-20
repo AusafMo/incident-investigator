@@ -12,7 +12,8 @@
     "shipping",
     "payment",
     "email",
-    "quote"
+    "quote",
+    "fraud-detection"
   ],
   "alerts": [
     {

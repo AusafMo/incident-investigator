@@ -246,7 +246,7 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
     def propose_hypothesis(statement: Annotated[str, Field(description="A specific, testable root-cause claim")],
                            service: Annotated[str, Field(description="Where the cause originates (the changed or failing "
                                                                      "service), not where the symptom appears")],
-                           category: Annotated[FaultCategory, Field(description="Fault category")]) -> str:
+                           category: Annotated[FaultCategory, Field(description="Fault category, by WHAT changed or failed, not how it shipped: a config value -> config_change; a schema or migration -> schema_change; a flag -> feature_flag; bad_deploy only for a code defect or a broken rollout itself")]) -> str:
         """Add a competing root-cause hypothesis. Its prior comes from the category, not from you."""
         active = [h for h in st.board.hypotheses.values() if h.status == HypothesisStatus.ACTIVE]
         if st.round >= 2 and len(active) >= MAX_ACTIVE_FROM_ROUND_2:

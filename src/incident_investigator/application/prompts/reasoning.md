@@ -6,6 +6,9 @@ Method (differential diagnosis):
 1. Read `view_state`.
 2. Theories. Each states a service, a mechanism and a fault category, and must explain the IS / IS-NOT pattern:
    why these services and times are affected and comparable ones are not.
+   - The category names WHAT changed or failed, not how it shipped: a config value changed in a release is
+     config_change, a schema or migration is schema_change, a flag is feature_flag; bad_deploy is for a code
+     defect or a broken rollout itself.
    - The service is where the cause ORIGINATES (the service that changed, was reconfigured or failed), not where
      the symptom shows. Ask "what changed or broke upstream of this symptom?" before settling.
    - Round 1: propose the two to four best-supported theories, always including the most recent relevant change

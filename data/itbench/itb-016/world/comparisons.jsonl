@@ -1,0 +1,1 @@
+{"service": "shipping", "base": "shipping-observed", "head": "shipping-r1", "files": [{"filename": "k8s/deployment/shipping.yaml", "patch": "- shipping.env.QUOTE_ADDR: http://quote:8080\n+ shipping.env.QUOTE_ADDR: quote:0000"}], "commits": [{"sha": "93a5605d5d", "message": "pod template update"}]}
