@@ -47,7 +47,8 @@ def default_client_factory(settings: Settings) -> ClientFactory:
 async def run_multi_agent(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
     runtime = AgentRuntime(ctx, client_factory, default_options=request_options(ctx.settings))
     try:
-        return await Orchestrator(ctx, runtime, slack=slack).run()
+        return await Orchestrator(ctx, runtime, slack=slack, checkpoint=ctx.checkpoint,
+                                  resume_from=ctx.resume_from).run()
     finally:
         await runtime.aclose()
 
@@ -64,14 +65,20 @@ async def investigate(
     bus: EventBus | None = None,
     connector_timeout: float = 2.0,
     knowledge: str = "auto",
+    resume: bool = False,
+    worker: str | None = None,
 ) -> RunResult:
     world = World.load(scenario_dir)
     run_id = run_id or f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{world.incident.id}-{system}"
     store_out = RunStore(settings.runs_dir, run_id)
+    checkpoint = store_out.load_checkpoint() if resume else None
     bus = bus or EventBus(run_id)
     bus.run_id = run_id
+    if checkpoint is not None:
+        bus.start_seq = store_out.event_count()
     bus.sinks.append(store_out.write_event)
-    store_out.write_json("meta.json", {"run_id": run_id, "incident_id": world.incident.id, "system": system,
+    if checkpoint is None:
+        store_out.write_json("meta.json", {"run_id": run_id, "incident_id": world.incident.id, "system": system,
                                    "scenario": scenario_dir.name, "title": world.incident.title,
                                    "started_at": datetime.now(UTC).isoformat(), "llm_mode": settings.llm_mode,
                                    "model": settings.llm_model})
@@ -94,9 +101,16 @@ async def investigate(
                              timeout=connector_timeout, web_mcp_url=mcp_url, web_searches=settings.web_searches_per_run,
                              mode=settings.llm_mode, store_dir=settings.llm_cache_dir / "web", on_event=on_event,
                              kb=kb)
-    state = InvestigationState(world.incident, caps)
-    state.known_services = {svc.name for svc in world.context.services}
+    if checkpoint is not None:
+        state = InvestigationState.from_snapshot(world.incident, checkpoint["state"])
+    else:
+        state = InvestigationState(world.incident, caps)
+        state.known_services = {svc.name for svc in world.context.services}
     ctx = RunContext(run_id=run_id, system=system, state=state, data=plane, bus=bus, settings=settings)
+    ctx.checkpoint = store_out.save_checkpoint
+    ctx.resume_from = ({**checkpoint, "worker": worker} if checkpoint is not None else None)
+    if checkpoint is not None:  # wall time continues from where the previous worker stopped
+        ctx.started -= state.usage.wall_seconds
     client_factory = client_factory or default_client_factory(settings)
 
     async with contextlib.AsyncExitStack() as stack:

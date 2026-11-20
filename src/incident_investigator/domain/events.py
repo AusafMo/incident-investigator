@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field
 
 class EventType(StrEnum):
     RUN_STARTED = "run_started"
+    RUN_RESUMED = "run_resumed"
+    CHECKPOINT_SAVED = "checkpoint_saved"
     PHASE_CHANGED = "phase_changed"
     AGENT_ACTIVATED = "agent_activated"
     AGENT_FAILED = "agent_failed"
