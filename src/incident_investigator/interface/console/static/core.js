@@ -22,7 +22,7 @@ const CONNECTOR_SOURCE = {
 export const AGENTS = {
   orchestrator:      { label: 'Orchestrator',  role: 'Plans each round' },
   observability:     { label: 'Observability', role: 'Metrics, logs, traces' },
-  change:            { label: 'Dependency',    role: 'Deploys, configs, dependencies' },
+  change:            { label: 'Dependency',    role: 'Deploys and configs' },
   reconciler:        { label: 'Reconciler',    role: 'Settles conflicting evidence' },
   reasoning:         { label: 'Reasoning',     role: 'Ranks the theories' },
   critic:            { label: 'Critic',        role: 'Checks the leading cause' },

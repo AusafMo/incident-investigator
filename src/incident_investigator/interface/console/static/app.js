@@ -1,5 +1,5 @@
 import { AGENTS, PHASES, SOURCES, SYSTEMS, apply, emptyState, esc, fmt, follow, listCases, listRuns, replay, startRun }
-  from '/static/core.js?v=6';
+  from '/static/core.js?v=7';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -98,16 +98,21 @@ function narrate(e) {
 async function loadIcons() {
   const names = [...new Set(Object.values(SOURCES).map(s => s.icon).filter(Boolean))];
   await Promise.all(names.map(async n => {
-    const text = await (await fetch(`/static/icons/${n}.svg`)).text();
-    icons[n] = (text.match(/ d="([^"]+)"/) || [])[1];
+    const text = await (await fetch(`/static/icons/${n}.svg?v=2`)).text();
+    // A logo with its own colours (the four-colour Slack mark) is kept whole; a one-colour mark keeps just its path.
+    const colored = / fill="#/.test(text);
+    icons[n] = { d: (text.match(/ d="([^"]+)"/) || [])[1], colored,
+                 viewBox: (text.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 24 24',
+                 inner: colored ? text.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, '') : '' };
   }));
 }
 const GLYPH = { flags: 'M6 3v18M6 4h11l-2.5 4L17 12H6', web: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18' };
 function iconSvg(key, size = 16) {
   const src = SOURCES[key];
-  const path = src.icon && icons[src.icon];
+  const icon = src.icon && icons[src.icon];
   const color = src.color || 'currentColor';
-  if (path) return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path d="${path}" fill="${color}"/></svg>`;
+  if (icon?.colored) return `<svg viewBox="${icon.viewBox}" width="${size}" height="${size}" aria-hidden="true">${icon.inner}</svg>`;
+  if (icon?.d) return `<svg viewBox="${icon.viewBox}" width="${size}" height="${size}" aria-hidden="true"><path d="${icon.d}" fill="${color}"/></svg>`;
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path d="${GLYPH[key] || GLYPH.web}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
 
@@ -135,7 +140,7 @@ function buildGraph() {
     const left = x < 480, g = el('g', { class: 'node-source', id: `src-${key}`, transform: `translate(${x},${y})` }, sources);
     el('circle', { class: 'ring', r: 23 }, g);
     const icon = el('g', { transform: 'translate(-11,-11)' }, g);
-    icon.innerHTML = iconSvg(key, 22).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace('<path', '<path transform="scale(0.9166)"');
+    icon.innerHTML = iconSvg(key, 22);  // a nested <svg> sizes any logo to 22 px
     const tx = left ? 32 : -32, anchor = left ? 'start' : 'end';
     el('text', { class: 'label', x: tx, y: -4, 'text-anchor': anchor }, g).textContent = SOURCES[key].label;
     el('text', { class: 'sub', x: tx, y: 11, 'text-anchor': anchor }, g).textContent = SOURCES[key].kind;
