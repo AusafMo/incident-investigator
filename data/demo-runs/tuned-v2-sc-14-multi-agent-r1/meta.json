@@ -1,0 +1,10 @@
+{
+  "run_id": "tuned-v2-sc-14-multi-agent-r1",
+  "incident_id": "INC-5114",
+  "system": "multi-agent",
+  "scenario": "sc-14",
+  "title": "Brief burst of 502s on cart",
+  "started_at": "2026-11-20T12:14:57.675456+00:00",
+  "llm_mode": "record",
+  "model": "deepseek-v4-1-flash-261017"
+}

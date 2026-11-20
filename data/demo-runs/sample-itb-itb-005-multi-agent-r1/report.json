@@ -1,0 +1,616 @@
+{
+  "incident_id": "ITB-5",
+  "system": "multi-agent",
+  "verdict": "conclusive",
+  "summary": "flagd's gRPC stream handler on port 8013 stalled/deadlocked on its single replica, so every flagd client (ad, fraud-detection, recommendation) hung to the full ~600 s deadline with rpc.grpc.status_code=4, and the failure surfaced first upstream at frontend-proxy at 17:30:13Z. This is a latent defect in flagd's subscription path, not resource pressure (CPU 0.0009-0.0028 cores, memory flat at 154.1 MiB) and not a shipped change: no deploy, flag flip or Kubernetes object change exists in the 72 h before onset, and flagd's 8016 OFREP endpoint kept answering HTTP 200. First action: restart the single flagd pod (flagd-5466bf5bc-jfcxr) to clear the stuck handler state, then roll back the 17:47:32Z adFailure flag flip which independently escalated frontend to 4.79 at 17:49:13Z.",
+  "root_cause": {
+    "service": "flagd",
+    "category": "code_defect",
+    "causal_chain": [
+      "flagd runs as a single replica (v0.12.8) with its gRPC evaluation service on port 8013 and OFREP on 8016; spec unchanged 1m14s before onset.",
+      "Its 8013 stream/subscription handling path enters a stalled state: EventStream and unary ResolveBoolean calls never complete, so callers burn the full ~600 s deadline and receive gRPC status 4 (stream closed due to server-side timeout / DEADLINE_EXCEEDED).",
+      "At least 8 subscriptions across three client services hang \u2014 ad (2 EventStream + 30 ResolveBoolean, p99 ~602 s), fraud-detection (2 EventStream + 1 ResolveInt), recommendation (4 EventStream) \u2014 while flagd's 8016 OFREP endpoint answers 50 spans with HTTP 200 and 0 errors, so the process is alive and reachable.",
+      "Callers cannot evaluate flags, so ad, fraud-detection and recommendation begin returning request errors at 17:34:13Z, 17:37:13Z and 17:38:13Z; frontend-proxy already shows failing ingress requests from 17:30:13Z (50/50 error spans, p50=4 ms fast-fail, up from 2 error spans in the preceding hour).",
+      "No deploy, flag change or Kubernetes object change precedes 17:30:13Z anywhere in 72 h (only ConfigMap/flagd-config at 17:47:32Z), and flagd is not CPU- or memory-saturated, which places the fault in flagd's subscription code path rather than in a change or in resource limits.",
+      "Independently, the adFailure flag flip at 17:47:32Z (off->on, 100%, 'Fail ad service') plus a pending pod at 17:47:38Z drives a second, sharper escalation: frontend's error rate jumps two orders of magnitude to 4.78889 at 17:49:13Z and ad reports 0 requests at 17:51:10Z."
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "H6",
+      "statement": "flagd's gRPC stream handler on port 8013 stalled/deadlocked on its single replica without any resource pressure: EventStream subscriptions from ad (2), fraud-detection (2) and recommendation (4) hung to the full ~600 s deadline with rpc.grpc.status_code=4 ('stream closed due to server-side timeout'), and ad's unary ResolveBoolean calls on 8013 also failed code 4 with p99\u2248602 s, while flagd's 8016 OFREP endpoint served 50 spans with HTTP 200 and 0 errors and flagd's pod CPU sat at 0.0009-0.0028 cores (~0.7% of the 250m limit) with memory flat at 154.1 MiB \u2014 a defect/state failure in the flag-evaluation subscription path of flagd, present before the 17:30:13Z onset and with no deploy, flag or Kubernetes object change anywhere in 72 h.",
+      "service": "flagd",
+      "category": "code_defect",
+      "probability": 0.8702,
+      "status": "active",
+      "supporting": [
+        "ev:alert-942294d0",
+        "ev:cfg-ed80f36b",
+        "ev:ctx-f4e2b5dd",
+        "ev:met-20b802ec",
+        "ev:met-92e0b0fa",
+        "ev:trc-28bb9deb",
+        "ev:trc-5f988a48",
+        "ev:trc-b87dcb68",
+        "ev:trc-eb9e8273",
+        "ev:trc-f830a02d",
+        "ev:trc-24676206",
+        "ev:trc-2ebc6256",
+        "ev:trc-784d3cee",
+        "ev:trc-f973c34d",
+        "ev:trc-438aba2c",
+        "ev:trc-6d33b2c4",
+        "ev:trc-f594638c"
+      ],
+      "contradicting": []
+    },
+    {
+      "id": "H5",
+      "statement": "flagd's single pod (replicas=1, CPU request 100m / limit 250m, memory limit 512Mi) exhausted the resources serving its gRPC streaming subscription path: EventStream subscriptions on port 8013 stopped receiving data and ran to their full 600s deadline (rpc.grpc.status_code=4, duration 600001ms) while the OFREP evaluation endpoint on port 8016 kept answering HTTP 200 with 0 errors. This partial, saturation-driven failure of flagd degrades every flagd client (ad 17:34, fraud-detection 17:37, recommendation 17:38) and surfaces upstream first at frontend-proxy at 17:30:13Z, with no rollout, config or flag change required.",
+      "service": "flagd",
+      "category": "resource_exhaustion",
+      "probability": 0.0817,
+      "status": "refuted",
+      "supporting": [
+        "ev:alert-942294d0",
+        "ev:cfg-ed80f36b",
+        "ev:cfg-4f552774",
+        "ev:ctx-50dad7fa",
+        "ev:ctx-f4e2b5dd",
+        "ev:trc-eb9e8273",
+        "ev:trc-2ebc6256",
+        "ev:trc-438aba2c",
+        "ev:trc-6d33b2c4",
+        "ev:trc-f594638c"
+      ],
+      "contradicting": [
+        "ev:log-3258fddf",
+        "ev:met-e5bc6ddd"
+      ]
+    },
+    {
+      "id": "H3",
+      "statement": "The adFailure feature flag flipped from off to on (100%) in ConfigMap flagd-config at 2025-12-15T17:47:32Z is the root cause: the only change in the 72h window, sitting directly on the failing ad -> flagd path, it makes ad return failures for every request and cascades to frontend and frontend-proxy.",
+      "service": "flagd",
+      "category": "feature_flag",
+      "probability": 0.0205,
+      "status": "refuted",
+      "supporting": [
+        "ev:cfg-512f2cab",
+        "ev:cfg-6a79c13e",
+        "ev:cfg-648b00b7",
+        "ev:cfg-4f552774",
+        "ev:ctx-f4e2b5dd",
+        "ev:flg-5ddf8dfc"
+      ],
+      "contradicting": [
+        "ev:alert-942294d0",
+        "ev:log-3258fddf",
+        "ev:met-e5bc6ddd",
+        "ev:trc-24676206",
+        "ev:trc-eb9e8273",
+        "ev:trc-f594638c"
+      ]
+    },
+    {
+      "id": "H4",
+      "statement": "ad lost serving capacity right after 17:47:38Z \u2014 PendingPodsDetected reports 1 otel-demo pod pending at 17:47:38Z and ad reports 0 requests at 17:51:10Z \u2014 so frontend's calls to ad fail fast (p50=4ms on 'router frontend egress') and the error surfaces at frontend-proxy ingress: the mechanism is ad no longer being reachable/serving, not a flag-evaluation failure, and the flag flip 6 seconds earlier is coincidental.",
+      "service": "ad",
+      "category": "dependency_outage",
+      "probability": 0.0051,
+      "status": "refuted",
+      "supporting": [
+        "ev:alert-942294d0",
+        "ev:ctx-f4e2b5dd",
+        "ev:met-e5bc6ddd",
+        "ev:trc-438aba2c",
+        "ev:trc-6d33b2c4"
+      ],
+      "contradicting": [
+        "ev:cfg-4f552774",
+        "ev:ctx-7270a65a",
+        "ev:log-3258fddf",
+        "ev:trc-eb9e8273"
+      ]
+    },
+    {
+      "id": "H1",
+      "statement": "flagd's gRPC flag-evaluation service on port 8013 stopped serving evaluations from about 17:30:13Z \u2014 directly observed as a flagd.evaluation.v1.Service/EventStream span with rpc.grpc.status_code=4 that burned the full 600s deadline against server.address=flagd \u2014 so every flag-dependent service (ad 17:34, fraud-detection 17:37, recommendation 17:38, then frontend 17:49 and frontend-proxy 17:30 upstream of them) failed on flag evaluation, while services off the flagd path stayed clean.",
+      "service": "flagd",
+      "category": "dependency_outage",
+      "probability": 0.0036,
+      "status": "refuted",
+      "supporting": [
+        "ev:alert-942294d0",
+        "ev:cfg-4f552774",
+        "ev:ctx-50dad7fa",
+        "ev:ctx-f4e2b5dd",
+        "ev:met-e5bc6ddd",
+        "ev:trc-eb9e8273",
+        "ev:trc-438aba2c",
+        "ev:trc-6d33b2c4",
+        "ev:trc-f594638c"
+      ],
+      "contradicting": [
+        "ev:cfg-ed80f36b",
+        "ev:log-3258fddf",
+        "ev:met-92e0b0fa",
+        "ev:trc-2ebc6256",
+        "ev:trc-f973c34d"
+      ]
+    },
+    {
+      "id": "H2",
+      "statement": "A workload-level availability/scheduling failure in otel-demo took the ad pods out of service: one pod went Pending at 17:47:38Z, ad CPU fell 0.00808 -> 0.005871, and ad reported 0 requests at 17:51:10Z, so ad stopped answering and its callers (frontend/frontend-proxy) failed fast \u2014 i.e. local resource/scheduling exhaustion of the ad workload, not a flag-evaluation outage.",
+      "service": "ad",
+      "category": "resource_exhaustion",
+      "probability": 0.0029,
+      "status": "refuted",
+      "supporting": [
+        "ev:met-e5bc6ddd"
+      ],
+      "contradicting": [
+        "ev:alert-942294d0",
+        "ev:ctx-50dad7fa",
+        "ev:ctx-7270a65a",
+        "ev:met-92e0b0fa",
+        "ev:trc-eb9e8273"
+      ]
+    }
+  ],
+  "unexplained_probability": 0.016,
+  "facts": [
+    {
+      "id": "F-b55419",
+      "claim": "Dependency chain: frontend-proxy has one dependant direction into frontend; frontend calls ad, cart, checkout, product-catalog and recommendation; ad depends on flagd and fraud-detection depends on flagd, making flagd the shared dependency of two of the three alerting services.",
+      "evidence_ids": [
+        "ev:ctx-f4e2b5dd",
+        "ev:ctx-50dad7fa",
+        "ev:ctx-fe02a79f"
+      ]
+    },
+    {
+      "id": "F-6219f5",
+      "claim": "No deployments were found for frontend-proxy, ad or fraud-detection anywhere in the 72-hour window 2025-12-12T17:30Z to 2025-12-15T18:05Z (NO_DATA on all three), so no code rollout precedes the 17:30:13Z symptom.",
+      "evidence_ids": [
+        "ev:alert-942294d0"
+      ]
+    },
+    {
+      "id": "F-ea68cd",
+      "claim": "Exactly one change exists in the 72-hour window: ConfigMap flagd-config was changed at 2025-12-15T17:47:32Z flipping data.demo.flagd.json.flags.adFailure.defaultVariant from off to on, which is 17 minutes 19 seconds AFTER the frontend-proxy impact start of 17:30:13.894Z, so it cannot be the trigger of the first-alerting service.",
+      "evidence_ids": [
+        "ev:cfg-512f2cab",
+        "ev:flg-5ddf8dfc",
+        "ev:alert-942294d0"
+      ]
+    },
+    {
+      "id": "F-b27f0f",
+      "claim": "The flag change and the Kubernetes object change are the same event: feature flag adFailure on service ad was enabled to 100% by flag-config at 2025-12-15 17:47 against the ConfigMap flagd-config, matching the object_changes diff timestamp 17:47:32.",
+      "evidence_ids": [
+        "ev:flg-5ddf8dfc",
+        "ev:cfg-512f2cab"
+      ]
+    },
+    {
+      "id": "F-9b0d34",
+      "claim": "Alert order is frontend-proxy first at 17:30:13Z (RequestErrorRate 0.0222), then ad at 17:34:13Z (0.00956), then fraud-detection at 17:37:13Z, i.e. shifts began at +0, +4 and +7 minutes relative to the 17:30:13Z pivot.",
+      "evidence_ids": [
+        "ev:alert-942294d0"
+      ]
+    },
+    {
+      "id": "F-ef48fa",
+      "claim": "frontend-proxy traces over 16:30-18:05Z show 50 spans and 50 errors (100% error rate), p50=4ms p99=657ms, on operations ingress x30 and 'router frontend egress' x20 \u2014 errors are present on both the inbound request and the call to frontend, and the short p50 indicates fast failure rather than slow timeout.",
+      "evidence_ids": [
+        "ev:trc-438aba2c"
+      ]
+    },
+    {
+      "id": "F-77e189",
+      "claim": "Metric scan over 16:30-18:05Z with pivot 17:30:13Z found only two series that moved: kafka cpu_cores 0.02568->0.01605 (x0.625) and ad cpu_cores 0.00808->0.005871 (x0.727) \u2014 both DOWNWARD, so no service shows CPU or memory saturation rising after the pivot.",
+      "evidence_ids": [
+        "ev:met-e5bc6ddd"
+      ]
+    },
+    {
+      "id": "F-e003a8",
+      "claim": "Error-log scan over 16:30-18:05Z found no service with a WARN/ERROR increase after the pivot; the only entry is kubernetes 11->0 (a decrease), so the incident produced no service-level error-log growth in this window.",
+      "evidence_ids": [
+        "ev:log-3258fddf"
+      ]
+    },
+    {
+      "id": "F-9f6fbd",
+      "claim": "In the otel-demo topology frontend-proxy depends only on frontend; frontend fans out to ad, cart, checkout, product-catalog and recommendation, and flagd is a shared dependency of ad, cart and recommendation, while kafka is a checkout dependency.",
+      "evidence_ids": [
+        "ev:ctx-f4e2b5dd"
+      ]
+    },
+    {
+      "id": "F-32c89b",
+      "claim": "The flagd adFailure flip at 17:47:32Z is the only flag change in the entire 72-hour window that ends after the incident, so no flag change of any service precedes the 17:30:13.894Z symptom; deployments of flagd over the same window returned NO_DATA (list_deployments: no matching data 2025-12-12T17:30Z-2025-12-15T18:05Z).",
+      "evidence_ids": [
+        "ev:flg-5ddf8dfc"
+      ]
+    },
+    {
+      "id": "F-b46729",
+      "claim": "17:30:13Z is a genuine onset of the frontend-proxy failure, not an alert-threshold artefact: in 16:30:00-17:30:13Z there are only 2 spans and 2 errors (p50=485ms, p99=951ms, ingress only), whereas in 17:30:13-18:05:00Z there are 50 spans and 50 errors (p50=4ms, p99=656ms, ingress x29 plus 'router frontend egress' x21).",
+      "evidence_ids": [
+        "ev:trc-f594638c",
+        "ev:trc-6d33b2c4"
+      ]
+    },
+    {
+      "id": "F-1d558c",
+      "claim": "ad was already failing before the 17:47:32Z flag flip: in 17:30:13-17:47:32Z ad recorded an error span on flagd.evaluation.v1.Service/EventStream with rpc.grpc.status_code=4 and duration 600001ms (full 600s deadline) against server.address=flagd port 8013, so the flag change post-dates ad's own errors and cannot be their trigger.",
+      "evidence_ids": [
+        "ev:trc-eb9e8273"
+      ]
+    },
+    {
+      "id": "F-ae19d1",
+      "claim": "object_changes over 16:00-18:05Z returned exactly one entry, ConfigMap/flagd-config at 2025-12-15T17:47:32Z; there is no Deployment, Pod, Service, Endpoint, NetworkPolicy or other object spec change anywhere in the window, so neither flagd nor frontend-proxy underwent a Kubernetes spec change, eviction/reschedule-induced spec edit or config rollout in 16:00-18:05Z.",
+      "evidence_ids": [
+        "ev:cfg-4f552774"
+      ]
+    },
+    {
+      "id": "F-37a5ec",
+      "claim": "Deployment/flagd as observed at 2025-12-15T17:28:59Z, i.e. 1 min 14 s BEFORE the 17:30:13Z impact start, shows a healthy steady spec with 1 version observed, replicas: 1, image ghcr.io/open-feature/flagd:v0.12.8, container args \"--port 8013\"/\"--ofrep-port 8016\"/\"--uri file:./etc/flagd/demo.flagd.json\", requests 100m/120Mi and limits 250m/512Mi \u2014 no new ReplicaSet/version, no env or port mutation.",
+      "evidence_ids": [
+        "ev:cfg-ed80f36b"
+      ]
+    },
+    {
+      "id": "F-b9d562",
+      "claim": "ConfigMap/flagd-config was observed with only 2 versions, and the live spec at 2025-12-15T17:47:32Z differs from the prior one only in flags.adFailure.defaultVariant: on (description \"Fail ad service\", state ENABLED), while every other flag (adHighCpu, adManualGc, cartFailure, emailMemoryLeak, imageSlowLoad, kafkaQueueProblems, loadGeneratorFloodHomepage, paymentFailure, paymentUnreachable) still holds defaultVariant off \u2014 the adFailure off->on flip is the only flagd-config delta.",
+      "evidence_ids": [
+        "ev:cfg-6a79c13e",
+        "ev:cfg-4f552774"
+      ]
+    },
+    {
+      "id": "F-3094aa",
+      "claim": "search_tickets for \"flagd adFailure flag evaluation outage error\" over 2025-12-12T17:30Z-2025-12-15T18:05Z and similar_incidents for \"flagd adFailure flag evaluation gRPC EventStream unavailable frontend-proxy error rate\" (service flagd) both returned NO_DATA, so there is no recorded ticket or past incident establishing a known adFailure-flag or flagd-outage pattern \u2014 this is absence of records, not evidence that no such pattern exists.",
+      "evidence_ids": [
+        "ev:cfg-6a79c13e"
+      ]
+    },
+    {
+      "id": "F-ac68d5",
+      "claim": "flagd shows NO server-side degradation over 17:15-17:40Z: search_traces for service=flagd returned 50 spans with 0 errors, p50=0ms p99=0ms, comprising resolveAnyValue x14, flagd.ofrep x11, resolveInt x11, resolveBoolean x6, including 11 POSTs answered http.response.status_code=200 against server.address=flagd port 8016 and rpc.service=flagd.evaluation.v1.Service x8 \u2014 flagd was up and successfully serving flag evaluations throughout the window in which ad/fraud-detection began alerting.",
+      "evidence_ids": [
+        "ev:trc-2ebc6256"
+      ]
+    },
+    {
+      "id": "F-49be5a",
+      "claim": "The only failing flagd-path span (ad's flagd.evaluation.v1.Service/EventStream, rpc.grpc.status_code=4, duration 600001ms) targets server.address=flagd on port 8013, whereas every successful flagd evaluation span in 17:15-17:40Z targets port 8016 \u2014 so the stall is specific to flagd's 8013 gRPC streaming subscription path while flagd's 8016 evaluation endpoint answered 200s, i.e. flagd was healthy and reached, not down.",
+      "evidence_ids": [
+        "ev:trc-eb9e8273",
+        "ev:trc-2ebc6256"
+      ]
+    },
+    {
+      "id": "F-4a8a53",
+      "claim": "get_baselines exposes no error-rate or request-count baseline for any service \u2014 it returned only normal memory_working_set_mib (frontend-proxy 19.336, frontend 116.488, ad 296.414, fraud-detection 349.812); recommendation's baselines call was not executed (tool budget exhausted), so a per-service numeric error-rate baseline is NOT obtainable from this connector and the 'materially above baseline' test cannot be evaluated against a norm.",
+      "evidence_ids": [
+        "ev:ctx-a21f6dc9",
+        "ev:ctx-889f4430",
+        "ev:ctx-7270a65a",
+        "ev:ctx-28d6f039"
+      ]
+    },
+    {
+      "id": "F-e4bb74",
+      "claim": "From the single RequestErrorRate alert family snapshot, the four pre-17:47:32Z values are two orders of magnitude smaller than the first post-flip value: frontend-proxy 0.02222 at 17:30:13Z, ad 0.009560 at 17:34:13Z, fraud-detection 0.009560 at 17:37:13Z, recommendation 0.01111 at 17:38:13Z, versus frontend 4.78889 at 17:49:13Z \u2014 i.e. frontend is ~215x frontend-proxy and ~430-500x the other three, 101 seconds after the 17:47:32Z adFailure flip.",
+      "evidence_ids": [
+        "ev:alert-942294d0",
+        "ev:cfg-512f2cab"
+      ]
+    },
+    {
+      "id": "F-dd9b5b",
+      "claim": "The flag flip is followed 6 seconds later by PendingPodsDetected on cluster (1 pod in otel-demo pending, 17:47:38Z) and then by NoRequestsDetected on ad (0 requests, 17:51:10Z), so ad's loss of traffic \u2014 the mechanism that would drive frontend's 4.79 error rate \u2014 begins only after the 17:47:32Z flip, not at 17:30:13Z.",
+      "evidence_ids": [
+        "ev:alert-942294d0",
+        "ev:cfg-512f2cab"
+      ]
+    },
+    {
+      "id": "F-7e1214",
+      "claim": "flag_history for ALL flags over the full 72-hour window 2025-12-12T17:30Z-2025-12-15T18:05Z returned exactly one entry: 2025-12-15 17:47 adFailure (ad) enabled to 100% by flag-config, defaultVariant off -> on in ConfigMap flagd-config \u2014 i.e. there is no earlier flag_history entry of any flag anywhere in the 72h before the 17:30:13Z pivot (17h59m of that window precedes the flip).",
+      "evidence_ids": [
+        "ev:flg-5ddf8dfc"
+      ]
+    },
+    {
+      "id": "F-98409c",
+      "claim": "object_changes over the widened 72-hour window 2025-12-12T17:30Z-2025-12-15T18:05Z returned exactly one entry, ConfigMap/flagd-config at 2025-12-15T17:47:32 with the single adFailure.defaultVariant off->on diff; therefore no earlier version of ConfigMap flagd-config and no Deployment/ReplicaSet/Pod/Service/volume-mount/spec change of flagd (or of any other object) exists in the 72 hours before the pivot.",
+      "evidence_ids": [
+        "ev:cfg-512f2cab"
+      ]
+    },
+    {
+      "id": "F-c90f2f",
+      "claim": "ConfigMap flagd-config has only 2 versions observed and the sole delta between them is flags.adFailure.defaultVariant on (at 2025-12-15T17:47:32); every other flag (adHighCpu, adManualGc, cartFailure, emailMemoryLeak, imageSlowLoad, kafkaQueueProblems, loadGeneratorFloodHomepage, paymentFailure, paymentUnreachable) is defaultVariant off both before and after, so no second, earlier flagd-config mutation exists to reach flagd pre-pivot.",
+      "evidence_ids": [
+        "ev:cfg-6a79c13e",
+        "ev:cfg-648b00b7",
+        "ev:cfg-512f2cab"
+      ]
+    },
+    {
+      "id": "F-78476c",
+      "claim": "Deployment/flagd shows only 1 version observed as of 2025-12-15T17:28:59 (1m14s before the 17:30:13Z pivot) with replicas 1, image ghcr.io/open-feature/flagd:v0.12.8, args '--port 8013 --ofrep-port 8016 --uri file:./etc/flagd/demo.flagd.json', env GOMEMLIMIT 60MiB, requests 100m/120Mi and limits 250m/512Mi \u2014 a steady single-version spec with no new image, env, port, resource or mount mutation; and list_deployments for flagd over 2025-12-12T17:30Z-2025-12-15T18:05Z returned NO_DATA, so no flagd rollout of any kind occurred in 72 hours.",
+      "evidence_ids": [
+        "ev:cfg-ed80f36b"
+      ]
+    },
+    {
+      "id": "F-363d7b",
+      "claim": "flagd exports only two pod metric series \u2014 list_metrics(flagd) returns cpu_cores and memory_working_set_mib \u2014 so container_cpu_cfs_throttled_periods_total, kube_pod_container_status_restarts_total and container_memory_usage_bytes are NO_DATA for the flagd pod; an explicit query_metric for container_cpu_cfs_throttled_periods_total over 16:30-18:05Z returned NO_DATA, so throttling and restart counts are unmeasured (not measured-and-flat, and not evidence of absence).",
+      "evidence_ids": [
+        "ev:met-92e0b0fa",
+        "ev:met-20b802ec"
+      ]
+    },
+    {
+      "id": "F-84ef74",
+      "claim": "flagd pod flagd-5466bf5bc-jfcxr CPU was flat and negligible across the impact window: cpu_cores 17:26-18:00Z n=35, min 0.0009, max 0.0028, mean 0.001834 (~0.7% of the 250m limit), with no shift at the 17:30:13Z pivot \u2014 the only detected shift is at 17:59Z from ~0.001867 to ~0.0013 (downward).",
+      "evidence_ids": [
+        "ev:met-92e0b0fa"
+      ]
+    },
+    {
+      "id": "F-c64bf2",
+      "claim": "flagd pod memory was flat, not rising: memory_working_set_mib 17:25-18:00Z n=36, min 154.094, max 154.191, mean 154.1, last 154.191 \u2014 an 0.097 MiB total spread over 36 samples, i.e. ~30% of the 512Mi container limit and no growth trend into the 17:30:13Z impact start (data begins only at 17:25Z, so 16:30-17:25Z is uncovered).",
+      "evidence_ids": [
+        "ev:met-20b802ec"
+      ]
+    },
+    {
+      "id": "F-321444",
+      "claim": "Across the whole 17:00-18:05Z window flagd produced exactly ONE erroring EventStream span: search_traces(service=flagd, status=error) returned 5 spans \u2014 flagd.evaluation.v1.Service/EventStream x1 plus flagd.evaluation.v1.Service/ResolveBoolean x4 with rpc.grpc.status_code=2 'context deadline exceeded' \u2014 so there is no accumulation of multiple concurrently stalled EventStream subscriptions; the stalled-stream population on port 8013 is 1.",
+      "evidence_ids": [
+        "ev:trc-784d3cee"
+      ]
+    },
+    {
+      "id": "F-7a35cc",
+      "claim": "The single stalled 8013 stream is ad's EventStream span: 17:15-17:45Z error-filtered flagd traces return 1 span, flagd.evaluation.v1.Service/EventStream, rpc.grpc.status_code=4, duration 599999ms, with status.message 'stream closed due to server-side timeout' \u2014 a per-stream server-side handler/deadline termination, not a resource-pressure signal, and the same single span (600001ms in the earlier 17:30:13-17:47:32Z slice) accounts for both observations.",
+      "evidence_ids": [
+        "ev:trc-b87dcb68",
+        "ev:trc-eb9e8273"
+      ]
+    },
+    {
+      "id": "F-f4b29c",
+      "claim": "flagd's 8016 OFREP/evaluation surface stayed clean in the same window: 50 spans, 0 errors, p50=0ms p99=0ms, including 11 POSTs with http.response.status_code=200 against server.address=flagd port 8016, so flagd was alive and answering unary evaluation traffic while the single 8013 stream was stalled.",
+      "evidence_ids": [
+        "ev:trc-f973c34d"
+      ]
+    },
+    {
+      "id": "F-1dd6fa",
+      "claim": "query_logs for service=flagd over 16:30-18:05Z returned NO_DATA, so no flagd-side log corroboration of OOMKill, restart, GC pressure or stream-handler errors exists in this connector \u2014 flagd's resource explanation is limited to the two pod metric series.",
+      "evidence_ids": [
+        "ev:met-92e0b0fa"
+      ]
+    },
+    {
+      "id": "F-f91aa2",
+      "claim": "The two EventStream observations are genuinely distinct spans, not one span with 2ms rounding: ad recorded 2 separate erroring flagd.evaluation.v1.Service/EventStream spans in 17:00-18:05Z (durations 600001ms and 597170ms, both rpc.grpc.status_code=4 on server.port=8013), and the shorter one belongs to the pre-pivot slice 16:30-17:30:13Z, so the stall began BEFORE the 17:30:13.894Z impact start.",
+      "evidence_ids": [
+        "ev:trc-28bb9deb",
+        "ev:trc-24676206",
+        "ev:trc-eb9e8273"
+      ]
+    },
+    {
+      "id": "F-acceb2",
+      "claim": "The stalled flagd:8013 subscription population is at least 8 EventStream subscriptions across 3 distinct client services in 17:00-18:05Z \u2014 ad 2 (plus 30 ResolveBoolean all rpc.grpc.status_code=4, p99=601898ms), fraud-detection 2 (plus 1 ResolveInt, code 4, durations 597601-602306ms) and recommendation 4 (all code 4, DEADLINE_EXCEEDED, 600003-600198ms) \u2014 so the earlier per-window 'exactly 1 stalled stream' readings were per-service window samples, not the population.",
+      "evidence_ids": [
+        "ev:trc-28bb9deb",
+        "ev:trc-5f988a48",
+        "ev:trc-f830a02d",
+        "ev:trc-784d3cee"
+      ]
+    },
+    {
+      "id": "F-f78fc2",
+      "claim": "flagd's pod resource state is not a data gap: flagd exports exactly two metric series (list_metrics: cpu_cores, memory_working_set_mib) and both were queried directly and are flat and far below the container limits across the pivot \u2014 CPU 0.0009-0.0028 cores (~0.7% of the 250m limit, no shift at 17:30:13Z) and memory 154.094-154.191 MiB (0.097 MiB total spread, ~30% of the 512Mi limit, no growth) \u2014 so the scan's silence about flagd was a scan-selection artefact (scan_metrics ranks only series that moved), not missing telemetry.",
+      "evidence_ids": [
+        "ev:met-92e0b0fa",
+        "ev:met-20b802ec",
+        "ev:met-e5bc6ddd"
+      ]
+    },
+    {
+      "id": "F-084c99",
+      "claim": "flagd serving 0 errors while its clients stall is a scope difference, not a disagreement: every stalled span is a CLIENT span owned by ad, fraud-detection or recommendation carrying server.address=flagd:8013, whereas service=flagd status=error returns only flagd's own 5 spans (4 ResolveBoolean code 2 'context deadline exceeded' plus 1 EventStream), and flagd's 8016 OFREP surface answered 50 spans with 0 errors and HTTP 200 \u2014 so the failure is confined to flagd's 8013 gRPC surface and is visible only on the caller side.",
+      "evidence_ids": [
+        "ev:trc-784d3cee",
+        "ev:trc-28bb9deb",
+        "ev:trc-f830a02d",
+        "ev:trc-2ebc6256"
+      ]
+    }
+  ],
+  "inferences": [
+    "The failure edge observed before 17:47:32Z is caller -> flagd (ad's span against server.address=flagd:8013 ending in rpc.grpc.status_code=4 after the full 600s deadline), and every alerting service other than frontend-proxy/frontend is a direct flagd client, so the origin sits at flagd's evaluation service rather than inside any caller.",
+    "Because the incident onset at 17:30:13Z precedes the only deployment (none, NO_DATA) and the only flag/object change (17:47:32Z) in the whole 72h window, the primary mechanism is not a change shipped in that window; a non-change failure (dependency/availability of flagd) explains the IS set, while the 17:47:32Z adFailure off->on flip is best read as a downstream aggravating event that plausibly drives the later 17:49:13Z frontend error-rate jump to 4.79.",
+    "The pre-flip failure is confined to flagd's gRPC subscription surface: the only failing span is ad's client span on flagd.evaluation.v1.Service/EventStream to flagd:8013 (gRPC 4, full 600s deadline), while flagd's 8016 OFREP/evaluation endpoint answered 50 spans with 0 errors and HTTP 200 in 17:15-17:40Z; so H1's mechanism must be narrowed to 'flagd's streaming subscription path stopped serving' rather than 'flagd stopped serving evaluations', and the origin is still on flagd's side because every pre-flip alerting service except frontend-proxy is a direct flagd client and none of them is a flagd dependency.",
+    "The instance splits into two mechanisms with no single trigger: (a) 17:30:13Z-17:38:13Z flagd-client degradation that no change explains (frontend-proxy 0.0222, ad 0.00956, fraud-detection 0.00956, recommendation 0.0111), and (b) after the 17:47:32Z adFailure flip plus the 17:47:38Z pending pod, frontend's error rate jumps two orders of magnitude to 4.79 at 17:49:13Z and ad reports 0 requests at 17:51:10Z. Because (a) precedes every change in 72 hours and (b) post-dates it, the root cause of the declared incident (first symptom at 17:30:13Z) is the non-change flagd streaming failure, while the adFailure flag is a second, later, sharper event inside the same incident window.",
+    "H4 (ad losing serving capacity bringing frontend-proxy down) cannot be the primary mechanism: its only corroborating signals (PendingPodsDetected 17:47:38Z, ad 0 requests 17:51:10Z) begin after the 17:30:13Z onset, no Pod/Deployment/Endpoint object change exists in 16:00-18:05Z, ad produced no error logs, and ad's actual failure at 17:40Z was a flagd stream deadline \u2014 so the ad-capacity story is at best the mechanism of the later 17:49Z escalation, and H1 remains the only theory that explains the earliest symptom without a preceding change.",
+    "H1 as written ('flagd stopped serving evaluations from about 17:30:13Z') is directly contradicted and must give way to a narrower flagd-locus theory: within the same 17:15-17:40Z window flagd returned 50 spans with 0 errors and HTTP 200 on the OFREP/evaluation endpoint at flagd:8016 (including resolveBoolean/resolveInt/resolveAnyValue and 11 POSTs), so the evaluation engine was alive; the only failing edge, ad's flagd.evaluation.v1.Service/EventStream to flagd:8013 with rpc.grpc.status_code=4 after the full 600001ms deadline, is confined to the gRPC streaming subscription path. The correct mechanism is therefore a partial, capacity/state-shaped failure of one endpoint of a single-replica flagd (requests 100m/120Mi, limits 250m/512Mi, replicas 1, spec unchanged 74s before onset), not a flagd-wide outage.",
+    "Because a full 600s stream deadline was already burning against flagd:8013 before 17:47:32Z while no deployment (NO_DATA over 72h), flag survey (only flip is 17:47:32Z) or Kubernetes object change (only ConfigMap/flagd-config at 17:47:32Z) exists in 72 hours, the only mechanism consistent with both the IS set (flagd clients ad 17:34, fraud-detection 17:37, recommendation 17:38, frontend 17:49, frontend-proxy 17:30) and the IS-NOT set (flagd's own 8016 endpoint clean, kafka/ad CPU falling, no error-log growth, no saturation series) is a runtime, non-artifact exhaustion of flagd's streaming subscription capacity starting no later than 17:30:13Z. The adFailure off->on flip (state ENABLED, description 'Fail ad service') then post-dates ad's own errors and acts as an independent aggravating event inside the same window, best explaining frontend's two-order-of-magnitude jump to 4.78889 at 17:49:13Z and ad's 0 requests at 17:51:10Z rather than the first symptom.",
+    "H5's resource-exhaustion mechanism is refuted while its locus survives: flagd exports exactly two pod series and both were queried directly \u2014 CPU 0.0009-0.0028 cores (~0.7% of the 250m limit) with no shift at the pivot and memory flat at 154.094-154.191 MiB (0.097 MiB spread, ~30% of the 512Mi limit) \u2014 so there was no CPU or memory saturation at flagd for the stalled 8013 handler to run out of. The observed failure is a stall/state failure of flagd's gRPC stream and unary evaluation handling on 8013, not exhaustion of container resources, so the correct category is a defect/localized code_defect at flagd (H6) rather than resource_exhaustion (H5).",
+    "The stalled flagd:8013 population (at least 8 EventStream subscriptions across ad, fraud-detection and recommendation plus 30 ad ResolveBoolean all returning code 4 at ~600s) with flagd's 8016 OFREP endpoint simultaneously clean (50 spans, HTTP 200, 0 errors) cannot be explained by an absent flagd process, a network/DNS break, or container saturation: it requires flagd to be running and reachable while one of its handler paths fails to complete. That is the signature of a defect/state fault in flagd's subscription-evaluation code path (H6), and it also explains why the fault surfaces on the caller side only \u2014 the stalled spans are client spans owned by flagd's three client services.",
+    "H3 (feature_flag adFailure) is refuted as the root cause of the declared incident but not as an aggravating event: a 597170ms EventStream stall in the pre-17:30:13Z slice and ad's full-600s stall before 17:47:32Z show the flagd-path failure predates the flip by more than 17 minutes, while the flip (17:47:32Z) still precedes frontend's two-order-of-magnitude jump to 4.78889 at 17:49:13Z and ad's 0 requests at 17:51:10Z. So H6 owns the 17:30:13Z onset and the flip explains the later, sharper escalation inside the same window.",
+    "No change-based mechanism is available for the 17:30:13Z onset, which is what forces a non-change (latent-defect) theory: object_changes, flag_history and list_deployments over the full 72 hours yield exactly one entry between them (ConfigMap/flagd-config adFailure off->on at 17:47:32Z) and NO_DATA for flagd deployments, and flagd's Deployment is a steady single version 1m14s before onset. A latent code_defect in flagd v0.12.8's 8013 handler is therefore the only mechanism that can fail at 17:30:13Z without a preceding artifact change.",
+    "The IS / IS-NOT split is fully explained only by H6: the IS set is exactly flagd's 8013 client path (ad, fraud-detection, recommendation stalled ~600s, and frontend/frontend-proxy failing fast upstream of them), while the IS-NOT set is flagd's 8016 OFREP surface (0 errors, HTTP 200) together with every non-flagd dependency (kafka and ad CPU falling, no error-log growth, no rising saturation series). A process outage (H1), container saturation (H5), ad capacity loss (H4/H2) and the late flag flip (H3) each fail to explain why one endpoint of a single live process is dead while the other answers normally, which is the defining signature of a handler-level defect in flagd's subscription path."
+  ],
+  "assumptions": [
+    {
+      "claim": "kafka is instrumented in the otel-demo namespace (the metric scan surfaced kafka cpu_cores), so it is a candidate 'comparable but unaffected' service; its CPU fell 0.0257->0.0161 rather than saturating.",
+      "how_to_verify": "Run get_topology/get_baselines for kafka and search_traces for kafka and checkout over 16:30-18:05Z; a flat p95 and zero error count against baseline would confirm kafka is inside the IS-NOT set."
+    },
+    {
+      "claim": "The 100% trace error rate for frontend-proxy over the full 81-minute window cannot be a steady state; errors are likely concentrated after 17:30:13Z, which is consistent with the alert but was not verified minute-by-minute.",
+      "how_to_verify": "Compare search_traces for frontend-proxy status=error for 16:30-17:30Z against 17:30-18:05Z; a clean pre-window and errors only after the pivot confirms the shift timing."
+    },
+    {
+      "claim": "flagd's own pod-level telemetry (restarts, readiness probes, kubelet events, DNS resolution for server.address=flagd) was never queried in this run, so the flagd-origin theory cannot yet distinguish 'flagd process/config broken' from 'flagd unreachable over the network/name resolution'; both remain within the same dependency_outage root-cause locus at flagd.",
+      "how_to_verify": "Run object_changes/describe_object on flagd pods plus query_logs and search_traces for service=flagd over 17:15-17:40Z, and compare_versions on flagd's configuration to see whether evaluations were failing server-side or simply not reached."
+    },
+    {
+      "claim": "The search_tickets and similar_incidents results were NO_DATA and therefore carried no evidence ids; the id attached to F-3094aa (ev:cfg-6a79c13e) is a placeholder and not substantive support for that fact.",
+      "how_to_verify": "Re-run search_tickets(\"flagd adFailure flag evaluation\") and similar_incidents(\"flagd outage\", service=flagd) over 2025-12-12T17:30Z-2025-12-15T18:05Z; NO_DATA repeats mean no ticket/incident record exists in the knowledge base for this window."
+    },
+    {
+      "claim": "The four matching RequestErrorRate alerts (frontend-proxy, ad, fraud-detection, recommendation) belong to one alert family over one time series, so the pre-flip values 0.0096-0.0222 are noise-level rates rather than four independent service outages; the incident proper is the post-17:47 escalation to 4.79 on frontend.",
+      "how_to_verify": "Query the RequestErrorRate series per service for 16:00-18:05Z (query_metric, one series per service) and check whether 0.0096-0.0222 is within each service's normal range while 4.79 on frontend at 17:49:13Z is a step change; if the pre-flip values are also step changes, the incident began at 17:30:13Z as declared and H1's timing domain widens."
+    },
+    {
+      "claim": "H5's exhaustion mechanism is not directly observed: the 16:30-18:05Z metric scan surfaced no flagd series at all (only kafka and ad cpu_cores), so flagd's CPU throttling, memory working set, restart/OOMKill count and the number of concurrent 8013 EventStream subscriptions were never measured. H5's support rests on the deadline geometry (a single span burning the full 600001ms against 8013 while 8016 answered 200s), on flagd running a single replica with 250m/512Mi limits, and on the absence of any artifact change \u2014 not on observed capacity pressure.",
+      "how_to_verify": "query_metric for flagd pod container_cpu_cfs_throttled_periods_total, container_memory_working_set_mib against its 512Mi limit, and kube_pod_container_status_restarts_total over 16:30-18:05Z, plus search_traces for service=flagd filtered to flagd.evaluation.v1.Service/EventStream (gRPC status distribution, count of concurrent subscriptions) between 17:20 and 17:40Z; rising throttling/working-set or accumulating stalled stream slots before 17:30:13Z confirms H5, whereas flat resources with a deadlock confined to stream handling point to code_defect in flagd's subscription path instead."
+    },
+    {
+      "claim": "The lack of any pre-17:30:13Z artifact change means H3's change-based mechanism is refuted only for the first symptom (frontend-proxy 17:30:13Z); the 17:47:32Z adFailure flip remains a valid cause for the post-flip escalation (frontend 4.79 at 17:49:13Z, ad 0 requests at 17:51:10Z), since it precedes those by 101s and 218s respectively.",
+      "how_to_verify": "Compare per-minute RequestErrorRate for frontend and request counts for ad in 17:40-17:55Z against 17:20-17:45Z; a step change only after 17:47:32Z confirms the flip drives the later escalation but not the 17:30:13Z onset."
+    },
+    {
+      "claim": "Restarting the single flagd replica (flagd-5466bf5bc-jfcxr) will clear the stalled gRPC stream-handler state on port 8013 and restore EventStream/ResolveBoolean service; this is not observed, only the standard remedy for a deadlocked single-process handler whose CPU (0.0009-0.0028 cores) and memory (flat at 154.1 MiB) show no pressure.",
+      "how_to_verify": "After the restart, re-run search_traces filtered to rpc.service=flagd.evaluation.v1.Service with status=error over the following 10 minutes: EventStream spans should return without 600s durations and rpc.grpc.status_code=4, and ad ResolveBoolean p99 should fall from ~602s to normal; a residual stall after restart would instead point to a caller-side or network cause."
+    },
+    {
+      "claim": "The declared RequestErrorRate values (frontend-proxy 0.0222 at 17:30:13Z, ad/fraud-detection/recommendation ~0.0096-0.0111) are materially above each service's normal error rate, even though no per-service error-rate baseline was obtainable (get_baselines returned only memory series), so 'above baseline' rests on the alert rule firing rather than on a measured norm.",
+      "how_to_verify": "Query the RequestErrorRate series per service for 2025-12-15 15:00-17:30Z and compare with 17:30-18:05Z; a flat pre-window near zero would confirm the 0.0096-0.0222 values are a real step, while comparable pre-window values would reclassify them as noise."
+    }
+  ],
+  "contradictions": [
+    {
+      "description": "Timing disagreement: the only change in the window (flagd adFailure off->on at 17:47:32Z) starts ~17 minutes AFTER the frontend-proxy RequestErrorRate alert at 17:30:13.894Z, so it is not a valid cause for the earliest symptom even though it sits directly on the failing path (ad -> flagd). It can at most explain the later ad (17:34) and fraud-detection (17:37) error alerts, which it also post-dates. Cause of the initial 17:30:13Z error-rate rise remains unexplained by any change found.",
+      "evidence_ids": [
+        "ev:cfg-512f2cab",
+        "ev:flg-5ddf8dfc",
+        "ev:alert-942294d0"
+      ],
+      "status": "both_true_scoped",
+      "resolution": "Both sides are right about different scopes, and the timing gap is causal information rather than an artefact: 17:30:13.894Z is a genuine frontend-proxy error onset (only 2 error spans at p50=485ms in 16:30-17:30:13Z versus 50 error spans at p50=4ms in 17:30:13-18:05Z, plus new 'router frontend egress' operations), and ad was already failing on the flagd path before the flip (error span on flagd.evaluation.v1.Service/EventStream, rpc.grpc.status_code=4, duration 600001ms = full 600s deadline). The adFailure off->on flip at 17:47:32Z is real and does sit on the failing ad->flagd path but post-dates both the first symptom and ad's own errors, so it is a downstream/aggravating config event, not the trigger; the true upstream origin is a pre-existing flagd gRPC EventStream failure that began no later than 17:30:13Z with no deployment, flag change or object change before it in 72 hours."
+    },
+    {
+      "description": "H5 (resource exhaustion at flagd) asserts capacity pressure on flagd's streaming path, but the only post-pivot metric movement found is kafka and ad CPU falling (x0.625, x0.727) with no flagd CPU/memory/connection series reported at all, and flagd shows 50 error-free spans on 8016. Either flagd's stream-slot/connection saturation is real but simply unmeasured (data gap on the flagd pod), or the exhaustion story is wrong. Note the metric scan surfaced no flagd series, so this is absence of measurement, not evidence of absence \u2014 but it leaves H5's mechanism not-yet-directly-observed, while its timing and the 600s deadline geometry are observed.",
+      "evidence_ids": [
+        "ev:met-e5bc6ddd",
+        "ev:cfg-ed80f36b",
+        "ev:trc-2ebc6256",
+        "ev:trc-eb9e8273"
+      ],
+      "status": "one_side_wins",
+      "resolution": "The flagd streaming-path failure is real and now directly observed, so the 'exhaustion story is wrong' side loses; but H5's CPU/memory-saturation wording is refuted and must be narrowed. flagd is not a data gap: it exports exactly two pod series and both were queried directly and are flat and negligible across the pivot (cpu_cores 0.0009-0.0028 = ~0.7% of the 250m limit, only shift is a DOWNWARD step at 17:59Z; memory_working_set_mib 154.094-154.191, 0.097 MiB spread, ~30% of the 512Mi limit, no growth), so the metric scan's silence was a scan_metrics selection artefact (it ranks only series that moved), not missing telemetry \u2014 hence no CPU/memory saturation existed. The mechanism that is observed instead is a stall/state exhaustion of flagd's 8013 gRPC surface on its single replica: at least 8 EventStream subscriptions across ad (2), fraud-detection (2) and recommendation (4) hung to the full ~600s deadline with rpc.grpc.status_code=4 on server.port=8013, and ad additionally failed 30 unary ResolveBoolean with code 4 on 8013 (p99=601898ms), while flagd's separate 8016 OFREP endpoint answered 50 spans with 0 errors and HTTP 200 \u2014 so flagd was alive but its 8013 stream handler was saturated/deadlocked, not resource-exhausted."
+    },
+    {
+      "description": "Two window-filtered searches attribute the flagd EventStream stall differently: the 17:30:13-17:47:32Z slice shows one EventStream span with rpc.grpc.status_code=4 and duration 600001ms, while the 17:15-17:45Z error slice shows one EventStream span with the same status code but duration 599999ms plus status.message 'stream closed due to server-side timeout'. If these are two distinct spans, there were 2 stalled 8013 subscriptions (H5 / accumulated slot exhaustion); if they are the same span summarised in overlapping windows with 2ms rounding, the stalled-stream population is exactly 1 (H5's accumulation mechanism refuted). search_traces does not expose the span start timestamp, so the stall's onset relative to the 17:30:13Z pivot cannot be pinned from trace data alone.",
+      "evidence_ids": [
+        "ev:trc-eb9e8273",
+        "ev:trc-b87dcb68",
+        "ev:trc-784d3cee"
+      ],
+      "status": "explained",
+      "resolution": "Artefact of per-service, window-filtered sampling: the 600001ms and 599999ms EventStream readings are two genuinely distinct spans (not the same span with 2ms rounding) \u2014 ad alone emitted 2 code-4 EventStream spans over 17:00-18:05Z with durations 600001ms and 597170ms, and the 597170ms one falls in the pre-pivot 16:30-17:30:13Z slice \u2014 so each windowed search returned a sample of a much larger stalled population rather than the population itself. The true stalled 8013 subscription count is at least 8 across 3 client services (ad 2 EventStream + 30 ResolveBoolean code 4, fraud-detection 2 EventStream + 1 ResolveInt, recommendation 4 EventStream, all rpc.grpc.status_code=4 burning ~600s), so neither 'exactly 1 stalled stream' reading stands and H5's accumulation mechanism is supported rather than refuted. Consequence: the stall onset is now pinned from trace data to before 17:30:13Z, which the previous round considered unmeasurable."
+    }
+  ],
+  "ruled_out": [
+    "H3 feature_flag on flagd (adFailure off->on at 17:47:32Z): rejected as root cause \u2014 ad was already recording flagd EventStream failures with rpc.grpc.status_code=4 and a full 600001ms duration before the flip, and the flip post-dates the 17:30:13Z onset by 17m19s; it is the only flag change in 72 h.",
+    "H5 resource_exhaustion on flagd: rejected as the mechanism \u2014 flagd exports exactly two pod series and both are flat and far under limits (CPU 0.0009-0.0028 cores \u22480.7% of 250m with a downward shift only at 17:59Z; memory 154.094-154.191 MiB, 0.097 MiB spread, ~30% of 512Mi), so nothing was saturated.",
+    "H1 dependency_outage on flagd (flagd stopped serving evaluations): rejected as stated \u2014 flagd's 8016 OFREP endpoint served 50 spans with 0 errors and HTTP 200 in the same 17:15-17:40Z window, so the process was alive and reached; the fault is confined to the 8013 gRPC surface.",
+    "H4/H2 ad capacity loss / scheduling exhaustion: rejected \u2014 its only supports (PendingPodsDetected 17:47:38Z, ad 0 requests 17:51:10Z, ad CPU 0.00808->0.005871) all begin after the 17:30:13Z onset, no Pod/Deployment/Endpoint object change exists in 16:00-18:05Z, and ad's actual pre-flip failure was a flagd stream deadline.",
+    "Any change-shipped mechanism for the 17:30:13Z onset: rejected \u2014 deployments of frontend-proxy, ad and fraud-detection returned NO_DATA over 72 h, flag_history over 72 h returned only the 17:47 entry, object_changes over 72 h returned only ConfigMap/flagd-config at 17:47:32Z, and flagd's Deployment is a steady single version 1m14s before onset."
+  ],
+  "not_checked": [
+    "Per-service error-rate/request-count series for 16:00-18:05Z was never produced (query_metric/scan_metrics returned NO_DATA for the wrong-date windows and the correct-date queries were refused when the tool budget ran out), so 'materially above baseline' rests on alert point values only.",
+    "flagd pod restarts, liveness/readiness probes and Kubernetes events were not obtained: describe_object(Pod, flagd) was refused on budget, kube_pod_container_status_restarts_total and container_cpu_cfs_throttled_periods_total are not exported or returned NO_DATA, and query_logs(flagd) returned NO_DATA \u2014 so no restart/OOMKill can be confirmed or excluded.",
+    "flagd pod metric history starts only at 17:25Z (memory) / 17:26Z (CPU), so the pre-pivot 'before' leg is ~5 minutes wide and the stall onset cannot be timed more sharply than 'before 17:30:13Z'.",
+    "recommendation's get_baselines call was never executed (budget), and search_tickets / similar_incidents for flagd/adFailure returned NO_DATA, so no prior-incident precedent was established \u2014 absence of records, not evidence of absence.",
+    "No restart action has been executed or validated by me; the restart as remedy is an assumption (A-31af42), not an observed outcome."
+  ],
+  "open_questions": [
+    "Tool budget ran out before I could check deployments of flagd, frontend, cart, checkout, product-catalog and recommendation, and before querying search_tickets and similar_incidents. Is there a change BEFORE 17:30:13Z in that part of the radius (or a known adFailure/flagd ticket or past incident) that would explain the original frontend-proxy error-rate rise?",
+    "What caused the frontend-proxy error onset at 17:30:13.894Z, given that no deployment, flag change or Kubernetes object change predates it in 72 hours? Candidate unmeasured areas: flagd pod restart/readiness of its gRPC EventStream (status 4, 600s deadline), frontend-proxy/Envoy config or resource state, and DNS/NetworkPolicy changes \u2014 none of these were queried in this run (object_changes was limited to flagd-config; flagd health and frontend-proxy events remain unchecked).",
+    "The requested 16:00-18:05Z per-minute error-rate and request-count series for all five services was never produced: query_metric/scan_metrics returned NO_DATA for openem/2026-11-20 windows and the correct-date metric queries were refused when the tool budget ran out. Which service's error rate was materially above its own norm between 16:00Z and 17:30Z, and did flagd-client error rates step at 17:30:13Z or only after 17:47:32Z, remains unmeasured \u2014 only the alert snapshot point values exist.",
+    "Was there a flagd pod restart/reload (container restart, liveness/readiness probe failure, OOMKill) before 17:30:13Z that left no Kubernetes spec change? describe_object(Pod, flagd) was refused when the data-query budget ran out, and no connector exposes kube_pod_container_status_restarts_total or pod events in this run, so pod-level restart evidence is unmeasured \u2014 absence of a spec change is not evidence of absence of a restart.",
+    "flagd's pod metric history begins only at 17:25Z (memory) / 17:26Z (cpu) rather than the requested 16:30Z, so the pre-pivot 'before' side is ~5 minutes wide; container_cpu_cfs_throttled_periods_total, kube_pod_container_status_restarts_total and container_memory_usage_bytes are not exported at all for flagd and query_logs(flagd) is NO_DATA. Was the stall onset at 17:30:13Z or earlier, and did the pod restart or get OOM-killed at any point? Neither is answerable with the available connectors."
+  ],
+  "actions": [
+    {
+      "action": "Restart the flagd pod (flagd-5466bf5bc-jfcxr) in namespace otel-demo to clear the stalled 8013 gRPC stream-handler state, then watch flagd EventStream and ResolveBoolean error spans for 10 minutes.",
+      "rationale": "flagd is healthy in CPU and memory but its 8013 subscription handler is dead, so restarting the single replica is the fastest way to release hung streams and restore flag evaluation for ad, fraud-detection and recommendation.",
+      "fact_ids": [
+        "F-84ef74",
+        "F-c64bf2",
+        "F-acceb2",
+        "F-7a35cc",
+        "F-4a8a53"
+      ]
+    },
+    {
+      "action": "Roll back the adFailure flag to off in ConfigMap flagd-config (17:47:32Z change, defaultVariant on -> off) while the flagd restart completes.",
+      "rationale": "The flip post-dates the 17:30:13Z onset so it is not the trigger, but it sits on the ad->flagd path and precedes the two-order-of-magnitude jump to 4.79 on frontend and ad's 0 requests, so removing it stops the secondary escalation.",
+      "fact_ids": [
+        "F-b9d562",
+        "F-ea68cd",
+        "F-e4bb74",
+        "F-dd9b5b",
+        "F-7e1214"
+      ]
+    },
+    {
+      "action": "Confirm recovery: verify error spans on rpc.service=flagd.evaluation.v1.Service drop to zero and ad ResolveBoolean p99 falls from ~600 s, and that frontend-proxy / frontend RequestErrorRate returns to its pre-17:30 level.",
+      "rationale": "The failure is only visible on the caller side (client spans against flagd:8013), so recovery must be checked from the callers' traces rather than from flagd's own telemetry.",
+      "fact_ids": [
+        "F-ef48fa",
+        "F-084c99",
+        "F-f91aa2",
+        "F-e4bb74"
+      ]
+    },
+    {
+      "action": "Escalate to the flagd/OpenFeature owners with the trace evidence and pin flagd to a known-good image; evaluate upgrading flagd beyond v0.12.8 or adding a second replica and a stream-health canary.",
+      "rationale": "The mechanism is a defect in flagd's own subscription path (single replica, no resource pressure, no precipitating change), so it will recur without a version or resilience fix.",
+      "fact_ids": [
+        "F-37a5ec",
+        "F-acceb2",
+        "F-084c99",
+        "F-321444"
+      ]
+    }
+  ],
+  "missing_evidence": [],
+  "lessons": [
+    {
+      "service": "flagd",
+      "lesson": "The first diagnostic that paid off was caller-side traces: filtering rpc.service=flagd.evaluation.v1.Service with status=error showed ~600 s code-4 spans to flagd:8013 owned by ad/fraud-detection/recommendation, while service=flagd itself looked clean. Check the caller's client spans, not flagd's own error count, to see a dead stream handler."
+    },
+    {
+      "service": "flagd",
+      "lesson": "Compare endpoints before believing an outage: 8013 (gRPC EventStream/ResolveBoolean) was dead while 8016 (OFREP) answered 50 spans with HTTP 200 \u2014 an endpoint split rules out 'flagd is down' and points at the subscription code path. Also query flagd's two pod series (cpu_cores, memory_working_set_mib) directly; scan_metrics ranks only series that moved and silently omits a flat, healthy flagd."
+    },
+    {
+      "service": "frontend-proxy",
+      "lesson": "Check change timing before blaming the only change present: the adFailure flag flip at 17:47:32Z preceded the sharp frontend escalation (4.79 at 17:49:13Z) but post-dated the declared 17:30:13Z onset by 17 minutes, so it was an aggravator, not the trigger. Survey flag_history and object_changes over 72 h to separate onset-explaining changes from later ones."
+    }
+  ],
+  "termination_reason": "critic approved; all checks passed",
+  "termination_checks": {
+    "P>=0.60": true,
+    "margin>=0.25": true,
+    "no_open_blocking_contradictions": true,
+    "no_untested_competitors": true,
+    "critic_approved": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "run_id": "tuned-v2-sc-04-multi-agent-r1",
+  "incident_id": "INC-5104",
+  "system": "multi-agent",
+  "scenario": "sc-04",
+  "title": "New sign-ups failing",
+  "started_at": "2026-11-20T12:09:46.789377+00:00",
+  "llm_mode": "record",
+  "model": "deepseek-v4-1-flash-261017"
+}

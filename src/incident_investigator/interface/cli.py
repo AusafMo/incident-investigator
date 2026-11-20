@@ -72,6 +72,10 @@ def build_parser() -> argparse.ArgumentParser:
     wk.add_argument("--lease", type=float, default=60.0, help="Lease seconds; renewed every third of it")
     wk.add_argument("--forever", action="store_true", help="Keep polling instead of exiting when the queue is empty")
 
+    up = sub.add_parser("up", help="One command: create .env if needed, start the site and open it in the browser.")
+    up.add_argument("--port", type=int, default=0, help="Port (default: the first free one from 8765)")
+    up.add_argument("--no-browser", action="store_true")
+
     con = sub.add_parser("console", help="Open the live investigation console in the browser.")
     con.add_argument("--port", type=int, default=8765)
     con.add_argument("--no-browser", action="store_true")
@@ -219,6 +223,37 @@ def _tracing(settings: Settings) -> None:
     setup_tracing(settings.runs_dir / "traces.jsonl")
 
 
+def _up(args) -> None:
+    """First-run path: no key needed to look around, one prompt to investigate live."""
+    import getpass
+    import socket
+    import sys
+
+    env, example = Path(".env"), Path(".env.example")
+    if not env.exists() and example.exists():
+        text = example.read_text()
+        key = ""
+        if sys.stdin.isatty():
+            print("First run: an LLM key lets you start live investigations (any OpenAI-compatible endpoint; the")
+            print("defaults in .env.example target DeepSeek V4.1 Flash). Press Enter to skip and use replay-only mode.")
+            key = getpass.getpass("LLM_API_KEY: ").strip()
+        env.write_text(text.replace("LLM_API_KEY=your-llm-api-key", f"LLM_API_KEY={key}"))
+        print(f"Wrote .env{' with your key' if key else ' (replay-only; add LLM_API_KEY later to run live)'}.")
+    port = args.port
+    if not port:
+        for candidate in range(8765, 8800):
+            with socket.socket() as sock:
+                if sock.connect_ex(("127.0.0.1", candidate)) != 0:
+                    port = candidate
+                    break
+    settings = Settings()
+    live = settings.llm_api_key is not None and settings.llm_mode != "replay"
+    print(f"Mode: {'live investigations with ' + settings.llm_model if live else 'replay-only (recorded runs)'}")
+    print(f"Also available: http://127.0.0.1:{port}/results (how we tested, in plain words)")
+    args.port = port
+    _console(args)
+
+
 def _console(args) -> None:
     import threading
     import webbrowser
@@ -239,7 +274,7 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("agent_framework").setLevel(logging.CRITICAL)
-    if args.command in ("investigate", "eval", "console", "worker"):
+    if args.command in ("investigate", "eval", "console", "worker", "up"):
         _tracing(Settings())
     if args.command == "investigate":
         asyncio.run(_investigate(args))
@@ -253,5 +288,7 @@ def main(argv: list[str] | None = None) -> None:
         asyncio.run(_worker(args))
     elif args.command == "console":
         _console(args)
+    elif args.command == "up":
+        _up(args)
     else:
         parser.print_help()

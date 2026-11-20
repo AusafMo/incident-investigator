@@ -1,0 +1,275 @@
+{
+  "incident_id": "INC-5104",
+  "system": "multi-agent",
+  "verdict": "conclusive",
+  "summary": "The new-signup failures are not caused by any change in our fleet: mail-relay's upstream SMTP provider stopped accepting mail at 11:14Z, so every verification-email send times out after 30 s and accounts-api's POST /signup fails at ~34% (signup-web inherits ~31%). The only accounts-api deployment in the last 72 h is v15.5.0, which rolled out ~22 h before impact with an additive-only diff (a new `strength()` helper) and a clean baseline after it, so rollback is not the fix. First action: decouple signup from the mail leg \u2014 send verification email asynchronously / fail fast instead of blocking 30 s on SMTP, and fail over to a secondary SMTP provider or escalate to the current provider now.",
+  "root_cause": {
+    "service": "mail-relay",
+    "category": "dependency_outage",
+    "causal_chain": [
+      "Upstream SMTP provider fronted by mail-relay becomes unavailable at ~11:14Z ('Service not available, closing transmission channel').",
+      "mail-relay's outbound SMTP sends stop succeeding: smtp_send_success_ratio 0.999 -> 0.02 and p99 latency 400 ms -> 30 s (the send timeout).",
+      "accounts-api keeps calling mail-relay synchronously for the verification email on POST /signup, so each signup request blocks for the full 30 s timeout.",
+      "accounts-api POST /signup returns errors: http_error_rate_pct 0.24% -> 34%, p99 300 ms -> 30.2 s, with 'signup failed: timed out sending verification email after 30s'.",
+      "signup-web passes the failures through to users (error rate 0.32% -> 31%), producing the signup_errors_high alert at 11:16Z."
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The upstream SMTP provider reached through mail-relay became unavailable at 11:14Z, so verification-email sends from accounts-api fail after a 30s timeout; the accounts-api/signup-web error spikes are downstream symptoms of that external mail dependency and accounts-db is unaffected.",
+      "service": "mail-relay",
+      "category": "dependency_outage",
+      "probability": 0.8169,
+      "status": "active",
+      "supporting": [
+        "ev:alert-38e55d5d",
+        "ev:ctx-88356a55",
+        "ev:ctx-9f4434d3",
+        "ev:dep-bb5d46ca",
+        "ev:log-87b65b54",
+        "ev:met-ac334c41",
+        "ev:met-3bfa2ec1",
+        "ev:met-be1a48b8",
+        "ev:met-82e429ac"
+      ],
+      "contradicting": []
+    },
+    {
+      "id": "H3",
+      "statement": "mail-relay itself is the failing component: its own SMTP connection/worker pool (or socket/thread resources) was exhausted at 11:14Z, so every send blocks for the 30s timeout instead of only the fraction served by the bad upstream provider.",
+      "service": "mail-relay",
+      "category": "resource_exhaustion",
+      "probability": 0.0939,
+      "status": "active",
+      "supporting": [
+        "ev:ctx-88356a55",
+        "ev:ctx-9f4434d3",
+        "ev:dep-bb5d46ca",
+        "ev:met-ac334c41",
+        "ev:met-be1a48b8",
+        "ev:met-3bfa2ec1"
+      ],
+      "contradicting": [
+        "ev:log-87b65b54"
+      ]
+    },
+    {
+      "id": "H2",
+      "statement": "accounts-api v15.5.0 (bdc9bad, rollout 2026-10-14T13:21-13:30Z) introduced a code defect on the signup path that makes POST /signup fail (35% error rate, 30s p99) ~22h after rollout.",
+      "service": "accounts-api",
+      "category": "bad_deploy",
+      "probability": 0.0038,
+      "status": "refuted",
+      "supporting": [
+        "ev:alert-38e55d5d"
+      ],
+      "contradicting": [
+        "ev:cfg-7299479a",
+        "ev:dep-bb5d46ca",
+        "ev:log-87b65b54",
+        "ev:met-ac334c41",
+        "ev:met-82e429ac",
+        "ev:met-be1a48b8"
+      ]
+    }
+  ],
+  "unexplained_probability": 0.0854,
+  "facts": [
+    {
+      "id": "F-5cfad0",
+      "claim": "Fleet scan over 10:15\u201311:55Z with pivot 11:15Z found only 5 moved series, all on the signup path: accounts-api http_error_rate_pct 0.2438->34.01 (x139) and latency_p99_ms 299.8->3.02e+04 ms (x101); signup-web http_error_rate_pct 0.3185->31.01 (x97.3); mail-relay latency_p99_ms 893.2->3.0e+04 (x33.6) and smtp_send_success_ratio 0.9827->0.02003 (x0.0204). No other service's metrics moved.",
+      "evidence_ids": [
+        "ev:met-3bfa2ec1"
+      ]
+    },
+    {
+      "id": "F-cde5bc",
+      "claim": "mail-relay's smtp_send_success_ratio shifted FIRST, at 11:14Z (about 0.999 -> 0.01995), and mail-relay latency_p99_ms shifted at the same minute 11:14Z (about 400 ms -> 3.0e+04 ms); baseline p99 is 400 ms and success ratio 0.999, so this is a total loss of SMTP send success for 30 s-timeouts, one minute BEFORE accounts-api's error rate moved.",
+      "evidence_ids": [
+        "ev:met-ac334c41",
+        "ev:met-be1a48b8",
+        "ev:ctx-88356a55"
+      ]
+    },
+    {
+      "id": "F-e8621f",
+      "claim": "accounts-api http_error_rate_pct shifted at 11:15Z from ~0.2357% (baseline 0.2%) to ~34.01%, peaking at 34.4691% and still 34.3351% at 11:45Z, and its p99 latency moved 299.8 ms -> 3.02e+04 ms against a 300 ms baseline \u2014 a x139 error and x101 duration shift exactly at the declared impact start.",
+      "evidence_ids": [
+        "ev:met-82e429ac",
+        "ev:ctx-eed4f64d",
+        "ev:met-3bfa2ec1"
+      ]
+    },
+    {
+      "id": "F-357bab",
+      "claim": "Error logs rise only on the two signup-path services: accounts-api 0 -> 90 WARN/ERROR with most common message \"signup <n> failed: timed out sending verification email after 30s\", and mail-relay 2 -> 58 with most common message \"upstream SMTP provider: <n> <n>.<n> Service not available, closing transmission channel\".",
+      "evidence_ids": [
+        "ev:log-87b65b54"
+      ]
+    },
+    {
+      "id": "F-13e003",
+      "claim": "Topology confirms the signup path: signup-web (growth, tier 1) -> accounts-api (identity, tier 1) -> accounts-db and mail-relay; accounts-db and mail-relay are accounts-api's only dependencies, and mail-relay is mail-relay (platform, tier 2) with no further dependencies.",
+      "evidence_ids": [
+        "ev:ctx-9f4434d3"
+      ]
+    },
+    {
+      "id": "F-e53bef",
+      "claim": "Topology: signup-web (growth, tier1) calls accounts-api (identity, tier1), which calls accounts-db (data, tier1) and mail-relay (platform, tier2); accounts-db and mail-relay have no dependencies. This is the full blast radius for the signup path.",
+      "evidence_ids": [
+        "ev:ctx-9f4434d3"
+      ]
+    },
+    {
+      "id": "F-3e1b30",
+      "claim": "accounts-api has exactly one production deployment in the 72h window: v15.5.0 (bdc9bad, previous v15.4.2), created 13:20, rollout in_progress 2026-10-14 13:21, pipeline success 2026-10-14 13:30 \u2014 i.e. rollout started ~21h54m BEFORE the 2026-10-15T11:15Z impact start, and it is a code deploy (version bump), not a scale-up or restart.",
+      "evidence_ids": [
+        "ev:dep-bb5d46ca"
+      ]
+    },
+    {
+      "id": "F-940584",
+      "claim": "The v15.4.2 -> v15.5.0 diff is 0 commits and 1 file: src/signup/password.py gains only a new helper function `def strength(pw): return min(4, len(set(pw)) // 3)`. No existing signup handler lines were modified or removed, and there is no change to auth/identity calls, DB writes, email/SMS send, rate limits or validation config.",
+      "evidence_ids": [
+        "ev:cfg-7299479a"
+      ]
+    },
+    {
+      "id": "F-9e3b46",
+      "claim": "The incident symptom is signup_errors_high on accounts-api: POST /signup error rate 35%, alert fired 2026-10-15T11:16Z, impact started 2026-10-15T11:15Z.",
+      "evidence_ids": [
+        "ev:alert-38e55d5d"
+      ]
+    },
+    {
+      "id": "F-a4e71f",
+      "claim": "Incident INC-5104 is scoped to the signup path only: the 10:15-11:55Z fleet scan found moved series on exactly signup-web, accounts-api and mail-relay, and the only error-log increases were accounts-api \"signup failed: timed out sending verification email after 30s\" (0->90) and mail-relay \"upstream SMTP provider: Service not available, closing transmission channel\" (2->58).",
+      "evidence_ids": [
+        "ev:met-3bfa2ec1",
+        "ev:log-87b65b54",
+        "ev:ctx-9f4434d3",
+        "ev:alert-38e55d5d"
+      ]
+    },
+    {
+      "id": "F-02fdba",
+      "claim": "mail-relay is the first component to move (11:14Z, one minute before accounts-api's 11:15Z step): smtp_send_success_ratio 0.9827 -> 0.02003 and latency_p99_ms 893 -> 3.0e+04 ms against baselines of 0.999 and 400 ms.",
+      "evidence_ids": [
+        "ev:met-ac334c41",
+        "ev:met-be1a48b8",
+        "ev:ctx-88356a55"
+      ]
+    }
+  ],
+  "inferences": [
+    "The failure ordering fixes the direction of causality: mail-relay's SMTP send success collapsed at 11:14Z and its p99 went to the 30s timeout, one minute before accounts-api's error rate moved at 11:15Z; because signup sends the verification email through mail-relay and fails with 'timed out sending verification email after 30s', accounts-api's 34% error rate and signup-web's inherited 31% are downstream symptoms of the mail leg, not the origin.",
+    "No change qualifies as cause: the only deployment touching the signup path is accounts-api v15.5.0, which rolled out 2026-10-14T13:21-13:30Z (~22h before impact and with ~22h of clean baseline metrics after it), and its entire diff is an added helper function with no change to the email-send, auth or DB path \u2014 so the 11:14Z trigger must be non-change (external dependency outage or mail-relay-local saturation), and bad_deploy is refuted rather than merely unlikely.",
+    "The metric-scan wording ('series that moved after 11:15') and the mail-relay time series ('shift at 11:14') do not disagree: the scan is a mean-before/mean-after comparison around the 11:15Z pivot, while the per-series step detection places mail-relay's step one sample earlier, so mail-relay is both first to move and inside the scan's set of five moved series \u2014 the ordering claim rests on the time-series evidence, not on the scan's pivot."
+  ],
+  "assumptions": [
+    {
+      "claim": "accounts-db was NOT affected during 10:15-11:55Z (no accounts-db series appeared in the fleet metric scan and no accounts-db error lines appeared in the fleet error scan), which is what makes it the comparable unaffected dependency; signup-web and accounts-db are both placed as unaffected/unmoved by absence from the ranked scans rather than by a direct per-service metric query, because the query budget was exhausted before I could zoom into accounts-db.",
+      "how_to_verify": "Run list_metrics + query_metric for accounts-db (query latency/p99, error rate, connection-pool utilisation) and signup-web rate/latency over 10:45-11:45Z and confirm they stay at baseline while mail-relay's smtp_send_success_ratio collapses at 11:14Z."
+    },
+    {
+      "claim": "The upstream SMTP provider outside mail-relay is the external party in the \"Service not available, closing transmission channel\" message; its own telemetry is outside this fleet, so a failure there is inferred from mail-relay's client-side symptom only.",
+      "how_to_verify": "Check mail-relay's SMTP provider status page / vendor incident feed for 2026-10-15 11:14-11:45Z, or inspect mail-relay outbound connection logs and DNS/TLS for the provider host."
+    },
+    {
+      "claim": "Live Kubernetes spec of accounts-api (env vars, resource limits, replicas), NetworkPolicy/ResourceQuota objects, and the Secret contents for accounts-db/mail-relay were unchanged; this rests only on object_changes returning NO_DATA for the whole 72h window and was not corroborated with describe_object.",
+      "how_to_verify": "Run describe_object Deployment/Service/NetworkPolicy/ResourceQuota/Secret for accounts-api, accounts-db, mail-relay and diff against the last known-good revision (kubectl rollout history / last-applied-configuration)."
+    },
+    {
+      "claim": "No ticket or past incident in the window points to a non-change trigger (e.g. customer credential stuffing, mail-relay provider outage, accounts-db saturation) \u2014 tickets and similar_incidents were never queried because the tool budget ran out.",
+      "how_to_verify": "search_tickets for 'signup' over 2026-10-12T11:15Z..2026-10-15T11:45Z, plus similar_incidents on accounts-api for signup error spikes; compare against any mail-relay/accounts-db degradation."
+    },
+    {
+      "claim": "mail-relay is treated as the in-fleet origin even though the failing party is its external SMTP provider (no in-fleet service precedes it in the topology and its own telemetry is outside the fleet), so the dependency_outage hypothesis names mail-relay as the closest observable locus of the failure.",
+      "how_to_verify": "Compare mail-relay's outbound SMTP delivery success against an independent probe to the same provider host, or check the provider's status/incident feed for 2026-10-15T11:14-11:45Z; if the provider reports healthy and only mail-relay's own outbound connections fail, the origin moves inside mail-relay (resource_exhaustion)."
+    }
+  ],
+  "contradictions": [],
+  "ruled_out": [
+    "bad_deploy on accounts-api (H2, P=0.00): the only production deploy in 72 h was v15.5.0, rollout 2026-10-14T13:21-13:30Z \u2014 ~22 h before the 11:15Z impact \u2014 and its whole diff is an added helper function in src/signup/password.py with no change to the email-send, auth, DB or config path; symptoms began at 11:14Z on mail-relay, not at rollout time. [ev:dep-bb5d46ca, ev:cfg-7299479a]",
+    "accounts-db as a contributor: no accounts-db series moved in the fleet scan and no accounts-db error lines appeared, and its only role in the symptom (signup request failing) is via the mail step that timed out. [ev:met-3bfa2ec1, ev:log-87b65b54]",
+    "signup-web as an independent failure: it is the tier-1 front door with only accounts-api downstream, and its shift (0.32% -> 31%) mirrors accounts-api's shape and timing almost exactly, consistent with passthrough of POST /signup errors. [ev:met-3bfa2ec1, ev:ctx-9f4434d3]",
+    "Config/infrastructure object change as trigger: no config or Kubernetes object change was returned for the 72 h window, and the failing message names the external SMTP provider. [ev:cfg-7299479a, ev:log-87b65b54]",
+    "mail-relay-local resource exhaustion (H3, residual P=0.09): nearly refuted \u2014 mail-relay's logs report an SMTP provider rejection ('Service not available, closing transmission channel') rather than local pool/socket exhaustion, and its p99 sits exactly at the 30 s send timeout, i.e. every send waits on the provider. Not fully excluded because mail-relay's own resource metrics and the provider's status feed were not queried. [ev:log-87b65b54, ev:met-ac334c41, ev:met-be1a48b8]"
+  ],
+  "not_checked": [
+    "Per-service metric queries for accounts-db and signup-web: both were placed as unaffected by absence from the ranked fleet scans, not by direct query (query budget exhausted).",
+    "Raw minute-level samples of mail-relay's smtp_send_success_ratio around 11:14Z to confirm the exact step time and whether it was a step or a ramp.",
+    "Whether accounts-api's POST /signup error rate was clean for the whole 22 h after v15.5.0 rollout (inferred from the deploy timing and diff, not from a 24 h metric query).",
+    "Whether `strength()` in src/signup/password.py is actually called from the signup handler in v15.5.0 (diff shows no call site).",
+    "Kubernetes object specs (describe_object for Deployment/NetworkPolicy/ResourceQuota/Secret) and NetworkPolicy/Secret changes \u2014 object_changes returned NO_DATA and was not corroborated.",
+    "Tickets and similar past incidents for mail-relay/provider outages (search_tickets / similar_incidents never queried).",
+    "The external SMTP provider's own status page or incident feed, and mail-relay outbound DNS/TLS health to the provider host."
+  ],
+  "open_questions": [
+    "Is signup-web's 0.3185->31.01% error rate purely inherited from accounts-api (same POST /signup 5xx passthrough), or does signup-web have its own independent failure? Its x97.3 shift is almost identical in shape and timing to accounts-api, which suggests inheritance, but I could not query signup-web's own metrics or traces within budget.",
+    "Did mail-relay's shift begin exactly at 11:14:00Z and was it a step change or a gradual ramp? Both mail-relay series report a shift at 11:14Z, one minute before the 11:15Z impact start and before accounts-api, but minute-level raw samples were not retrieved.",
+    "Did POST /signup error rate on accounts-api rise at the v15.5.0 rollout (2026-10-14T13:21-13:30Z) or only at 2026-10-15T11:15Z? A 22-hour clean period after the deploy would refute the deploy as cause; an immediate step-up would confirm it. Metrics/trace agent needed.",
+    "Is `strength()` from src/signup/password.py actually called from the POST /signup handler in v15.5.0, and does it raise on any input (e.g. non-str password)? The diff alone shows only an added function, no call site."
+  ],
+  "actions": [
+    {
+      "action": "Decouple signup from the mail leg: make verification-email sending asynchronous (queue + retry) with a short client timeout instead of a blocking 30 s SMTP call, rolling that change forward behind a flag if needed.",
+      "rationale": "accounts-api signup is failing only because it blocks for the full 30 s SMTP timeout on mail-relay, so removing the synchronous dependency restores signups while the provider is broken.",
+      "fact_ids": [
+        "F-357bab",
+        "F-e8621f",
+        "F-cde5bc"
+      ]
+    },
+    {
+      "action": "Fail over mail-relay to a secondary SMTP provider (or switch endpoint/credentials) and raise a ticket with the current provider for 2026-10-15 11:14Z onward; confirm recovery by watching mail-relay smtp_send_success_ratio return to ~0.999.",
+      "rationale": "mail-relay's own logs name the upstream provider as the failing party and its success ratio collapsed to 0.02, so the mail path itself must be restored or routed elsewhere.",
+      "fact_ids": [
+        "F-cde5bc",
+        "F-357bab",
+        "F-5cfad0"
+      ]
+    },
+    {
+      "action": "Do NOT roll back accounts-api v15.5.0; keep it deployed and keep the canary baseline.",
+      "rationale": "The only signup-path deploy was 22 h before impact with an additive helper-only diff and a clean post-rollout baseline, so rollback would not change the symptom and adds risk.",
+      "fact_ids": [
+        "F-3e1b30",
+        "F-940584"
+      ]
+    },
+    {
+      "action": "Add alerting on mail-relay smtp_send_success_ratio and on dependency egress latency, and add a circuit breaker so mail-provider failure degrades to queued email rather than 30 s request timeouts.",
+      "rationale": "mail-relay's success ratio was the earliest signal, one minute ahead of the alerting service, and the 30 s timeout amplified a mail outage into a signup outage.",
+      "fact_ids": [
+        "F-cde5bc",
+        "F-a4e71f"
+      ]
+    }
+  ],
+  "missing_evidence": [],
+  "lessons": [
+    {
+      "service": "mail-relay",
+      "lesson": "smtp_send_success_ratio is the earliest indicator on this path: it collapsed at 11:14Z, one minute before accounts-api's error rate. Alert on it (and on egress p99 hitting the 30 s send timeout) rather than waiting for the downstream signup_errors_high."
+    },
+    {
+      "service": "accounts-api",
+      "lesson": "For 'signup failed: timed out sending verification email after 30s', go straight to mail-relay: the mail leg is the only synchronous external dependency in the signup flow, and a blocking 30 s timeout turns a mail outage into a 34% signup error rate."
+    },
+    {
+      "service": "accounts-api",
+      "lesson": "Check deploy age before suspecting a deploy: the only change in 72 h rolled out ~22 h before impact with an additive-only diff, which is enough to refute bad_deploy \u2014 query the deploy list and diff before digging into code."
+    }
+  ],
+  "termination_reason": "critic approved; all checks passed",
+  "termination_checks": {
+    "P>=0.60": true,
+    "margin>=0.25": true,
+    "no_open_blocking_contradictions": true,
+    "no_untested_competitors": true,
+    "critic_approved": true
+  }
+}

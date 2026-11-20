@@ -442,9 +442,13 @@ function startReplay(runId, sys) {
 }
 
 async function refreshRuns() {
-  const runs = (await listRuns()).filter(r => !r.live && r.verdict).slice(0, 80);
-  $('replay').innerHTML = '<option value="">Replay a past run</option>' + runs.map(r =>
-    `<option value="${esc(r.run_id)}" data-system="${esc(r.system || '')}">${esc(r.scenario || r.incident_id || '')}, ${esc(SYSTEMS[r.system]?.label || r.system || '')}, ${esc(r.verdict)}</option>`).join('');
+  const runs = (await listRuns()).filter(r => !r.live && r.verdict);
+  const label = r => `${r.scenario || r.incident_id || ''}, ${SYSTEMS[r.system]?.label || r.system || ''}, ${({ conclusive: 'cause found', inconclusive: "can't tell", no_incident: 'no incident' })[r.verdict] || r.verdict}`;
+  const option = r => `<option value="${esc(r.run_id)}" data-system="${esc(r.system || '')}">${esc(label(r))}</option>`;
+  const recorded = runs.filter(r => r.recorded), mine = runs.filter(r => !r.recorded).slice(0, 60);
+  $('replay').innerHTML = '<option value="">Replay a past run</option>'
+    + (recorded.length ? `<optgroup label="Recorded with the project">${recorded.map(option).join('')}</optgroup>` : '')
+    + (mine.length ? `<optgroup label="Your runs">${mine.map(option).join('')}</optgroup>` : '');
 }
 
 async function init() {

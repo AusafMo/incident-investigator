@@ -1,0 +1,231 @@
+{
+  "incident_id": "ITB-5",
+  "system": "single-verified",
+  "verdict": "inconclusive",
+  "summary": "Impact began at 17:47, not at the 17:30 alert: ConfigMap flagd-config was flipped at 17:47:32 (flags.adFailure off->on => on), the old ad pod was killed and a cold-starting replacement appeared at 17:47, and frontend's GetAds calls then failed with gRPC status 14 \"connect ECONNREFUSED 100.70.197.56:8080\" (50/50 spans errored in the 17:47-17:53 slice), propagating up to frontend-proxy. The feature-flag change on ad is the leading hypothesis, but it is NOT confirmed: the independent verifier showed that the identical flagd gRPC-port-8013 DEADLINE_EXCEEDED failure appears in three independent clients (ad 30/31 ResolveBoolean, recommendation 4/4 EventStream, fraud-detection 3/3), which an ad-only flag flip cannot produce, and that flagd health was only proven on the OFREP 8016 port, not on 8013. Its discriminating test could not be run because the tool budget was exhausted, so this incident is reported inconclusive with the exact query that would settle it.",
+  "root_cause": null,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Enabling the adFailure flag (ConfigMap flagd-config, flags.adFailure.defaultVariant off->on at 17:47:32) made the ad service restart/fail at 17:47 (old pod ad-554b849958-w5fhc killed, new pod ad-785b4464f5-9bshh cold-starting), so frontend's GetAds calls got ECONNREFUSED and the error rate propagated up through frontend to frontend-proxy.",
+      "service": "ad",
+      "category": "feature_flag",
+      "probability": 0.9838,
+      "status": "active",
+      "supporting": [
+        "ev:alert-942294d0",
+        "ev:cfg-e0ef5cc3",
+        "ev:flg-b63a87da",
+        "ev:log-a6353e3c",
+        "ev:log-8bb099dc",
+        "ev:met-ed574608",
+        "ev:trc-5bbe611f",
+        "ev:trc-32dcd8cc",
+        "ev:trc-94e959ec"
+      ],
+      "contradicting": []
+    },
+    {
+      "id": "H2",
+      "statement": "The ad container exceeded its memory limit (450Mi limit, baseline working set 296MiB) and was OOMKilled/restarted at 17:47, causing the connection refused gap that frontend saw.",
+      "service": "ad",
+      "category": "resource_exhaustion",
+      "probability": 0.0036,
+      "status": "active",
+      "supporting": [],
+      "contradicting": [
+        "ev:log-a6353e3c",
+        "ev:met-ed574608",
+        "ev:met-0bece444"
+      ]
+    },
+    {
+      "id": "H3",
+      "statement": "flagd itself became unavailable/degraded around 17:45, so every flagd-dependent service (ad, recommendation, fraud-detection) failed flag resolution and reported errors.",
+      "service": "flagd",
+      "category": "dependency_outage",
+      "probability": 0.001,
+      "status": "active",
+      "supporting": [],
+      "contradicting": [
+        "ev:met-344fe1a5",
+        "ev:met-fe9b6851",
+        "ev:trc-ccb67199"
+      ]
+    }
+  ],
+  "unexplained_probability": 0.0116,
+  "facts": [
+    {
+      "id": "F-8eeadc",
+      "claim": "The only Kubernetes object change in the 72h before impact is ConfigMap flagd-config at 2025-12-15T17:47:32, flipping flags.adFailure.defaultVariant from off to on.",
+      "evidence_ids": [
+        "ev:cfg-e0ef5cc3",
+        "ev:cfg-512f2cab",
+        "ev:flg-b63a87da"
+      ]
+    },
+    {
+      "id": "F-d13ec3",
+      "claim": "The ad pod ad-554b849958-w5fhc was stopped and replaced by a new ad pod ad-785b4464f5-9bshh at 17:47, whose memory ramped from 46 MiB to 318 MiB (baseline 296.4 MiB), i.e. a cold start.",
+      "evidence_ids": [
+        "ev:log-a6353e3c",
+        "ev:met-ed574608",
+        "ev:ctx-7270a65a"
+      ]
+    },
+    {
+      "id": "F-5863b0",
+      "claim": "From 17:45 the ad service's calls to flagd were failing: 31 flagd.evaluation.v1.Service/ResolveBoolean spans, 30 with grpc status 4 DEADLINE_EXCEEDED, p50 1400ms p99 4515ms, while ad trace p99 was ~600s of EventStream lifetime earlier.",
+      "evidence_ids": [
+        "ev:trc-32dcd8cc",
+        "ev:trc-e6bbccdf"
+      ]
+    },
+    {
+      "id": "F-03ff43",
+      "claim": "Frontend error spans after 17:47 are all AdService/GetAds failures: grpc status 14 with status.message 'connect ECONNREFUSED 100.70.197.56:8080' (10 of 50 spans in the full window; 50 of 50 spans errored in the 17:47-17:53 slice).",
+      "evidence_ids": [
+        "ev:trc-18d333df",
+        "ev:trc-5bbe611f"
+      ]
+    },
+    {
+      "id": "F-473b59",
+      "claim": "Before the impact start, frontend traces in 17:00-17:30 had 0 errors (50 spans, p50 4ms) and product-catalog/recommendation calls succeeded with grpc status 0, so the error path begins with the ad chain.",
+      "evidence_ids": [
+        "ev:trc-94e959ec",
+        "ev:trc-1b8f8b48",
+        "ev:trc-638297c7"
+      ]
+    },
+    {
+      "id": "F-52fdbe",
+      "claim": "scan_errors over 16:30-18:05 shows no service with a rise in WARN/ERROR log volume (only kubernetes 11 -> 0); the ad service logged only INFO 'Targeted ad request received' / 'no baggage found in context' throughout, so the failure is visible in traces, not application error logs.",
+      "evidence_ids": [
+        "ev:log-3258fddf",
+        "ev:log-f2a6c603"
+      ]
+    },
+    {
+      "id": "F-8e12ac",
+      "claim": "recommendation and fraud-detection, the two other flagd-dependent services in the demo, show the same flagd failure mode: recommendation had 4 errored flagd EventStream spans with DEADLINE_EXCEEDED (grpc status 4, p50 600s) and fraud-detection 3 errored flagd spans (status 4, p50 597s), matching the RequestErrorRate alerts on both.",
+      "evidence_ids": [
+        "ev:trc-f7191a4c",
+        "ev:trc-fd4caa23",
+        "ev:trc-2c32ca19",
+        "ev:trc-96d85986"
+      ]
+    },
+    {
+      "id": "F-76cfa7",
+      "claim": "flagd itself stayed healthy in metrics and traces: cpu_cores mean 0.0018 max 0.0028 (flat), memory_working_set_mib flat at 154.1 MiB vs baseline 154.094, and its own traces show only 200 responses on the OFREP port and 0 errors.",
+      "evidence_ids": [
+        "ev:met-344fe1a5",
+        "ev:met-fe9b6851",
+        "ev:ctx-37051c7f",
+        "ev:trc-ccb67199"
+      ]
+    },
+    {
+      "id": "F-b45d27",
+      "claim": "scan_metrics for 16:30-18:05 ranks only two series as moved after the pivot (kafka cpu 0.0257->0.016, ad cpu 0.0081->0.0059); no CPU/memory saturation appears on frontend, frontend-proxy, ad or flagd, so resource exhaustion is not the mechanism.",
+      "evidence_ids": [
+        "ev:met-e5bc6ddd",
+        "ev:met-81ab0f1b",
+        "ev:met-0bece444",
+        "ev:ctx-889f4430"
+      ]
+    },
+    {
+      "id": "F-eb312b",
+      "claim": "Between 17:15 and 17:17 a broad control-plane disturbance occurred: FailedMount warnings ('failed to sync configmap cache: timed out waiting for the condition') for frontend-proxy, valkey-cart, flagd, currency, kafka and ad pods, plus ScalingReplicaSet events scaling up ad and flagd replica sets.",
+      "evidence_ids": [
+        "ev:log-8bb099dc",
+        "ev:log-8fce5aec"
+      ]
+    }
+  ],
+  "inferences": [],
+  "assumptions": [],
+  "contradictions": [
+    {
+      "description": "The adFailure flag was flipped on only at 17:47:32, but the RequestErrorRate alert on frontend-proxy fired at 17:30:13 and on ad at 17:34:13, i.e. the symptom predates the change by ~17 minutes; the flag alone cannot explain the start time.",
+      "evidence_ids": [
+        "ev:cfg-e0ef5cc3",
+        "ev:alert-942294d0"
+      ],
+      "status": "both_true_scoped",
+      "resolution": "Both are true at different scopes: the \"RequestErrorRate above 0\" alert is a zero-threshold rule over a 60s window, so it fired at 17:30-17:38 on pre-existing background errors (0.0095-0.022 errors/s \u2248 a single failed request), as confirmed by frontend traces having 0 errors in 17:00-17:30; the real step change in impact began at 17:47 when the adFailure flag flip restarted the ad pod and error rate jumped to 4.79 errors/s with ad ECONNREFUSED and NoRequestsDetected on ad."
+    }
+  ],
+  "ruled_out": [
+    "resource_exhaustion on ad: no OOMKill or memory-limit breach observed; the ad memory series shows a cold-start ramp (46 -> 318 MiB against a 296.4 MiB baseline) on the NEW pod, and scan_metrics shows no CPU/memory saturation on frontend, frontend-proxy, ad or flagd (kafka and ad CPU actually fell).",
+    "Telemetry/application error-log cause: scan_errors 16:30-18:05 shows no service with rising WARN/ERROR volume (only kubernetes 11 -> 0), and ad logged only INFO 'Targeted ad request received'; the failure is visible in traces, not logs \u2014 absence of error logs is not evidence of absence, but it does rule out a log-emitting application exception as the mechanism.",
+    "Product-catalog / recommendation dependency as the origin of the frontend errors: pre-impact frontend traces (17:00-17:30) had 0 errors and product-catalog/recommendation calls returned status 0; every post-17:47 frontend error span is a GetAds failure.",
+    "H3 flagd dependency_outage treated as fully refuted: NOT established. flagd CPU/memory stayed flat and its OFREP 8016 spans returned 200, but the failing spans are all on gRPC port 8013, which was never checked server-side \u2014 this remains a live rival to H1."
+  ],
+  "not_checked": [
+    "Whether the flagd 8013 DEADLINE_EXCEEDED failures in ad, recommendation, fraud-detection and checkout/kafka begin simultaneously or only after the 17:47:32 ConfigMap write \u2014 never queried per span timestamp.",
+    "Whether flagd served any successful span on 8013 during the incident \u2014 only OFREP 8016 was observed.",
+    "The 17:15-17:17 FailedMount control-plane disturbance (failed to sync configmap cache on ad, flagd, kafka, currency, frontend-proxy, valkey-cart): not investigated as an alternative origin; kubelet events only, no pod-level consequence traced.",
+    "Whether ad mounts flagd-config at all (it reads flags remotely via FLAGD_HOST=flagd/FLAGD_PORT=8013), so the flag flip may reach ad without a direct object dependency.",
+    "Deployment/version diff for ad around 17:47 (list_deployments/compare_versions were not run in this round) to see whether the pod replacement was a rollout or a restart caused by the flag reload."
+  ],
+  "open_questions": [],
+  "actions": [
+    {
+      "action": "Immediately revert ConfigMap flagd-config flags.adFailure.defaultVariant back to 'off' and confirm the ad pod returns to a stable serving state (no further pod churn); re-check frontend GetAds error rate afterwards.",
+      "rationale": "The flag flip at 17:47:32 is the only object change before impact and coincides with the ad pod kill and the ECONNREFUSED window, so reverting it is the cheapest reversible mitigation even though the mechanism is not yet proven.",
+      "fact_ids": [
+        "F-8eeadc",
+        "F-d13ec3",
+        "F-03ff43"
+      ]
+    },
+    {
+      "action": "Before any further flag change, check flagd's gRPC evaluation listener on port 8013 directly: does flagd serve ANY successful server-side span on 8013 during 17:45-18:00, and do the DEADLINE_EXCEEDED spans from ad, recommendation and fraud-detection start before 17:47:32? Identify the common flagd client library/config for the four affected clients.",
+      "rationale": "This is the verifier's discriminating test: only it separates an ad-scoped flag change (H1) from flagd-side gRPC degradation affecting all flag-dependent services (H3).",
+      "fact_ids": [
+        "F-5863b0",
+        "F-8e12ac",
+        "F-76cfa7"
+      ]
+    },
+    {
+      "action": "Add a real SLO/threshold to the RequestErrorRate rules for frontend-proxy, ad and fraud-detection (currently 'above 0'), and alert on ad pod restart/cold-start, so background single-request errors do not page and true step changes are caught at onset.",
+      "rationale": "The 17:30 alert fired on one failed request (~0.0095-0.022 errors/s) ~17 minutes before the real degradation at 17:47, wasting triage time and obscuring the actual onset.",
+      "fact_ids": [
+        "F-473b59",
+        "F-52fdbe"
+      ]
+    }
+  ],
+  "missing_evidence": [
+    "search_traces: per-client start/end timestamps of the failing flagd.evaluation.v1.Service spans on port 8013 for ad, recommendation, fraud-detection and checkout/kafka in 17:20-18:00 (do any start before 17:47:32?) \u2014 the query was refused, run budget exhausted",
+    "search_traces: any successful server-side flagd span on gRPC port 8013 during 17:45-18:00 (vs only OFREP 8016 200s) \u2014 the query was refused, run budget exhausted",
+    "none_available: flagd server-side gRPC 8013 error/log stream and connection counts per client, to confirm or exclude a flagd-side degradation that an ad-only flag flip cannot explain"
+  ],
+  "lessons": [
+    {
+      "service": "frontend-proxy",
+      "lesson": "The 'RequestErrorRate above 0' rule fires on a single failed request; always locate the step change in the rate (here 17:47, ~17 min after the 17:30 alert) rather than trusting the alert timestamp as impact start."
+    },
+    {
+      "service": "flagd",
+      "lesson": "flagd exposes two surfaces: OFREP HTTP on 8016 and gRPC evaluation on 8013. Health on 8016 does NOT prove 8013 is healthy \u2014 check spans/counters on the port the clients actually use before clearing flagd."
+    },
+    {
+      "service": "ad",
+      "lesson": "ECONNREFUSED on ad:8080 is a pod-lifecycle artifact (no listener during restart/cold start), not a request-level application fault; separate it from the flag-evaluation failures that precede it (DEADLINE_EXCEEDED status 4 on flagd 8013)."
+    }
+  ],
+  "termination_reason": "budget: tool_calls",
+  "termination_checks": {
+    "P>=0.60": true,
+    "margin>=0.25": true,
+    "no_open_blocking_contradictions": true,
+    "no_untested_competitors": true,
+    "critic_approved": false
+  }
+}

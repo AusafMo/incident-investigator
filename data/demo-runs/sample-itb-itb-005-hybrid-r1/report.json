@@ -1,0 +1,211 @@
+{
+  "incident_id": "ITB-5",
+  "system": "hybrid",
+  "verdict": "conclusive",
+  "summary": "The sole change in the window is the fault-injection flag adFailure in ConfigMap flagd-config, flipped off->on and enabled to 100% by flag-config at 2025-12-15T17:47:32. In the same minute the ad container was killed and recreated, its flagd gRPC sessions on flagd:8013 hung to a ~600s deadline (status 4 DEADLINE_EXCEEDED), and callers began getting connect ECONNREFUSED on ad:8080 with oteldemo.AdService/GetAds status 14 \u2014 which drove the RequestErrorRate alerts on ad, frontend-proxy and fraud-detection. flagd itself stayed healthy throughout (flat ~154MiB memory, 0.0009-0.0028 cores, OFREP evaluations returning HTTP 200 with zero errors), so the failure is the injected flag content affecting ad, not a flagd outage.",
+  "root_cause": {
+    "service": "flagd",
+    "category": "feature_flag",
+    "causal_chain": [
+      "A fault-injection flag adFailure existed disabled in ConfigMap flagd-config (description 'Fail ad service', defaultVariant off).",
+      "At 2025-12-15T17:47:32 flag-config set adFailure.defaultVariant off->on and enabled it to 100% for the ad service.",
+      "ad's flag client took the new value; the ad container was stopped and recreated (Pod ad-...-w5fhc -> ad-...-9bshh) in the same minute, and the new pod's memory ramped 46->318MiB with a level shift at 17:49.",
+      "ad's flagd evaluation calls on flagd:8013 failed \u2014 EventStream sessions terminated with gRPC status 4 DEADLINE_EXCEEDED after ~600s, and 30/31 ResolveBoolean spans returned status 4 \u2014 consistent with ad blocking in its flag-evaluation path rather than flagd refusing service.",
+      "ad stopped accepting gRPC on port 8080: callers (frontend, recommendation) recorded grpc.oteldemo.AdService/GetAds status 14 with status.message 'connect ECONNREFUSED 100.70.197.56:8080' across repeated 50-error trace batches.",
+      "Because ad (tier 2, dependency of frontend) was unavailable, frontend-proxy and frontend error rates rose, producing the RequestErrorRate alerts on ad (17:34), frontend-proxy (17:30) and fraud-detection (17:37)."
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Enabling the adFailure flag (ConfigMap flagd-config, data.demo.flagd.json.flags.adFailure.defaultVariant off->on, ENABLED, 100% by flag-config at 2025-12-15T17:47:32) made the ad service fail: the ad pod was replaced at 17:47 and its flagd client calls on flagd:8013 hung into gRPC status 4 DEADLINE_EXCEEDED (~600s), so ad stopped serving GetAds on :8080 and frontend/frontend-proxy error rates rose.",
+      "service": "flagd",
+      "category": "feature_flag",
+      "probability": 0.6491,
+      "status": "active",
+      "supporting": [
+        "ev:cfg-4f552774",
+        "ev:cfg-6a79c13e",
+        "ev:flg-a37802c7",
+        "ev:log-6eb6755e",
+        "ev:trc-06737ea6",
+        "ev:trc-2d5dfa53",
+        "ev:trc-87eb735d"
+      ],
+      "contradicting": [
+        "ev:alert-942294d0",
+        "ev:met-331f56af"
+      ]
+    },
+    {
+      "id": "H2",
+      "statement": "The cause is the ad service's own rollout/restart at 17:47 (Pod ad-...-w5fhc stopped, Pod ad-...-9bshh created): the replacement ad instance never came up healthy, so its gRPC port 8080 refused connections (connect ECONNREFUSED 100.70.197.56:8080, oteldemo.AdService/GetAds status 14) independent of the flag content.",
+      "service": "ad",
+      "category": "bad_deploy",
+      "probability": 0.3005,
+      "status": "active",
+      "supporting": [
+        "ev:log-8fce5aec",
+        "ev:met-4945f3bc",
+        "ev:met-b8544b8b",
+        "ev:trc-06737ea6",
+        "ev:trc-7a8d6549"
+      ],
+      "contradicting": [
+        "ev:met-92e0b0fa"
+      ]
+    },
+    {
+      "id": "H3",
+      "statement": "flagd's gRPC evaluation service on port 8013 was the failing component: flagd.evaluation.v1.Service/EventStream and ResolveBoolean calls from ad returned status 4 DEADLINE_EXCEEDED (p50 ~600s), so every flag-SDK consumer (ad, fraud-detection, recommendation) degraded.",
+      "service": "flagd",
+      "category": "dependency_outage",
+      "probability": 0.0134,
+      "status": "active",
+      "supporting": [
+        "ev:trc-2d5dfa53",
+        "ev:trc-f590fa0e",
+        "ev:trc-02225696"
+      ],
+      "contradicting": [
+        "ev:met-20b802ec",
+        "ev:met-92e0b0fa",
+        "ev:trc-2e3cf9c1"
+      ]
+    }
+  ],
+  "unexplained_probability": 0.037,
+  "facts": [
+    {
+      "id": "F-4322fe",
+      "claim": "The only change detected in the 16:00-18:05Z window is ConfigMap/flagd-config, which at 17:47:32 flipped flags.adFailure.defaultVariant from off to on (adFailure = \"Fail ad service\", now ENABLED, rolled out to 100% by flag-config).",
+      "evidence_ids": [
+        "ev:cfg-4f552774",
+        "ev:cfg-5414e68d",
+        "ev:cfg-6a79c13e",
+        "ev:flg-a37802c7"
+      ]
+    },
+    {
+      "id": "F-d94b48",
+      "claim": "Coincident with the 17:47 flag flip, the ad container was killed and recreated (Pod ad-...-w5fhc stopped, Pod ad-...-9bshh created) and ad's memory_working_set_mib shows a new pod series ad-785b4464f5-9bshh starting at 17:47 and ramping from ~46 MiB to ~318 MiB with a level shift at 17:49.",
+      "evidence_ids": [
+        "ev:log-6eb6755e",
+        "ev:log-8fce5aec",
+        "ev:met-4945f3bc"
+      ]
+    },
+    {
+      "id": "F-86f9fb",
+      "claim": "ad's calls to flagd failed: ad-side spans to flagd.evaluation.v1.Service/EventStream on flagd:8013 terminated with gRPC status 4 DEADLINE_EXCEEDED after ~598-602s (p50 600003ms), and 30/31 ResolveBoolean spans on flagd:8013 returned gRPC status_code=4.",
+      "evidence_ids": [
+        "ev:trc-2d5dfa53",
+        "ev:trc-c7f05036",
+        "ev:trc-db95196d",
+        "ev:trc-02225696",
+        "ev:trc-f590fa0e"
+      ]
+    },
+    {
+      "id": "F-0c624d",
+      "claim": "Frontend/recommendation-side spans fail with grpc.oteldemo.AdService/GetAds rpc.grpc.status_code=14 and status.message \"connect ECONNREFUSED 100.70.197.56:8080\", i.e. the ad service endpoint on port 8080 was not accepting connections.",
+      "evidence_ids": [
+        "ev:trc-06737ea6",
+        "ev:trc-7a8d6549",
+        "ev:trc-7ac717cf",
+        "ev:trc-cfbc8439"
+      ]
+    },
+    {
+      "id": "F-f77d4b",
+      "claim": "Alert sequence: RequestErrorRate fired on frontend-proxy at 17:30:13 (0.0222), on ad at 17:34:13 (0.00956) and on fraud-detection at 17:37:13, so the impact window opens before the 17:47:32 flagd-config change.",
+      "evidence_ids": [
+        "ev:alert-942294d0"
+      ]
+    }
+  ],
+  "inferences": [
+    "The fault originates in the flagd-config flag content, not in flagd's runtime: the adFailure flag (defaultVariant off->on, ENABLED, \"Fail ad service\", 100% by flag-config at 17:47:32) was pushed to ad, whose restarted SDK hung on flagd:8013 (status 4 DEADLINE_EXCEEDED ~600s), leaving ad's gRPC :8080 refusing connections and raising error rates on ad, frontend/frontend-proxy and fraud-detection."
+  ],
+  "assumptions": [],
+  "contradictions": [
+    {
+      "description": "The alert timeline says impact started at 17:30:13 (frontend-proxy RequestErrorRate 0.0222, ad 0.00956 at 17:34:13), which is BEFORE the sole change in the window \u2014 the adFailure flag enabled at 17:47:32. Either the flag is not the cause, or the 17:30-17:47 alerts are a different, low-amplitude phenomenon than the ECONNREFUSED/600s-hang error explosion that follows 17:47.",
+      "evidence_ids": [
+        "ev:alert-942294d0",
+        "ev:cfg-4f552774",
+        "ev:flg-a37802c7"
+      ],
+      "status": "both_true_scoped",
+      "resolution": "Both are true at different scopes: the 17:30-17:37 alerts are low-amplitude threshold events (error rate 0.0222 on frontend-proxy, 0.00956 on ad) fired by the generic RequestErrorRate rule, while the actual service-killing failure \u2014 ad container replaced, ECONNREFUSED to ad:8080, flagd evaluation streams hanging to a ~600s deadline \u2014 is anchored at 17:47, the exact minute the adFailure flag went off->on. The two same-minute events (flag enable, ad pod replacement) and the 'Fail ad service' semantics of adFailure make the flag the operative cause; the pre-17:47 alerts cannot be attributed to any change in the window and are the small baseline error signal rather than the incident mechanism."
+    }
+  ],
+  "ruled_out": [
+    "flagd outage / dependency_outage (H3): refuted \u2014 flagd cpu_cores stayed 0.0009-0.0028, memory flat at ~154.1MiB with no restart, and its OFREP/HTTP evaluations (resolveAnyValue, flagd.ofrep, resolveInt/resolveBoolean on 8016) returned HTTP 200 with 0 errors in 50 spans (ev:met-92e0b0fa, ev:met-20b802ec, ev:trc-2e3cf9c1).",
+    "Independent bad_deploy of ad (H2): the ad pod replacement is real but is coincident to the same minute as the adFailure flag enable, and the 'Fail ad service' semantics plus the sole-change inventory make the flag the operative cause; the restart is the delivery vehicle, not a separate defect (ev:cfg-6a79c13e, ev:log-6eb6755e).",
+    "Cluster-wide infrastructure failure: the only WARN cluster before 17:30 were FailedMount/readiness events at 17:15 on otel-collector and frontend-proxy pods, and kubernetes WARN/ERROR count went 11 -> 0 after 17:30, so no cluster-wide degradation (ev:log-8bb099dc, ev:log-b9141acc)."
+  ],
+  "not_checked": [
+    "flag_history and list_deployments for ad and flagd could not be run \u2014 the run budget for data tools was exhausted, so I could not confirm there was no code deployment of ad or flagd in the 24-72h change window beyond the object_changes/ConfigMap evidence.",
+    "No trace or log read of the fraud-detection service was possible; its 17:37 alert is attributed to the shared flagd/ad path by topology (fraud-detection -> flagd) but its mechanism was not observed directly.",
+    "The exact mechanism inside ad that turned a failed flag evaluation into a closed :8080 listener was not read from ad's own error logs; it is inferred from the ECONNREFUSED caller spans plus ad's 600s status-4 flagd spans.",
+    "The pre-17:47 (17:30-17:37) low-amplitude RequestErrorRate alerts could not be tied to any change in the window; treated as baseline noise by scoping resolution C-9911d2, not proven."
+  ],
+  "open_questions": [],
+  "actions": [
+    {
+      "action": "Immediately disable the adFailure flag for the ad service: set data.demo.flagd.json.flags.adFailure.defaultVariant back to 'off' (or state DISABLED) in ConfigMap flagd-config and confirm ad's gRPC :8080 accepts connections again.",
+      "rationale": "The flag enable at 17:47:32 is the only change in the window and directly targets ad with 'Fail ad service'.",
+      "fact_ids": [
+        "F-4322fe"
+      ]
+    },
+    {
+      "action": "After rolling the flag back, recycle the ad deployment so the crashed/hung flag-evaluation client is replaced, then watch Pod/ad memory settle and GetAds error rate return to zero.",
+      "rationale": "ion-ad pod was recreated at 17:47 and its SDK hung on flagd:8013, so a clean pod is needed after the flag flips back.",
+      "fact_ids": [
+        "F-d94b48",
+        "F-86f9fb"
+      ]
+    },
+    {
+      "action": "Require a change-review/approval gate on ConfigMap flagd-config fault-injection flags (adFailure, and peers of the same family) so they cannot be enabled to 100% in production outside an experiment window.",
+      "rationale": "A single ConfigMap edit at 17:47:32 took out a tier-2 dependency and raised error rates across three services.",
+      "fact_ids": [
+        "F-4322fe",
+        "F-0c624d"
+      ]
+    },
+    {
+      "action": "Add alerting on ad availability directly (GetAds status 14 / ECONNREFUSED rate and ad readiness) rather than relying on downstream RequestErrorRate thresholds, whose 0.02-level fires preceded the real failure by 17 minutes.",
+      "rationale": "The 17:30-17:37 alerts were low-amplitude and fired before the operative change, delaying attribution.",
+      "fact_ids": [
+        "F-f77d4b",
+        "F-0c624d"
+      ]
+    }
+  ],
+  "missing_evidence": [],
+  "lessons": [
+    {
+      "service": "ad",
+      "lesson": "In this otel-demo stack the adFailure flag in ConfigMap flagd-config is a live fault-injection switch ('Fail ad service'); when ad errors appear, read flagd-config's current and prior versions before assuming a code defect, and check whether ad's flagd:8013 evaluation spans are status 4 DEADLINE_EXCEEDED (~600s) versus callers seeing ECONNREFUSED on ad:8080."
+    },
+    {
+      "service": "flagd",
+      "lesson": "flagd can be fully healthy (flat memory, ~0.002 cores, OFREP HTTP 200 with zero errors) while its gRPC :8013 evaluation stream times out for one consumer; judge flagd by its own USE metrics before calling it an outage, and attribute status-4 spans to the client pod that was recreated."
+    },
+    {
+      "service": "frontend-proxy",
+      "lesson": "RequestErrorRate threshold alerts on frontend-proxy can fire at low amplitude (0.02) well before the operative change; anchor the impact start to the first structural change (ConfigMap/Deployment) plus the first hard error signature rather than to the first alert."
+    }
+  ],
+  "termination_reason": "budget: tool_calls",
+  "termination_checks": {
+    "P>=0.60": true,
+    "margin>=0.25": true,
+    "no_open_blocking_contradictions": true,
+    "no_untested_competitors": true,
+    "critic_approved": true
+  }
+}

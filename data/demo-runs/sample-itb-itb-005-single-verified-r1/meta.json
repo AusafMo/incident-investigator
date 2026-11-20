@@ -1,0 +1,25 @@
+{
+  "run_id": "sample-itb-itb-005-single-verified-r1",
+  "incident_id": "ITB-5",
+  "system": "single-verified",
+  "scenario": "itb-005",
+  "title": "RequestErrorRate on frontend-proxy",
+  "started_at": "2026-11-20T16:19:37.896300+00:00",
+  "llm_mode": "record",
+  "model": "deepseek-v4-1-flash-261017",
+  "llm_thinking": "enabled",
+  "llm_reasoning_effort": "high",
+  "caps": {
+    "rounds": 3,
+    "tool_calls": 60,
+    "tokens": 4000000,
+    "wall_seconds": 3000.0,
+    "web_searches": 0,
+    "extension": false
+  },
+  "git_sha": "9d4ca5d3dca5b774e2ed2a9f358532efeaf27699",
+  "git_dirty": false,
+  "batch": "sample-itb",
+  "concurrency": 16,
+  "repeat": 1
+}

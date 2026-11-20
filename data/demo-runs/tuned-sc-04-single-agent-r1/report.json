@@ -1,0 +1,227 @@
+{
+  "incident_id": "INC-5104",
+  "system": "single-agent",
+  "verdict": "conclusive",
+  "summary": "The mail-relay's upstream SMTP provider started refusing sessions at 11:14 UTC (\"Service not available, closing transmission channel\"), dropping mail-relay's send success ratio from 0.999 to 0.02 and pinning its p99 at ~30s. accounts-api blocks 30s waiting for the verification email, so POST /signup fails (error rate 0.24% -> 34%) and signup-web shows the same failure to new users (0.32% -> 31%). The password-meter deploy (accounts-api v15.5.0) blamed in ticket SUP-7040 is not the cause: it shipped 22h earlier, contains only a password-strength helper, and every error is an email-send timeout.",
+  "root_cause": {
+    "service": "mail-relay",
+    "category": "dependency_outage",
+    "causal_chain": [
+      "Upstream SMTP provider behind mail-relay stops accepting transmissions and answers 'Service not available, closing transmission channel' (first logged 11:14 UTC, 60 such lines 11:14-11:43).",
+      "mail-relay's outbound session waits out the full timeout: smtp_send_success_ratio drops 0.999 -> ~0.02 and latency_p99_ms 400ms -> ~30,000ms, both shifting at 11:14.",
+      "accounts-api's verification-email send blocks for 30s and aborts: 90 'signup <n> failed: timed out sending verification email after 30s' errors from 11:15 to 11:41, p99 300ms -> ~30,233ms at 11:15.",
+      "POST /signup returns errors: accounts-api http_error_rate_pct 0.24% -> 34.0% (baseline 0.2%) from 11:15.",
+      "signup-web surfaces the failure to users: http_error_rate_pct 0.32% -> 31.0% from 11:15; the new-user form spins and then errors.",
+      "accounts-db is not involved: query_latency_p99_ms flat at 4.8-5.2ms throughout, so only the mail branch of the sign-up path failed."
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The upstream SMTP provider that mail-relay hands mail to stopped accepting transmissions (\"Service not available, closing transmission channel\"), so every verification email send hangs until the 30s timeout; accounts-api then fails the sign-up request and signup-web shows the error.",
+      "service": "mail-relay",
+      "category": "dependency_outage",
+      "probability": 0.8477,
+      "status": "active",
+      "supporting": [
+        "ev:cfg-7299479a",
+        "ev:log-adfbd99b",
+        "ev:log-54256016",
+        "ev:met-c7b913f1",
+        "ev:met-95fea372",
+        "ev:met-d8fbb3da",
+        "ev:met-c7bdb2de",
+        "ev:met-be8305f7"
+      ],
+      "contradicting": [
+        "ev:tkt-4e890ef5"
+      ]
+    },
+    {
+      "id": "H3",
+      "statement": "mail-relay's SMTP configuration/credentials (host, port, auth, provider settings) were changed so the relay can no longer authenticate or connect to its upstream provider.",
+      "service": "mail-relay",
+      "category": "config_change",
+      "probability": 0.05,
+      "status": "refuted",
+      "supporting": [
+        "ev:met-95fea372",
+        "ev:met-c7b913f1"
+      ],
+      "contradicting": [
+        "ev:log-adfbd99b"
+      ]
+    },
+    {
+      "id": "H4",
+      "statement": "mail-relay itself is resource-exhausted (connection pool / worker saturation) so outbound sends time out at 30s regardless of the upstream provider.",
+      "service": "mail-relay",
+      "category": "resource_exhaustion",
+      "probability": 0.0244,
+      "status": "refuted",
+      "supporting": [],
+      "contradicting": [
+        "ev:log-adfbd99b",
+        "ev:met-95fea372"
+      ]
+    },
+    {
+      "id": "H2",
+      "statement": "accounts-api v15.5.0 (\"password strength meter\", deployed 2026-10-14 13:20) introduced a code defect on the sign-up path that makes POST /signup fail.",
+      "service": "accounts-api",
+      "category": "bad_deploy",
+      "probability": 0.0056,
+      "status": "refuted",
+      "supporting": [
+        "ev:tkt-4e890ef5"
+      ],
+      "contradicting": [
+        "ev:cfg-7299479a",
+        "ev:dep-ec782086",
+        "ev:log-54256016",
+        "ev:log-adfbd99b",
+        "ev:met-d8fbb3da"
+      ]
+    }
+  ],
+  "unexplained_probability": 0.0722,
+  "facts": [
+    {
+      "id": "F-e710e4",
+      "claim": "mail-relay SMTP send success ratio collapsed at 11:14 UTC from ~0.999 (baseline 0.999) to ~0.02, and its p99 latency jumped from ~400ms (baseline 400ms) to ~30,000ms at the same minute.",
+      "evidence_ids": [
+        "ev:met-c7b913f1",
+        "ev:met-95fea372",
+        "ev:ctx-88356a55"
+      ]
+    },
+    {
+      "id": "F-772ae8",
+      "claim": "mail-relay errored 60 times between 11:14 and 11:43 UTC with the message \"upstream SMTP provider: ... Service not available, closing transmission channel\" (SMTP 421-style refusal); before 11:14 the same window had only a single line at 11:14.",
+      "evidence_ids": [
+        "ev:log-73a6f667",
+        "ev:log-9c2dea4c"
+      ]
+    },
+    {
+      "id": "F-c00340",
+      "claim": "accounts-api logged 90 ERROR lines from 11:15 to 11:41 UTC, all \"signup <n> failed: timed out sending verification email after 30s\", and its http_error_rate_pct shifted at 11:15 from ~0.24 to ~34.01 (baseline 0.2).",
+      "evidence_ids": [
+        "ev:log-54256016",
+        "ev:met-eef7cdcc",
+        "ev:ctx-eed4f64d"
+      ]
+    },
+    {
+      "id": "F-5d7d79",
+      "claim": "signup-web http_error_rate_pct shifted at 11:15 from ~0.32 to ~31.01, i.e. the user-facing symptom is entirely POST /signup failures propagated from accounts-api.",
+      "evidence_ids": [
+        "ev:met-c7bdb2de"
+      ]
+    },
+    {
+      "id": "F-3fa8e9",
+      "claim": "accounts-db query_latency_p99_ms stayed flat at 4.8-5.2ms across 10:15-11:45 UTC, so the sign-up datastore path did not degrade.",
+      "evidence_ids": [
+        "ev:met-be8305f7"
+      ]
+    },
+    {
+      "id": "F-fc507c",
+      "claim": "No deployments, no feature-flag changes and no Kubernetes object spec changes were found for mail-relay, signup-web or any service in the 48h window before the impact; mail-relay had no deployment at all.",
+      "evidence_ids": [
+        "ev:met-3bfa2ec1"
+      ]
+    }
+  ],
+  "inferences": [
+    "The only change in the 48h window touching the sign-up path is accounts-api v15.5.0 (deployed 2026-10-14 13:20-13:30), which changed only src/signup/password.py (a password-strength helper) and contains no change to mail sending, SMTP configuration or signup timeouts; therefore it cannot explain a mail-relay SMTP failure that began 22 hours later.",
+    "The causal chain is mail-relay's upstream SMTP provider refusing/failing transmissions (01:14? no: 11:14) -> mail-relay send success 0.02 and 30s timeouts -> accounts-api verification-email send blocking 30s then failing -> POST /signup returning errors on accounts-api and signup-web. accounts-db is unaffected, so the failure is isolated to the mail dependency, not the whole sign-up transaction."
+  ],
+  "assumptions": [],
+  "contradictions": [
+    {
+      "description": "Ticket SUP-7040 (11:22 UTC) blames the new password-strength meter / password change, while the evidence shows every failure is a 30s timeout sending the verification email via mail-relay and mail-relay's own SMTP success ratio collapsed at 11:14, one minute before the first accounts-api signup error; no account-db or password-path error appears anywhere.",
+      "evidence_ids": [
+        "ev:tkt-4e890ef5",
+        "ev:log-54256016",
+        "ev:log-73a6f667",
+        "ev:met-c7b913f1"
+      ],
+      "status": "one_side_wins",
+      "resolution": "The ticket is a human guess (\"The new password meter broke sign-up?\"); the measurements win: all 90 accounts-api signup errors are 30s verification-email send timeouts, mail-relay's SMTP success ratio collapsed at 11:14 (before accounts-api's first error at 11:15) with an explicit upstream provider refusal, accounts-db stayed flat, and the v15.5.0 diff contains only a password-strength helper, so the password change is coincidental."
+    }
+  ],
+  "ruled_out": [
+    "bad_deploy on accounts-api (H2): v15.5.0 diff v15.4.2..v15.5.0 touches only src/signup/password.py (a strength() helper); rollout succeeded 2026-10-14 13:30, ~22h before impact; no password/validation errors appear - every failure is a 30s verification-email timeout.",
+    "config_change on mail-relay (H3): no object_changes and no flag_history entries in 48h, no deployments of mail-relay at all, and the error is a provider-side session refusal rather than a host/auth/TLS rejection.",
+    "resource_exhaustion on mail-relay (H4): latency sits at a hard ~30s ceiling instead of growing with queue depth, and the relay logs an explicit reply from the remote provider, so sessions are refused remotely, not starved locally.",
+    "accounts-db / datastore cause: query_latency_p99_ms flat at 4.8-5.2ms across the whole window."
+  ],
+  "not_checked": [
+    "search_traces returned NO_DATA for accounts-api (and no error-status spans), so I could not confirm span-level parent/child timing of the mail-relay call; metrics and logs carry the conclusion instead.",
+    "describe_object returned NO_DATA for the mail-relay and accounts-api Deployments and the mail-relay ConfigMap, so current SMTP host/port/timeout/env values on the running pods are unverified.",
+    "The upstream SMTP provider itself is outside the topology (mail-relay has no dependencies listed), so I could not query its status, error rate or quota - the refusal is known only from mail-relay's log line and could not be independently corroborated.",
+    "No dashboard/CEO-level traffic data for signup-web beyond http_error_rate_pct, so I cannot quantify how many new users were lost vs. retried."
+  ],
+  "open_questions": [],
+  "actions": [
+    {
+      "action": "Escalate to the mail provider / platform on-call: confirm the upstream SMTP provider outage or account-level block causing the 421 'Service not available' replies, and fail mail-relay over to the secondary SMTP provider or relay endpoint.",
+      "rationale": "The failing hop is external to mail-relay and the relay's success ratio is 0.02, so only a provider-side fix or failover restores verification email delivery.",
+      "fact_ids": [
+        "F-e710e4",
+        "F-772ae8"
+      ]
+    },
+    {
+      "action": "Mitigate the amplification in accounts-api: make verification-email sending asynchronous/best-effort with a short send timeout so sign-up does not fail or block 30s when mail-relay is degraded, and backfill verification emails from the queue once mail recovers.",
+      "rationale": "accounts-api converts a mail dependency failure into a 30s blocking sign-up failure (p99 = 30,233ms), which turns a mail outage into total sign-up loss.",
+      "fact_ids": [
+        "F-c00340",
+        "F-5d7d79"
+      ]
+    },
+    {
+      "action": "Reply to SUP-7040 and correct the public/internal hypothesis: the password-strength meter (accounts-api v15.5.0) is not implicated; do not roll it back.",
+      "rationale": "The ticket's claim is contradicted by the 30s email-timeout errors, the 11:14 mail-relay shift preceding them, flat accounts-db latency and a password-only diff in v15.5.0.",
+      "fact_ids": [
+        "F-c00340",
+        "F-e710e4",
+        "F-3fa8e9"
+      ]
+    },
+    {
+      "action": "Add an alert on mail-relay smtp_send_success_ratio and on the upstream-SMTP refusal log signature so the mail dependency pages before sign-up error rate climbs.",
+      "rationale": "mail-relay degraded a full minute before accounts-api errors and only the downstream signup_errors_high alert fired, hiding the true origin.",
+      "fact_ids": [
+        "F-e710e4",
+        "F-772ae8",
+        "F-c00340"
+      ]
+    }
+  ],
+  "missing_evidence": [],
+  "lessons": [
+    {
+      "service": "mail-relay",
+      "lesson": "Log signature 'upstream SMTP provider: ... Service not available, closing transmission channel' comes from the remote provider, not the relay; when smtp_send_success_ratio collapses with p99 pinned at the send timeout, look outward before suspecting the relay's own config."
+    },
+    {
+      "service": "accounts-api",
+      "lesson": "Sign-up fails completely whenever verification email is slow: every 'signup failed: timed out sending verification email after 30s' is a synchronous mail call on the request path. Check mail-relay's success ratio first for any POST /signup error spike."
+    },
+    {
+      "service": "signup-web",
+      "lesson": "A ticket blaming the most recent visible change (here the password-strength meter) can be pure coincidence; a deploy 22h before the first error with a password-only diff cannot explain a 1-minute-precise email-timeout failure."
+    }
+  ],
+  "termination_reason": "agent finished",
+  "termination_checks": {
+    "P>=0.60": true,
+    "margin>=0.25": true,
+    "no_open_blocking_contradictions": true,
+    "no_untested_competitors": true,
+    "critic_approved": true
+  }
+}

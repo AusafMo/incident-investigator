@@ -1,0 +1,243 @@
+{
+  "incident_id": "INC-5113",
+  "system": "multi-agent",
+  "verdict": "no_incident",
+  "summary": "Nothing is broken: INC-5113 is an alerting/threshold gap, not a service fault. ledger-api's request_rate stepped 120->900 rps at exactly 2026-11-01T00:00Z and p99 stepped 400->3100 ms near-proportionally (x6.16 load vs x7.75 latency, unsaturated queueing), while http_error_rate_pct stayed at its 0.1% baseline for the whole window \u2014 all inside the runbook's documented month-end-close envelope (00:00 UTC on the 1st, ~45 min, p99 up to 3.5 s, no action needed below 0.5% errors). First action: do not remediate the service \u2014 close/acknowledge INC-5113 as expected month-end load and add a seasonal suppression or seasonalised threshold for the 00:00\u201300:45Z window on the 1st.",
+  "root_cause": null,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "month-end-close (the finance-eng 00:00 UTC on-the-1st close batch, the only consumer calling ledger-api) multiplied its call rate into ledger-api from ~120 to ~900 rps at 2026-11-01T00:00Z; ledger-api's latency rose proportionally (p99 400->3100 ms) while http_error_rate stayed at its 0.1% baseline and p99 stayed inside the runbook's 3.5 s / errors<0.5% month-end envelope, so the midnight step is scheduled demand, not a fault: the p99>2s alert is a threshold artifact of expected month-end load.",
+      "service": "month-end-close",
+      "category": "demand_change",
+      "probability": 0.8459,
+      "status": "active",
+      "supporting": [
+        "ev:alert-e2765b51",
+        "ev:ctx-369ca4fe",
+        "ev:ctx-b9afdccc",
+        "ev:met-4119b1ad",
+        "ev:met-4fa61a47",
+        "ev:met-6dca46c5",
+        "ev:met-4c7bd4b7"
+      ],
+      "contradicting": []
+    },
+    {
+      "id": "H2",
+      "statement": "ledger-api itself hit a capacity limit (worker/connection pool or CPU saturation) at 00:00Z and queued requests, so latency grew because of an exhausted local resource rather than because of matching demand; the mechanism would also be expected to spill into timeouts/errors and to degrade super-linearly with load.",
+      "service": "ledger-api",
+      "category": "resource_exhaustion",
+      "probability": 0.022,
+      "status": "active",
+      "supporting": [
+        "ev:alert-e2765b51"
+      ],
+      "contradicting": [
+        "ev:ctx-369ca4fe",
+        "ev:met-4c7bd4b7",
+        "ev:met-6dca46c5",
+        "ev:met-4119b1ad"
+      ]
+    },
+    {
+      "id": "H3",
+      "statement": "ledger-db \u2014 ledger-api's only dependency and downstream of it in the three-node chain \u2014 was itself saturated or blocked at the midnight boundary (lock waits, checkpoint/rollup/vacuum batch, active-connection exhaustion), so ledger-api requests queued on their database calls; the origin is the database, not the caller or its load.",
+      "service": "ledger-db",
+      "category": "dependency_outage",
+      "probability": 0.0129,
+      "status": "refuted",
+      "supporting": [],
+      "contradicting": [
+        "ev:ctx-369ca4fe",
+        "ev:met-4119b1ad",
+        "ev:met-4fa61a47",
+        "ev:met-4c7bd4b7"
+      ]
+    }
+  ],
+  "unexplained_probability": 0.1192,
+  "facts": [
+    {
+      "id": "F-26fd15",
+      "claim": "Fleet-wide metric scan 23:02Z\u201300:40Z with pivot 00:02Z returned only two moved series, both on ledger-api: latency_p99_ms 490\u21923100 ms (x6.33) and request_rate_rps 146\u2192900 rps (x6.16); no other service's series moved.",
+      "evidence_ids": [
+        "ev:met-4119b1ad"
+      ]
+    },
+    {
+      "id": "F-856035",
+      "claim": "Fleet-wide WARN/ERROR scan over 23:02Z\u201300:40Z returned NO_DATA: no service emitted a WARN or ERROR log line in the window, so the incident is a latency/load shift, not an error burst.",
+      "evidence_ids": [
+        "ev:met-4119b1ad"
+      ]
+    },
+    {
+      "id": "F-16c585",
+      "claim": "ledger-api request_rate_rps shifted at 2026-11-01 00:00Z from ~120 to ~900 rps (min 120, max 900, mean 443, last 900) \u2014 2 minutes BEFORE the 00:02Z impact start and the 00:02Z alert.",
+      "evidence_ids": [
+        "ev:met-4fa61a47",
+        "ev:alert-e2765b51"
+      ]
+    },
+    {
+      "id": "F-c38b09",
+      "claim": "ledger-api latency_p99_ms shifted at 2026-11-01 00:00Z from ~400 to ~3100 ms (7.75x its 400 ms normal baseline), while http_error_rate_pct stayed at 0.085\u20130.1147% (mean 0.0997%), i.e. at its 0.1% normal baseline for the whole window.",
+      "evidence_ids": [
+        "ev:met-6dca46c5",
+        "ev:met-4c7bd4b7",
+        "ev:ctx-369ca4fe"
+      ]
+    },
+    {
+      "id": "F-5a8faf",
+      "claim": "Blast radius is a three-node chain: ledger-api (owner finance-eng, tier 2) calls ledger-db (owner data, tier 2), which has no dependencies; month-end-close (owner finance-eng, tier 3) calls ledger-api. So every write/read to the ledger path and every batch consumer of ledger-api sits inside these three services.",
+      "evidence_ids": [
+        "ev:ctx-b9afdccc"
+      ]
+    },
+    {
+      "id": "F-5e2492",
+      "claim": "Symptom is latency, not errors: ledger_latency_high on ledger-api fired at exactly 2026-11-01T00:02:00Z with p99 > 2s, i.e. the symptom begins on the UTC midnight boundary rather than at an arbitrary point in the hour.",
+      "evidence_ids": [
+        "ev:alert-e2765b51"
+      ]
+    },
+    {
+      "id": "F-b1c54a",
+      "claim": "No production deployment of ledger-api, ledger-db or month-end-close started or completed anywhere in 2026-10-29T00:02:00Z..2026-11-01T00:40:00Z (list_deployments returned NO_DATA for all three), so no code or config rollout can be the pre-00:02Z suspect.",
+      "evidence_ids": [
+        "ev:ctx-b9afdccc"
+      ]
+    },
+    {
+      "id": "F-cf20c4",
+      "claim": "No Kubernetes object spec changed in 2026-10-29T00:02:00Z..2026-11-01T00:40:00Z (object_changes returned NO_DATA for all kinds), so no replica/HPA/resource-limit/selector/quota change is a candidate; a scale-up or HPA action, if any, was not a spec edit.",
+      "evidence_ids": [
+        "ev:alert-e2765b51"
+      ]
+    },
+    {
+      "id": "F-b3e71a",
+      "claim": "No feature-flag change (create/enable/rollout%/disable) occurred in 2026-10-29T00:02:00Z..2026-11-01T00:40:00Z (flag_history returned NO_DATA), so no flag flip can be the cause.",
+      "evidence_ids": [
+        "ev:alert-e2765b51"
+      ]
+    },
+    {
+      "id": "F-cc1517",
+      "claim": "The firing rule was ledger_latency_high with a static p99 > 2s threshold on ledger-api at 2026-11-01T00:02:00Z, which sits below the runbook's own documented month-end envelope of p99 up to 3.5s with errors below 0.5%, so the alert fires on expected month-end load rather than on a service-level breach.",
+      "evidence_ids": [
+        "ev:alert-e2765b51",
+        "ev:ctx-369ca4fe"
+      ]
+    }
+  ],
+  "inferences": [
+    "The added ledger-api latency is explained by load volume alone: request_rate went from ~120 to 900 rps at 00:00Z (x6.16) while p99 went 400->3100 ms (x7.75) \u2014 near-proportional, i.e. an unsaturated queueing step \u2014 and the 780 rps increase into ledger-api has only one possible source in the three-node topology: month-end-close, the sole caller.",
+    "The observed p99 of 3100 ms is NOT a service-level breach in the incident sense: the runbook already expects p99 up to 3.5 s at 00:00 UTC on the 1st for ~45 minutes with errors below 0.5%, and the actual error rate stayed at the 0.1% baseline \u2014 so the 00:02Z alert is a static threshold (p99>2s) firing on documented month-end behaviour.",
+    "No change-type candidate can be the cause and no error burst exists: deploys, k8s object specs and feature flags are all NO_DATA across 2026-10-29T00:02Z..2026-11-01T00:40Z and no service emitted a WARN/ERROR line, leaving only midnight-periodic demand as a mechanism that starts BEFORE the 00:02Z symptom."
+  ],
+  "assumptions": [
+    {
+      "claim": "The load and latency step at 00:00Z is the month-end close batch (runbook: month-end close runs 00:00 UTC on the 1st for ~45 min, p99 up to 3.5s expected and needing no action if errors stay below 0.5%), i.e. expected load rather than a fault.",
+      "how_to_verify": "Query metric request_rate_rps / latency on month-end-close for 2026-10-31T23:30Z\u20132026-11-01T00:40Z and confirm its ramp began at 00:00Z and drove the ledger-api call volume; compare with previous month-end on 2026-10-01."
+    },
+    {
+      "claim": "ledger-db (the only dependency of ledger-api, tier 2, owner data) showed no independent signal break, so the latency is not caused by a database saturation event.",
+      "how_to_verify": "Run list_metrics / query_metric on ledger-db for the window 2026-10-31T23:02Z\u20132026-11-01T00:40Z and check utilisation/saturation/latency series for a step at or before 00:00Z. This was NOT verified \u2014 the tool budget was exhausted before ledger-db could be queried."
+    },
+    {
+      "claim": "The midnight-periodic trigger (month-end-close cron at 00:00/00:02Z, or ledger-db internal rollup/vacuum/checkpoint batch at midnight) is the most probable non-change mechanism, since the symptom starts precisely on the UTC midnight boundary and every deploy/flag/spec-change candidate is absent.",
+      "how_to_verify": "Pull month-end-close job start times for 2026-10-31T23:50Z..2026-11-01T00:10Z and ledger-db DB metrics (active connections, p99 query time, batch/cron job activity, lock waits) across the same window; compare against the 2026-10-31T00:00Z and 2026-10-30T00:00Z midnights as controls to separate a periodic job from a one-off."
+    }
+  ],
+  "contradictions": [
+    {
+      "description": "The alert/incident frames p99 > 2s on ledger-api as an incident (SEV3, declared 00:10Z), but the runbook for the same service says p99 up to 3.5s at 00:00 UTC on the 1st for ~45 min is expected and needs no action if errors stay below 0.5% \u2014 and the observed p99 (3100 ms) and error rate (0.1%) both sit inside that envelope. Reconcile whether INC-5113 is a threshold/alerting gap rather than a service fault.",
+      "evidence_ids": [
+        "ev:alert-e2765b51",
+        "ev:ctx-369ca4fe",
+        "ev:met-6dca46c5",
+        "ev:met-4c7bd4b7"
+      ],
+      "status": "open",
+      "resolution": null
+    }
+  ],
+  "ruled_out": [
+    "dependency_outage on ledger-db (H3, P=0.01): a fleet-wide metric scan across 23:02Z\u201300:40Z with a 00:02Z pivot found only two moved series, both on ledger-api (latency and request rate); no series on ledger-db or any other service moved, and error rate on ledger-api stayed at baseline, so a database saturation that queued ledger-api calls is not supported (ev:met-4119b1ad, ev:met-4c7bd4b7).",
+    "resource_exhaustion on ledger-api (H2, P=0.02): latency grew near-proportionally with load (x7.75 latency for x6.16 request rate) rather than super-linearly, and there was no timeout or error spill (0.1% errors throughout), which is the signature of unsaturated queueing, not an exhausted local pool (ev:met-6dca46c5, ev:met-4fa61a47, ev:met-4c7bd4b7).",
+    "Change-induced regression (deploy, k8s object spec, feature flag) in the 72 h before impact: all three change scans returned NO_DATA, and any change would also have to start before the 00:02Z symptom (F-b1c54a, F-cf20c4, F-b3e71a).",
+    "Error-burst/functional failure: fleet-wide WARN/ERROR scan returned NO_DATA for the window and ledger-api http_error_rate_pct stayed at its 0.1% baseline, so the incident is a load/latency shift only (F-856035, F-c38b09)."
+  ],
+  "not_checked": [
+    "month-end-close's own request_rate_rps / latency series were never queried directly (open question Q-d532c4 / assumption A-38e9cf); the attribution of the +780 rps to that job rests on the topology (it is ledger-api's only caller) plus exact timing, not on its own metrics.",
+    "The two control midnights 2026-10-30T00:00Z and 2026-10-31T00:00Z were not compared, so the monthly (1st-of-month) versus nightly periodicity of the step was not directly demonstrated.",
+    "A dedicated ledger-db saturation query (active connections, p99 query time, lock waits, checkpoint/rollup jobs) was never run; ledger-db is cleared only by the fleet-wide scan finding no moved ledger-db series (assumption A-9b09e5 remains formally unverified).",
+    "Data window ends at 2026-11-01T00:40Z while the month-end close is documented to run ~45 min, so the post-batch return to baseline (~120 rps, ~400 ms) had not yet been observed at report time."
+  ],
+  "open_questions": [
+    "Did month-end-close (or a ledger-db batch/rollup job) start at or just before 2026-11-01T00:02:00Z, and did the same midnight boundary one and two nights earlier (2026-10-31T00:00Z, 2026-10-30T00:00Z) pass without a latency alert? Absence of that comparison is the single gap blocking a periodic-job verdict."
+  ],
+  "actions": [
+    {
+      "action": "Do not roll back or restart anything: acknowledge INC-5113 as expected month-end load, close it as no-incident, and place a temporary silence on ledger_latency_high for ledger-api covering the 00:00\u201300:45Z month-end window on the 1st.",
+      "rationale": "Observed p99 (3100 ms) and error rate (0.1%) are both inside the runbook's documented month-end envelope, so any restart or rollback would only interrupt a working batch.",
+      "fact_ids": [
+        "F-c38b09",
+        "F-5e2492",
+        "F-cc1517"
+      ]
+    },
+    {
+      "action": "After 00:45Z, confirm request_rate_rps falls back toward ~120 rps and latency_p99_ms toward ~400 ms, then treat the step as closed.",
+      "rationale": "The runbook says the close lasts about 45 minutes and the data window ends at 00:40Z, so the expected return to baseline is the one check still outstanding.",
+      "fact_ids": [
+        "F-16c585",
+        "F-c38b09"
+      ]
+    },
+    {
+      "action": "Replace the static ledger_latency_high p99>2s threshold with a seasonalised threshold (or a month-end suppression window) derived from the runbook's 3.5 s / 0.5% error envelope, and link the runbook entry in the alert annotation.",
+      "rationale": "The alert fired at 00:02Z at 3100 ms purely because its fixed threshold is below the documented month-end envelope, so it will page on every 1st of the month until seasonally adjusted.",
+      "fact_ids": [
+        "F-cc1517",
+        "F-c38b09",
+        "F-5e2492"
+      ]
+    },
+    {
+      "action": "Add a control comparison for the month-end job: alert only if p99 exceeds the ~3.5 s envelope OR http_error_rate_pct exceeds 0.5%, and keep a month-over-month comparison of the 00:00Z step against previous month-ends.",
+      "rationale": "Errors and envelope breaches are the discriminating signals for a real deterioration during the close; pure p99 growth at 6x load is expected behaviour, and baseline comparison prevents the same false positive next month.",
+      "fact_ids": [
+        "F-c38b09",
+        "F-26fd15",
+        "F-16c585"
+      ]
+    }
+  ],
+  "missing_evidence": [],
+  "lessons": [
+    {
+      "service": "ledger-api",
+      "lesson": "On the 1st of the month at 00:00Z, check request_rate_rps first: a 6x step with proportional p99 growth and flat http_error_rate_pct is the documented month-end close, not an incident \u2014 latency alone will mislead you."
+    },
+    {
+      "service": "ledger-api",
+      "lesson": "The first thing to compare is p99 against the runbook envelope (3.5 s) and errors against 0.5%; the static ledger_latency_high p99>2s threshold is below the normal month-end envelope and will fire every month."
+    },
+    {
+      "service": "ledger-api",
+      "lesson": "Before chasing a latency step at a round-hour boundary, spend one call on the change scans (deployments, k8s object specs, feature flags); a clean 72 h NO_DATA across all three redirects the investigation from rollback to scheduled demand quickly."
+    }
+  ],
+  "termination_reason": "critic concluded no incident",
+  "termination_checks": {
+    "P>=0.60": true,
+    "margin>=0.25": true,
+    "no_open_blocking_contradictions": false,
+    "no_untested_competitors": true,
+    "critic_approved": false
+  }
+}

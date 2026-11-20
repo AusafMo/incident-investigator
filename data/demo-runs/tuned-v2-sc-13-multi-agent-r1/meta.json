@@ -1,0 +1,10 @@
+{
+  "run_id": "tuned-v2-sc-13-multi-agent-r1",
+  "incident_id": "INC-5113",
+  "system": "multi-agent",
+  "scenario": "sc-13",
+  "title": "Ledger latency alert at midnight",
+  "started_at": "2026-11-20T12:14:53.232708+00:00",
+  "llm_mode": "record",
+  "model": "deepseek-v4-1-flash-261017"
+}

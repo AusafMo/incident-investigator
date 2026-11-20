@@ -1,0 +1,235 @@
+{
+  "incident_id": "INC-6109",
+  "system": "single-agent",
+  "verdict": "conclusive",
+  "summary": "Root cause: metering-api config rollout v9.31.4 (success 21:58 UTC) cut DB_POOL_MAX from 50 to 8; two minutes later (22:00) metering-api p99 jumped from ~135 ms to ~1.0 s with ~9.7% errors, all \"timed out waiting for a connection from the pool\". coupon-engine is a victim, not the cause: its p99 stepped up at 22:02 and its only errors are \"call to metering-api timed out\"; export-engine and email-store fail the same way, in that order. Roll back DB_POOL_MAX to 50.",
+  "root_cause": {
+    "service": "metering-api",
+    "category": "config_change",
+    "causal_chain": [
+      "config-bot rolls out metering-api v9.31.4 at 21:52-21:58, the only change in the diff being DB_POOL_MAX 50 -> 8 in env/production.env",
+      "With 8 connections the pool cannot serve the normal concurrency (~326 rps measured, ~650 rps baseline) while CPU stays low (~32%), so callers queue for a connection instead of a database",
+      "At 22:00 metering-api p99 steps from ~135 ms to ~1011-1038 ms on both pods and 119 'timed out waiting for a connection from the pool' errors accumulate through 22:29",
+      "At 22:01-22:02 metering-api error rate steps from 0.46% to ~9.7%, firing latency_p99_high on coupon-engine and error_rate_elevated on export-engine",
+      "At 22:02 coupon-engine p99 steps from ~285 ms to ~820-845 ms and it logs 22 'call to metering-api timed out'; export-engine logs 40 of the same between 22:01-22:29",
+      "email-store then reports 'request to export-engine failed: upstream returned <n>' (22:03 alert), and backoff noise appears on ledger-worker and auth-gw",
+      "geo-api, coupon-engine's other dependency, shows no latency or error shift at 22:00 \u2014 confirming the damage is confined to the metering-api leg"
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "metering-api config rollout v9.31.4 (finished 21:58) cut DB_POOL_MAX from 50 to 8, exhausting the connection pool at 22:00 and raising metering-api p99 from 135ms to ~1s with ~9.5% errors; coupon-engine and export-engine then time out calling metering-api.",
+      "service": "metering-api",
+      "category": "config_change",
+      "probability": 0.9546,
+      "status": "active",
+      "supporting": [
+        "ev:cfg-0e245a9f",
+        "ev:dep-d95aec2e",
+        "ev:log-892bd032",
+        "ev:log-81e856b2",
+        "ev:log-b0970c6e",
+        "ev:met-031176ae",
+        "ev:met-460f6bd4",
+        "ev:met-b8864e99",
+        "ev:met-ccc3eca0",
+        "ev:met-f92cf1eb",
+        "ev:met-1df8313f"
+      ],
+      "contradicting": []
+    },
+    {
+      "id": "H3",
+      "statement": "The coupon_compact_cards feature flag rollout to 50% on coupon-engine at 20:14 changed the coupon rendering path and caused coupon-engine latency and failures.",
+      "service": "coupon-engine",
+      "category": "feature_flag",
+      "probability": 0.0092,
+      "status": "refuted",
+      "supporting": [],
+      "contradicting": [
+        "ev:flg-c1385a63",
+        "ev:log-81e856b2"
+      ]
+    },
+    {
+      "id": "H4",
+      "statement": "A slow query on table ord_archive in review-engine (a dependency of geo-api, which coupon-engine calls) saturated a shared resource and explains coupon-engine latency.",
+      "service": "review-engine",
+      "category": "code_defect",
+      "probability": 0.0051,
+      "status": "refuted",
+      "supporting": [],
+      "contradicting": [
+        "ev:met-1df8313f",
+        "ev:met-9204ba3c"
+      ]
+    },
+    {
+      "id": "H2",
+      "statement": "coupon-engine's own release v4.35.4 (23:09 queue, success 22:15) introduced a code defect that degraded its p99 latency and error rate.",
+      "service": "coupon-engine",
+      "category": "bad_deploy",
+      "probability": 0.003,
+      "status": "refuted",
+      "supporting": [],
+      "contradicting": [
+        "ev:cfg-fa7dcd32",
+        "ev:dep-973a435f",
+        "ev:met-031176ae"
+      ]
+    }
+  ],
+  "unexplained_probability": 0.0281,
+  "facts": [
+    {
+      "id": "F-561005",
+      "claim": "metering-api p99 latency shifted at exactly 22:00 from ~135 ms to ~1011-1038 ms on both pods (max 1563 ms), making it the first and largest mover.",
+      "evidence_ids": [
+        "ev:met-031176ae"
+      ]
+    },
+    {
+      "id": "F-ecb16f",
+      "claim": "metering-api error rate shifted at 22:01 from 0.46% to ~9.65-9.75% on both pods, and its ERROR logs are 119 lines of exactly \"timed out waiting for a connection from the pool after <n> ms\" spanning 22:00-22:29.",
+      "evidence_ids": [
+        "ev:met-b8864e99",
+        "ev:log-892bd032"
+      ]
+    },
+    {
+      "id": "F-c1f87f",
+      "claim": "metering-api received a config rollout v9.31.4 (previous v9.31.3) created 21:52, in_progress 21:53, success 21:58, i.e. 2 minutes before the latency shift; the diff is a single change DB_POOL_MAX 50 -> 8 in env/production.env.",
+      "evidence_ids": [
+        "ev:dep-d95aec2e",
+        "ev:cfg-0e245a9f"
+      ]
+    },
+    {
+      "id": "F-eca752",
+      "claim": "coupon-engine p99 latency shifted at 22:02 from ~282-288 ms to ~820-845 ms and its ERROR logs are 22 lines of \"call to metering-api timed out\" between 22:03 and 22:27.",
+      "evidence_ids": [
+        "ev:met-460f6bd4",
+        "ev:log-81e856b2"
+      ]
+    },
+    {
+      "id": "F-fc701d",
+      "claim": "export-engine ERROR logs contain 40 \"call to metering-api timed out\" between 22:01 and 22:29 plus 23 backoff messages 21:47-21:50; email-store's post-22:00 errors are \"request to export-engine failed: upstream returned <n>\", i.e. downstream of the same dependency.",
+      "evidence_ids": [
+        "ev:log-b0970c6e",
+        "ev:log-6c036535"
+      ]
+    },
+    {
+      "id": "F-8df703",
+      "claim": "metering-api CPU (mean 31.7%, max ~50%) and request rate (~326 rps, no shift) are normal against baselines of 29.48% and 651 rps, so the latency rise is not caused by load or CPU saturation.",
+      "evidence_ids": [
+        "ev:met-ccc3eca0",
+        "ev:met-f92cf1eb",
+        "ev:ctx-a50f7802"
+      ]
+    },
+    {
+      "id": "F-60bf64",
+      "claim": "The only change touching the failing path in the 24h before impact is the metering-api config rollout; other object changes (dns-core-config 03-24, catalog-svc, object-gw, kafka-bus, HPA tweaks) and the flag rollout coupon_compact_cards (coupon-engine, 20:14, a UI tweak) do not touch callers of metering-api. coupon-engine's own v4.35.4 landed at 22:09, after impact start, and only changes a comment in a health handler.",
+      "evidence_ids": [
+        "ev:cfg-49b864e1",
+        "ev:flg-c1385a63",
+        "ev:dep-973a435f",
+        "ev:cfg-fa7dcd32"
+      ]
+    },
+    {
+      "id": "F-df32a0",
+      "claim": "geo-api, coupon-engine's other dependency, is unaffected: p99 ~350 ms with no shift at 22:00 (it even dropped at 21:06), error rate flat at ~0.09%. It is the comparable NOT-affected path; only the metering-api leg broke.",
+      "evidence_ids": [
+        "ev:met-1df8313f",
+        "ev:met-9204ba3c"
+      ]
+    }
+  ],
+  "inferences": [
+    "The 22:00 step in metering-api latency and pool-timeout errors, two minutes after DB_POOL_MAX was reduced from 50 to 8 with no CPU or demand change, means the small pool could no longer serve ~650 rps-equivalent concurrency: requests waited for a connection instead of a database.",
+    "coupon-engine is a victim, not the origin: its p99 shift (22:02) lags metering-api's (22:00), its errors are metering-api timeouts, and its own deploy landed after impact start."
+  ],
+  "assumptions": [],
+  "contradictions": [
+    {
+      "description": "scan_errors reports review-engine with 51 new WARN/ERROR lines after 22:00 whose most common message is \"slow query <n> ms on table ord_archive\", but query_logs for review-engine across 21:00-22:30 returned 218 lines (ERROR=20, INFO=198) containing no slow-query message, and targeted queries with level=WARN and contains=\"slow query\"/\"ord_archive\" returned NO_DATA. The two sources disagree on whether that mechanism was logged at all.",
+      "evidence_ids": [
+        "ev:log-6c036535",
+        "ev:log-56d15cd5"
+      ],
+      "status": "both_true_scoped",
+      "resolution": "Both are true at different scopes and neither changes the conclusion: the slow-query signal is a weak, unrelated tail on review-engine (a dependency only of geo-api), while geo-api itself shows no latency or error shift at 22:00 (ev:met-1df8313f, ev:met-9204ba3c), so nothing propagated to coupon-engine from that leg; the selective query_logs window/level filtering did not surface those lines, so the mechanism is attested only by scan_errors and is not treated as evidence about the coupon-engine cause."
+    }
+  ],
+  "ruled_out": [
+    "coupon-engine code defect / bad deploy (H2): v4.35.4 was queued 22:09 and succeeded 22:15, after the 22:00 impact start, and its diff only adds a comment to a health handler",
+    "coupon_compact_cards feature flag on coupon-engine (H3): rolled out at 20:14, ~106 minutes before impact, and coupon-engine's failures name metering-api timeouts, not a rendering error",
+    "review-engine slow query on ord_archive propagating via geo-api (H4): geo-api p99 fell at 21:06 and stayed ~350 ms with no shift at 22:00, and its error rate is flat at ~0.09%",
+    "Demand spike / CPU saturation on metering-api: request rate ~326 rps with no shift and CPU mean 31.7% (baseline 29.48%), so the rise is pool wait, not load",
+    "Other infrastructure changes in the 24h window (dns-core-config CACHE_TTL_S, catalog-svc, object-gw, kafka-bus, HPA tweaks): none precede impact on the coupon-engine -> metering-api path"
+  ],
+  "not_checked": [
+    "No pool-level metric (in-use/waited connections) is exposed for metering-api \u2014 only cpu_util_pct, http_error_rate_pct, latency_p99_ms, request_rate_rps \u2014 so pool exhaustion is evidenced by log text plus the config diff, not by a gauge",
+    "search_traces returned NO_DATA for metering-api error spans, so no per-span attribution (caller vs pool wait duration) was available",
+    "describe_object (Deployment/metering-api) returned NO_DATA, so the live env of the running pods could not be read directly; the value 8 rests on the v9.31.4 diff",
+    "review-engine's slow-query signal (seen only in scan_errors) could not be re-read via query_logs and was not pursued because it is off the failing path"
+  ],
+  "open_questions": [],
+  "actions": [
+    {
+      "action": "Roll back the metering-api config change: set DB_POOL_MAX back to 50 (v9.31.4 -> previous v9.31.3 value) and roll the config out to both pods, then confirm 'timed out waiting for a connection from the pool' stops and p99 returns to ~135 ms.",
+      "rationale": "The pool cap of 8 is the direct mechanism; restoring 50 removes the pool wait for every caller at once.",
+      "fact_ids": [
+        "F-c1f87f",
+        "F-ecb16f",
+        "F-561005"
+      ]
+    },
+    {
+      "action": "Before re-attempting any pool tuning, size DB_POOL_MAX against peak concurrency (~650 rps baseline) and add a pool-saturation metric plus a pre-rollout guardrail/alert, since CPU and request-rate metrics stayed normal and did not reveal the problem.",
+      "rationale": "CPU (32%) and RPS (~326) looked healthy while the pool was exhausted, so the existing signals cannot catch a bad pool cap again.",
+      "fact_ids": [
+        "F-8df703",
+        "F-ecb16f"
+      ]
+    },
+    {
+      "action": "Do not roll back coupon-engine v4.35.4 or the coupon_compact_cards flag as an incident response; leave them in place.",
+      "rationale": "Both are refuted as causes: the deploy postdates impact and only edits a comment, and the flag landed 106 minutes before a step change.",
+      "fact_ids": [
+        "F-60bf64"
+      ]
+    },
+    {
+      "action": "Watch coupon-engine, export-engine and email-store for recovery after the rollback to confirm they are purely victims of metering-api.",
+      "rationale": "Their error messages name metering-api as the failing call, so they should recover with it.",
+      "fact_ids": [
+        "F-eca752",
+        "F-fc701d"
+      ]
+    }
+  ],
+  "missing_evidence": [],
+  "lessons": [
+    {
+      "service": "metering-api",
+      "lesson": "Connection-pool caps are latency changes that no RED/USE metric on this service reveals: CPU and RPS stayed normal while p99 went 7x. When p99 steps with flat load, grep the logs for 'timed out waiting for a connection from the pool' and check the last config rollout before assuming an upstream dependency."
+    },
+    {
+      "service": "coupon-engine",
+      "lesson": "coupon-engine latency alerts are frequently downstream: the deciding check is whether coupon-engine's own step (22:02) lags a dependency's step (metering-api 22:00) and whether its errors name that dependency. geo-api is the comparable unaffected sibling to use for IS/IS-NOT."
+    }
+  ],
+  "termination_reason": "agent finished",
+  "termination_checks": {
+    "P>=0.60": true,
+    "margin>=0.25": true,
+    "no_open_blocking_contradictions": true,
+    "no_untested_competitors": true,
+    "critic_approved": true
+  }
+}

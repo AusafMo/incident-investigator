@@ -24,6 +24,8 @@ from incident_investigator.infrastructure.run_store import list_runs, read_event
 
 SCENARIOS = Path("data/scenarios")
 ITBENCH = Path("data/itbench")
+# Recorded runs shipped with the repo, so the site can replay real investigations with no API key.
+DEMO_RUNS = Path("data/demo-runs")
 STATIC = files("incident_investigator.interface.console") / "static"
 # Demo sets. The held-out evaluation worlds (hx-*) are never offered: no one should see them before the final run.
 SETS = (("Synthetic", SCENARIOS, ("sc-", "dev-")), ("ITBench-Lite (real telemetry)", ITBENCH, ("itb-",)))
@@ -146,10 +148,14 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
 
     @app.get("/api/runs")
     async def runs() -> list[dict]:
-        items = list_runs(settings.runs_dir) if settings.runs_dir.exists() else []
+        items = []
+        for root in (settings.runs_dir, DEMO_RUNS):
+            if root.exists():
+                items += [i | {"_root": str(root), "recorded": root == DEMO_RUNS} for i in list_runs(root)]
         for item in items:
-            item["live"] = item["run_id"] in live or not (settings.runs_dir / item["run_id"] / "report.json").exists()
-            report = settings.runs_dir / item["run_id"] / "report.json"
+            root = Path(item.pop("_root"))
+            item["live"] = item["run_id"] in live or not (root / item["run_id"] / "report.json").exists()
+            report = root / item["run_id"] / "report.json"
             if report.exists():
                 r = json.loads(report.read_text())
                 item["verdict"] = r["verdict"]
@@ -231,9 +237,11 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
         return {"run_id": run_id}
 
     def _run_dir(run_id: str) -> Path:
-        run_dir = settings.runs_dir / run_id
-        if not (run_dir / "events.jsonl").exists() or ".." in run_id:
+        if ".." in run_id or "/" in run_id:
             raise HTTPException(404, f"unknown run {run_id}")
-        return run_dir
+        for root in (settings.runs_dir, DEMO_RUNS):
+            if (root / run_id / "events.jsonl").exists():
+                return root / run_id
+        raise HTTPException(404, f"unknown run {run_id}")
 
     return app

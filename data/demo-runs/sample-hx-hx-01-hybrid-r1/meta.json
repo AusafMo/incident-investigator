@@ -1,0 +1,26 @@
+{
+  "run_id": "sample-hx-hx-01-hybrid-r1",
+  "incident_id": "INC-6109",
+  "system": "hybrid",
+  "scenario": "hx-01",
+  "title": "Elevated latency on coupon-engine",
+  "started_at": "2026-11-20T15:25:24.470411+00:00",
+  "llm_mode": "record",
+  "model": "deepseek-v4-1-flash-261017",
+  "llm_thinking": "enabled",
+  "llm_reasoning_effort": "high",
+  "caps": {
+    "rounds": 3,
+    "tool_calls": 60,
+    "tokens": 4000000,
+    "wall_seconds": 3000.0,
+    "web_searches": 0,
+    "extension": false
+  },
+  "git_sha": "9d4ca5d3dca5b774e2ed2a9f358532efeaf27699",
+  "git_dirty": false,
+  "batch": "sample-hx",
+  "concurrency": 16,
+  "repeat": 1,
+  "truth_manifest_sha": "027d7687f1057874bdfd4081f2c992e2ca625ff425fbcbdb4b20b28bd5dfd8c6"
+}

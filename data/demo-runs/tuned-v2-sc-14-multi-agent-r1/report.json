@@ -1,0 +1,416 @@
+{
+  "incident_id": "INC-5114",
+  "system": "multi-agent",
+  "verdict": "inconclusive",
+  "summary": "Something real did break: edge-lb returned 502s on the /cart path for exactly 7 minutes, 19:10-19:16Z, at a flat 140/min (~980 failed requests) from a documented baseline of 0, and it was the only series in the fleet that moved. The most likely mechanism is a transient cart-cache latency/saturation episode, seen only second-hand as cart-api's \"slow cart-cache response 900ms\" WARNs at 19:09Z and 19:11-19:12Z, with edge-lb 502ing on the resulting slow backend responses; the leading rival is an edge-lb upstream/read-timeout or backend-pool change, and a cart-api container failure (pod cart-api-7f9c restarted at 19:11Z) remains live. The investigation cannot be called conclusive because cart-cache emitted nothing observable in any channel, edge-lb's live spec/timeout and its per-backend 502 counts are unreadable in this toolset, and the change-tool calls returned NO_DATA without evidence ids, so the single value that separates the top two theories was never measured \u2014 first action is to roll back the edge-lb config to its last-known-good version if a change is confirmed at 19:0xZ (this fully stops the 502s if the rival is right), then check cart-cache's own saturation while the next occurrence happens.",
+  "root_cause": null,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "cart-cache experienced a transient latency/saturation episode (resource exhaustion at the cache tier) starting ~19:10Z; cart-api's requests to cart-cache became slow (the observed 900ms WARN), cart-api responses to edge-lb exceeded the load balancer's upstream read timeout, and edge-lb returned 502s on /cart until the episode cleared by ~19:45Z.",
+      "service": "cart-cache",
+      "category": "resource_exhaustion",
+      "probability": 0.358,
+      "status": "active",
+      "supporting": [
+        "ev:alert-cb75cb28",
+        "ev:ctx-39e27388",
+        "ev:log-0b795c86",
+        "ev:log-c344ec16",
+        "ev:log-a3829a2d",
+        "ev:met-6b5ef664",
+        "ev:met-f5df0169"
+      ],
+      "contradicting": [
+        "ev:log-2865233d",
+        "ev:met-db534894"
+      ]
+    },
+    {
+      "id": "H2",
+      "statement": "An edge-lb configuration value was changed (e.g. upstream/read timeout lowered or a backend-pool/route setting altered) before 19:10Z, so responses from cart-api that were slightly slow were classified as bad-gateway; this produced the 502 burst at edge-lb with no rise in downstream error volume.",
+      "service": "edge-lb",
+      "category": "config_change",
+      "probability": 0.2875,
+      "status": "active",
+      "supporting": [
+        "ev:alert-cb75cb28",
+        "ev:ctx-39e27388",
+        "ev:ctx-82a9fdf3",
+        "ev:log-a3829a2d",
+        "ev:met-8ee73471",
+        "ev:met-db534894",
+        "ev:met-6b5ef664"
+      ],
+      "contradicting": [
+        "ev:log-0b795c86"
+      ]
+    },
+    {
+      "id": "H4",
+      "statement": "The cart-api container itself failed and stayed unavailable for the duration of the burst: pod cart-api-7f9c restarted at 19:11Z (reason unknown, consistent with an OOMKill or crash), so edge-lb returned 502s on /cart while that backend pod was down, crash-looping or draining from ~19:10Z until it became healthy at 19:17Z \u2014 a container-level failure at cart-api rather than cart-cache latency (H1) or an edge-lb configuration value (H2).",
+      "service": "cart-api",
+      "category": "resource_exhaustion",
+      "probability": 0.1714,
+      "status": "active",
+      "supporting": [
+        "ev:alert-cb75cb28",
+        "ev:log-2865233d",
+        "ev:log-c344ec16",
+        "ev:met-8ee73471"
+      ],
+      "contradicting": [
+        "ev:log-0b795c86",
+        "ev:met-db534894"
+      ]
+    },
+    {
+      "id": "H3",
+      "statement": "A short surge in /cart demand (traffic burst or retry amplification) arriving at edge-lb around 19:10Z saturated cart-api and its cart-cache backend, causing slow responses and 502s that ended when the surge subsided.",
+      "service": "edge-lb",
+      "category": "demand_change",
+      "probability": 0.0643,
+      "status": "refuted",
+      "supporting": [
+        "ev:alert-cb75cb28",
+        "ev:log-0b795c86",
+        "ev:met-6b5ef664"
+      ],
+      "contradicting": [
+        "ev:log-a3829a2d",
+        "ev:met-8ee73471",
+        "ev:met-db534894",
+        "ev:met-f5df0169"
+      ]
+    }
+  ],
+  "unexplained_probability": 0.1189,
+  "facts": [
+    {
+      "id": "F-1c1c80",
+      "claim": "Fleet-wide metric scan 18:10\u201320:00Z with pivot 19:10Z returned exactly one moving series: edge-lb http_502_per_min went from 0 to a mean of 27.22 after 19:10Z (new series movement), against a documented baseline of 0.",
+      "evidence_ids": [
+        "ev:met-f5df0169",
+        "ev:ctx-b3528f16",
+        "ev:met-6b5ef664"
+      ]
+    },
+    {
+      "id": "F-b11528",
+      "claim": "The edge-lb 502 series shows its level shift at 19:10 from ~0 to ~27.22/min, peaking at 140/min and returning to 0 (last value 0) by the end of the window \u2014 i.e. a short burst starting exactly at the declared impact start.",
+      "evidence_ids": [
+        "ev:met-6b5ef664",
+        "ev:alert-cb75cb28"
+      ]
+    },
+    {
+      "id": "F-5fb611",
+      "claim": "Fleet-wide WARN/ERROR scan before/after 19:10Z returned only one service with a changed message set: cart-api at 1 -> 1 lines, the most common after being \"slow cart-cache response 900ms\"; no service showed a rise in error volume and no connection-refused, connection-reset, timeout or TLS error text appeared in the scan.",
+      "evidence_ids": [
+        "ev:log-a3829a2d"
+      ]
+    },
+    {
+      "id": "F-a9b422",
+      "claim": "cart-api exposes no metric series at all (list_metrics returned NO_DATA) and edge-lb exposes exactly one metric (http_502_per_min), so cart-api's request rate, error rate, latency and saturation cannot be quantified from metrics in this dataset, and edge-lb has no measurable request-rate or latency series.",
+      "evidence_ids": [
+        "ev:met-f5df0169"
+      ]
+    },
+    {
+      "id": "F-c93662",
+      "claim": "The cart request path resolved from the topology is edge-lb (tier 0) -> cart-api (commerce, tier 1) -> cart-cache (platform, tier 1); the service named \"cart\" in the alert is cart-api.",
+      "evidence_ids": [
+        "ev:ctx-39e27388",
+        "ev:ctx-3915a746",
+        "ev:alert-cb75cb28"
+      ]
+    },
+    {
+      "id": "F-6be608",
+      "claim": "cart-api had no production deployments at all in 2026-11-08T19:10Z..2026-11-12T02:00Z, i.e. no code rollout started before the 19:10Z symptom on the cart tier-1 service.",
+      "evidence_ids": [
+        "ev:ctx-39e27388"
+      ]
+    },
+    {
+      "id": "F-e7cab6",
+      "claim": "The edge-lb dependency path is edge-lb (tier 0, platform) -> cart-api (tier 1, commerce) -> cart-cache (tier 1, platform), so edge-lb sits directly upstream of cart-api and any edge-lb upstream/read-timeout, backend-pool or route change would touch the failing path.",
+      "evidence_ids": [
+        "ev:ctx-82a9fdf3"
+      ]
+    },
+    {
+      "id": "F-79de45",
+      "claim": "cart-cache's own signals are NO_DATA in every observability channel for 18:10\u201320:00Z: list_metrics returned NO_DATA (no metric series at all, hence no latency/duration, CPU/memory/utilisation, eviction, hit-rate or connection-saturation series to evaluate), query_logs returned NO_DATA (no INFO/WARN/ERROR lines, hence no eviction or timeout text), search_traces returned NO_DATA (no spans) and get_baselines returned NO_DATA (no documented baseline). The fleet-wide metric scan over the same window corroborates this: it contains no cart-cache series at all. IMPORTANT: the NO_DATA responses carried no evidence id, so this is an instrumentation gap, not a measurement showing cart-cache was healthy or clean.",
+      "evidence_ids": [
+        "ev:met-f5df0169"
+      ]
+    },
+    {
+      "id": "F-f329af",
+      "claim": "No request-rate, traffic, throughput or concurrency series exists anywhere on the cart path, so no demand surge at 19:10Z can be measured or excluded: edge-lb exposes exactly one metric (http_502_per_min) and cart-api and cart-cache expose none. H3's demand-surge prediction is therefore UNTESTABLE with this dataset \u2014 the earlier discounting of H3 rests on absence of instrumentation, not on an observed flat request rate.",
+      "evidence_ids": [
+        "ev:met-f5df0169"
+      ]
+    },
+    {
+      "id": "F-8b7146",
+      "claim": "cart-api's logs for 18:10\u201320:00Z contain exactly 3 lines: 2 WARN \"slow cart-cache response 900ms\" spanning 19:09 to 19:12 (the first at 19:09, one minute BEFORE the 19:10Z impact start), and 1 INFO \"pod cart-api-7f9c restarted (reason: unknown)\" at 19:11Z. The slow-cart-cache WARN is the only observation of cart-cache latency in the whole dataset and it is second-hand (cart-api's view of cart-cache), while the pod restart at 19:11Z is a new, previously unrecorded event coincident with the 502 burst.",
+      "evidence_ids": [
+        "ev:log-c344ec16"
+      ]
+    },
+    {
+      "id": "F-00bf30",
+      "claim": "cart-api's 18:10\u201320:00Z log set is exactly 3 lines and level-filtered queries sum to it: 2 WARN \"slow cart-cache response 900ms\" (19:09\u201319:12) and 1 INFO \"pod cart-api-7f9c restarted (reason: unknown)\" at 19:11Z; therefore the fleet scan's \"1 -> 1\" is a WARN/ERROR-only count split at the 19:10 pivot (one WARN at 19:09 before, one WARN at 19:11 after), not a total of 1 and not an undercount.",
+      "evidence_ids": [
+        "ev:log-0b795c86",
+        "ev:log-2865233d",
+        "ev:log-a3829a2d",
+        "ev:log-c344ec16"
+      ]
+    },
+    {
+      "id": "F-0f85ef",
+      "claim": "edge-lb emitted no log lines at all and no spans in 18:10\u201320:00Z (query_logs and search_traces both returned NO_DATA, carrying no evidence id), and the fleet WARN/ERROR scan lists no edge-lb lines; http_502_per_min is edge-lb's only observable, so the log layer structurally cannot show the 502 source at edge-lb.",
+      "evidence_ids": [
+        "ev:log-a3829a2d",
+        "ev:met-6b5ef664",
+        "ev:met-f5df0169"
+      ]
+    },
+    {
+      "id": "F-55f1f5",
+      "claim": "The cart-api pod cart-api-7f9c restart at 19:11Z post-dates the 19:10Z impact start and the first slow-cart-cache WARN at 19:09Z by at least one minute, so it cannot explain the onset of the 502 burst; by event ordering it is a consequence or an unrelated event, at most a contributor to later minutes.",
+      "evidence_ids": [
+        "ev:log-2865233d",
+        "ev:log-0b795c86",
+        "ev:met-6b5ef664",
+        "ev:alert-cb75cb28"
+      ]
+    },
+    {
+      "id": "F-4d56a1",
+      "claim": "edge-lb sits directly upstream of cart-api (edge-lb tier 0 platform -> cart-api tier 1 commerce -> cart-cache tier 1 platform), so any edge-lb upstream/read-timeout, backend-pool or route change would be on the failing /cart path; this was re-confirmed with a citable evidence id in round 3. [ev:ctx-82a9fdf3]",
+      "evidence_ids": [
+        "ev:ctx-82a9fdf3"
+      ]
+    },
+    {
+      "id": "F-3af57f",
+      "claim": "edge-lb http_502_per_min at 1-minute resolution over 19:05-19:50Z is: 19:05-19:09 all 0 (5 samples, min=max=0); 19:10-19:16 all 140 (7 samples, min=max=mean=140); 19:17-19:45 all 0 (29 samples, min=max=0). The three sub-ranges sum to the 41 samples and 980 events of the full window (mean 23.9), so the non-overlapping minute sub-ranges are an exact decomposition of the series.",
+      "evidence_ids": [
+        "ev:met-076b7ebc",
+        "ev:met-db534894",
+        "ev:met-8ee73471",
+        "ev:met-8296a35f"
+      ]
+    },
+    {
+      "id": "F-33f70f",
+      "claim": "The edge-lb 502 burst is a flat 7-minute plateau: first non-zero minute 19:10Z, last non-zero minute 19:16Z, every one of the 7 non-zero minutes at exactly 140/min (zero variance), peak value 140/min shared by all seven minutes 19:10-19:16Z. It is neither spread over 19:10-19:45Z nor confined to the 19:11-19:12Z restart minutes; nothing is elevated after 19:16Z.",
+      "evidence_ids": [
+        "ev:met-db534894",
+        "ev:met-8ee73471",
+        "ev:met-8296a35f"
+      ]
+    },
+    {
+      "id": "F-3441ca",
+      "claim": "All edge-lb http_502_per_min aggregates resolve to the same total of 980 events over different windows (19:10-19:45Z n=36 mean 27.22; 19:05-19:45Z n=41 mean 23.9; 18:10-19:45Z n=96 mean 10.21), and 7 minutes at exactly 140/min equals 980, so every minute outside 19:10-19:16Z is exactly zero; the burst lasted 7 minutes, not 35, and no minute was elevated after 19:16Z.",
+      "evidence_ids": [
+        "ev:met-9b93077e",
+        "ev:met-6b5ef664",
+        "ev:met-8296a35f",
+        "ev:met-db534894",
+        "ev:met-8ee73471"
+      ]
+    },
+    {
+      "id": "F-b70b4f",
+      "claim": "The \"shift at 19:10 from ~0 to ~27.22\" reported for the 18:10-19:45Z window is the summary reporting the mean of the post-pivot portion of the queried window (980/36 = 27.22), not a level change at 19:10Z: a window starting at the burst itself (19:10-19:45Z) reports the real change-point at 19:17Z from ~140 to ~0 with the identical 980-event total.",
+      "evidence_ids": [
+        "ev:met-6b5ef664",
+        "ev:met-9b93077e"
+      ]
+    },
+    {
+      "id": "F-c7b6c9",
+      "claim": "The cart-api pod restart at 19:11Z falls one minute inside a 502 plateau that begins at 19:10Z and holds the identical 140/min through 19:16Z; since the onset and the constant rate both precede and outlast the restart, the restart explains neither the start nor the level of the burst, although it can no longer be excluded on duration grounds now that the true episode is 7 minutes.",
+      "evidence_ids": [
+        "ev:met-db534894",
+        "ev:met-8ee73471",
+        "ev:log-2865233d",
+        "ev:log-0b795c86"
+      ]
+    }
+  ],
+  "inferences": [
+    "The 502 burst is one real, short event rather than noise or a scrape artefact: it shifts at exactly 19:10 from a documented baseline of 0, peaks at 140/min, and returns to 0 within the window, and it is the only series in the entire fleet that moved.",
+    "The failure originates on the cart-cache -> cart-api leg, not in cart-api's or edge-lb's own request handling: cart-api's error volume did not rise (1 -> 1 lines, no connection-refused/reset/timeout/TLS text) while its only changed message reports a slow cart-cache response, so 502s at edge-lb are the boundary symptom of downstream latency rather than an error generated by either service.",
+    "Because cart-api had no deployment in the 72h before impact, a trigger on the commerce side of the path is excluded; anything that changed must have been a runtime condition of a dependency (cart-cache state/load) or an infrastructure/config object on the path, i.e. upstream of cart-api's code.",
+    "The cart-api pod restart at 19:11Z is a second, previously unrecorded 502 mechanism on the failing path (edge-lb sees a dead/unavailable backend pod and returns 502 without any error text at cart-api), but it cannot explain onset: the first slow-cart-cache WARN (19:09Z) and the 502 level shift (19:10Z) both precede the restart, so at most it prolongs the 19:11-19:12Z minutes. Its blade cuts both ways for H1: it is not required by H1 and could independently produce part of the burst.",
+    "The 900ms \"slow cart-cache response\" WARN is the only mechanism-level observation in the whole dataset and it is first-hand timing from cart-api about cart-cache, starting one minute before the impact start (19:09Z vs 19:10Z). That ordering means the downstream slowness was present before the load balancer began returning 502s, so whatever edge-lb did (if anything) was amplifying an already slow backend rather than inventing a fault; H1 explains the pre-onset WARN without an extra assumption, H2 (edge-lb config value) explains only the amplification step.",
+    "The 35-minute, 0\u2192140/min shape of the 502 series (onset 19:10Z, still elevated to 19:45Z, ~950 events) is inconsistent with a single pod restart accounting for the burst: a restart at 19:11Z can only affect the minutes while that pod is down/draining, and cart-api's 502s continue for over half an hour after the only restart observed. This leaves the sustained cart-cache latency episode (H1) as the only mechanism in the data with the right duration, while the restart remains at most a contributor to 19:11-19:12Z.",
+    "The competing mechanisms are now separated only by onset geometry, and H1 and the restart are predicted to diverge by a single 60 s sample: H1 (cart-cache saturation from ~19:09Z, first slow WARN at 19:09Z) predicts the 502 plateau is already at its full level in the first non-zero minute 19:10Z, whereas the pod restart cannot kill in-flight requests before 19:11Z and so predicts a partial or absent 19:10Z sample. The measured series is flat at exactly 140/min across all seven minutes, which is arithmetically consistent with H1 and permissive of a restart effect from 19:11Z, but flatness cannot distinguish them; only a sub-minute breakdown of the 19:10Z value (or edge-lb's per-backend 502 counts) would.",
+    "H1's mechanism lives at cart-cache and cart-cache returned NO_DATA in every observability channel, so the leader can never be confirmed at its origin in this dataset; its only direct evidence is second-hand timing from cart-api (the 900ms WARNs at 19:09Z and 19:11-19:12Z). That makes H1 confirmed-in-mechanism-but-not-in-locus: the latency leg is observed, the exhaustion at cart-cache is inferred, and H2's rival prediction (an unreadable edge-lb timeout value) cannot be tested at all.",
+    "H3 (demand surge) is now refuted on shape rather than on missing instrumentation: a load-driven saturation episode cannot produce a 7-minute plateau of identical 140/min with zero variance followed by an abrupt return to exactly 0 in one minute, and no traffic series exists to argue otherwise. Its earlier survival rested on the untestability noted in F-f329af, which the shape evidence supersedes.",
+    "No change on any node of the cart path is citable as the trigger: cart-api had no deployment in the 72h window, and the edge-lb object/flag/deployment and timeout-spec reads all returned NO_DATA or ERROR without evidence ids. So the leader must be a runtime condition, not a rollout \u2014 which is why a resource-exhaustion theory leads a config_change theory whose central value is unreadable.",
+    "H4 (container-level failure at cart-api) is a genuinely new mechanism that the new per-minute evidence raised, but it cannot own the burst: the plateau is already at its full 140/min in 19:10Z, a full minute before the only restart event observed at 19:11Z, and cart-api was still logging its own cart-cache latency inside the restart minute \u2014 so the restart is better read as a consequence of (or bystander to) the same episode. It stays active at P=0.17 as the leading non-change rival to H1 only because its own initiation time and reason are unknown (restart reason: unknown), not because it fits the onset."
+  ],
+  "assumptions": [
+    {
+      "claim": "cart-cache is the comparable tier-1 service in the same dependency path and is NOT affected: it produced no WARN/ERROR lines before or after 19:10Z in the fleet scan and no metric series of it moved.",
+      "how_to_verify": "Query cart-cache's own metric list and logs for 18:10\u201320:00Z; the fleet scans returned no cart-cache metrics or errors, which is consistent with an unaffected service but could partly reflect sparse instrumentation."
+    },
+    {
+      "claim": "The absence claims (no cart-api deployments, no feature-flag changes, no Kubernetes object changes in the 72h window) rest on NO_DATA tool responses that returned no citable evidence id; they should be re-confirmed by re-running list_deployments/flag_history/object_changes so a proper evidence id exists.",
+      "how_to_verify": "Re-run list_deployments(cart-api), flag_history and object_changes over 2026-11-08T19:10:00Z..2026-11-12T02:00:00Z and capture the returned evidence ids for the empty results."
+    },
+    {
+      "claim": "No edge-lb configuration object, feature flag or deployment changed in 2026-11-08T19:10Z..2026-11-12T02:00Z. This rests on three NO_DATA responses from object_changes, flag_history and list_deployments, which returned no evidence id, so per the task's done criteria the absence is NOT yet citable and must be re-established before it is treated as proof against H2.",
+      "how_to_verify": "Re-run object_changes(2026-11-08T19:10Z..2026-11-12T02:00Z, all kinds and kind=ConfigMap), flag_history(service=edge-lb) and list_deployments(service=edge-lb) in a round with fresh tool budget and capture a returned evidence id for the empty result; also compare_versions of edge-lb's last two versions and describe_object(ConfigMap/Service, edge-lb) to read the live timeout/backend-pool/route spec."
+    },
+    {
+      "claim": "The cart-api pod restart at 19:11Z cannot account for more than a small part of the 502 burst because cart-api serves /cart from more than one replica, so losing pod cart-api-7f9c removes only a fraction of backend capacity.",
+      "how_to_verify": "Read cart-api's Deployment/ReplicaSet spec (describe_object on the cart-api Deployment or object_changes for cart-api in the 72h window) to confirm replica count, and check whether the 502 series is concentrated in 19:11-19:12Z or spread over 19:10-19:45Z."
+    },
+    {
+      "claim": "No numeric value for edge-lb's configured upstream/read timeout, backend-pool membership or route spec exists in this dataset: describe_object returned NO_DATA for edge-lb as ConfigMap, as Service and as Deployment, and object_changes(kind=ConfigMap) failed with ERROR \"kubernetes circuit is open after repeated failures\". None of these responses carried an evidence id, and compare_versions was never reached before the tool budget expired, so the timeout value is UNKNOWN, not absent-and-unchanged.",
+      "how_to_verify": "In a fresh budget, after the kubernetes circuit closes, call describe_object(kind=Service, name=edge-lb), describe_object(kind=Ingress or Gateway/Route, name=edge-lb), describe_object(kind=ConfigMap, name=edge-lb) and describe_object(kind=Deployment, name=edge-lb-<backend>), then compare_versions(service=edge-lb, base=<previous>, head=<last>) and require a returned evidence id for each. If the catalogue has edge-lb only as a service name with no k8s objects behind it, the timeout is unreadable from this toolset and must be read from the load balancer's own API/console."
+    },
+    {
+      "claim": "H1's written statement carries a stale duration clause: it says edge-lb returned 502s \"until the episode cleared by ~19:45Z\", which the per-minute series refutes (0 after 19:16Z). The mechanism is unaffected \u2014 what is stale is only how long it is claimed to have lasted \u2014 so H1 is scored on its mechanism (cart-cache latency -> cart-api slowness -> edge-lb upstream timeout 502s), and its start/stop times should be read as 19:10-19:16Z. The hypothesis statement could not be edited and no fourth active slot was available for a corrected variant.",
+      "how_to_verify": "Re-read the per-minute series ev:met-db534894 (19:10-19:16Z all 140) and ev:met-8ee73471 (19:17-19:45Z all 0); the episode is 7 minutes, not 35."
+    },
+    {
+      "claim": "The edge-lb http_502_per_min values are true per-minute 502 counts emitted by the edge load balancer for the /cart route, so the flat 140/min across 19:10-19:16Z can be read as a genuine 7-minute plateau (~980 failed requests) rather than a storage/reporting artefact of a held rate gauge or a per-scrape count.",
+      "how_to_verify": "Query edge-lb's own request/status metrics (or raw access logs) at sub-minute resolution for 19:08-19:18Z and check whether 502s are uniformly 2.33/s or have a ramp/tail; also confirm the series' unit/labels (per-minute sum vs rate gauge) in the metric catalogue."
+    },
+    {
+      "claim": "The 502s counted by edge-lb in 19:10-19:16Z were produced while waiting on/forwarding to cart-api backends (the cart-cache leg being the suspected latency source), not by a route or health-check misconfiguration that would return 502 for every /cart request regardless of backend behaviour.",
+      "how_to_verify": "Read edge-lb's per-backend/per-upstream 502 breakdown and its live Service/Ingress/ConfigMap spec (describe_object + compare_versions of the last two versions) to confirm backend-pool membership, route and upstream/read timeout values as of 19:09Z."
+    }
+  ],
+  "contradictions": [
+    {
+      "description": "edge-lb reports 27.22 502/min (peak 140) during 19:10-19:45, yet the only error-log line in the fleet is a single constant cart-api WARN that does not increase (1 -> 1) and contains no 5xx, timeout, refused or reset text. Either the 502 source is invisible to logs (edge-lb timeouts of slow-but-successful responses - which favours a single latency episode over an error-generating fault) or the log scan is too sparse to see it. The distinction matters: it is the main lever separating a config/topology fault at edge-lb from a cart-cache latency episode.",
+      "evidence_ids": [
+        "ev:met-6b5ef664",
+        "ev:log-a3829a2d"
+      ],
+      "status": "both_true_scoped",
+      "resolution": "Both are true at different scopes: the 27.22/min (peak 140) 502 count is a real measurement at the edge-lb boundary, while the log scan only covers services that emit logs \u2014 edge-lb produced zero log lines and zero spans in 18:10-20:00Z (query_logs and search_traces NO_DATA, no evidence id) and http_502_per_min is its only observable \u2014 so the log layer's silence about 5xx/timeout text is a coverage gap at edge-lb, not evidence about the 502 mechanism, and it cannot be used to favour a latency episode over an error-generating edge-lb fault."
+    },
+    {
+      "description": "Line counts for cart-api disagree between the fleet error scan and the direct log query over the same window: the fleet scan reports cart-api at 1 -> 1 WARN/ERROR lines with the only message being \"slow cart-cache response 900ms\", whereas a direct query_logs for 18:10\u201320:00Z returns 3 lines \u2014 2 WARN slow-cart-cache plus 1 INFO \"pod cart-api-7f9c restarted (reason: unknown)\" at 19:11Z. Either the fleet scan omits INFO lines and under-counts the WARNs, or the two aggregations use different windows. This matters because the cart-api pod restart at 19:11Z is a candidate cause of the 502 burst that no prior round saw.",
+      "evidence_ids": [
+        "ev:log-a3829a2d",
+        "ev:log-c344ec16"
+      ],
+      "status": "explained",
+      "resolution": "Artefact of filter and bucketing, not of window or under-counting: the fleet scan (ev:log-a3829a2d) counts WARN/ERROR only and splits them before -> after the 19:10 pivot, so its \"1 -> 1\" is one WARN at 19:09 (pre-pivot) plus one WARN at 19:11 (post-pivot), while the direct query returns all levels over the whole window (2 WARN + 1 INFO). A WARN-only query returns exactly those 2 lines (ev:log-0b795c86) and an INFO-only query returns exactly the 1 restart line (ev:log-2865233d), which sum to the 3 lines of ev:log-c344ec16 on the same loki source and same 18:10-20:00Z window."
+    },
+    {
+      "description": "The 1-minute decomposition of the same edge-lb series contradicts the 35-minute aggregate shape used to discount the pod-restart mechanism. The aggregate summary (ev:met-6b5ef664, 18:10-19:45Z) reads as a burst \"still elevated to 19:45Z\" and was used in inference I-b25705 to argue a single pod restart at 19:11Z cannot explain a >30-minute 502 episode, leaving H1's sustained cart-cache latency episode as the only mechanism with the right duration. The per-minute data shows the opposite duration: seven minutes only, 19:10-19:16Z at a flat 140/min, then exactly 0 from 19:17Z to 19:45Z. Two separate discrepancies: (a) duration - 7 minutes, not ~35; (b) shape - a constant 140/min plateau with zero variance, i.e. not a ramp/tail episode, and the level shift is at 19:17Z (140 -> 0), not at 19:10Z at all as the aggregate's \"shift at 19:10 from ~0 to ~27.22\" phrasing implies. Consequence: I-b25705's duration argument is refuted by the finer series, and the 19:11Z pod restart loses its main objection (it coincides with the middle of the 7-minute plateau), so it needs re-evaluation as a candidate rather than a dismissed contributor.",
+      "evidence_ids": [
+        "ev:met-6b5ef664",
+        "ev:met-db534894",
+        "ev:met-8ee73471"
+      ],
+      "status": "one_side_wins",
+      "resolution": "The per-minute series wins on duration; the aggregate's \"still elevated to 19:45Z\" is arithmetically impossible and its \"shift at 19:10 from ~0 to ~27.22\" is an aggregation-semantics artefact. The burst is 7 minutes: 19:10-19:16Z flat at 140/min, then exactly 0 from 19:17Z to 19:45Z. All three aggregates are the SAME 980 events over different windows \u2014 19:10-19:45Z n=36 mean=27.22 (980/36), 19:05-19:45Z n=41 mean=23.9 (980/41), 18:10-19:45Z n=96 mean=10.21 (980/96) \u2014 and 7 x 140 = 980 accounts for all of it, so every minute outside 19:10-19:16Z is exactly zero. The 27.22 is therefore a window-mean (total events divided by the post-pivot minutes of whichever window was queried), not a level: re-querying 19:10-19:45Z reports the true change-point at 19:17Z \"from ~140 to ~0\". Mechanism: the summary tool reports mean-after-pivot as a \"shift\" magnitude at the pivot minute, so a 7-minute burst inside a 35-minute window looks like a sustained 27/min elevated state. Consequence for I-b25705: its duration premise (\"502s continue for over half an hour\") is refuted, so the pod restart at 19:11Z cannot be dismissed on duration grounds; but the restart is NOT resurrected as the cause either \u2014 it lands one minute inside a plateau that starts at 19:10Z (before the restart) and holds the identical 140/min rate through 19:16Z, so neither the onset nor the constant rate is attributable to it.</resolution>\n<parameter name=\"evidence_ids\">[\"ev:met-9b93077e\", \"ev:met-db534894\", \"ev:met-8ee73471\", \"ev:met-6b5ef664\", \"ev:met-8296a35f\", \"ev:log-2865233d\", \"ev:log-0b795c86\"]"
+    }
+  ],
+  "ruled_out": [
+    "Demand surge / traffic burst on /cart (H3): refuted on shape \u2014 a load-driven episode cannot hold the identical 140/min for seven consecutive minutes with zero variance and then fall to exactly 0 in one minute; also no request-rate or concurrency series exists on the cart path, so the series cannot even support a surge (F-33f70f, F-3441ca, F-f329af; ev:met-db534894, ev:met-8ee73471).",
+    "Code rollout / deployment on cart-api as the trigger: cart-api had no production deployment at all in 2026-11-08T19:10Z..2026-11-12T02:00Z, so no code change started before the symptom (F-6be608; ev:ctx-39e27388).",
+    "The 19:11Z pod restart as the cause of the burst (H4's version of it): it post-dates the onset \u2014 the first slow-cart-cache WARN is 19:09Z, the 502 series is already at its full 140/min in the 19:10Z minute and holds that exact rate through 19:16Z, so the restart explains neither the start nor the level; it stays possible only as a contributor to the 19:11-19:12Z minutes (F-55f1f5, F-c7b6c9; ev:log-2865233d, ev:met-db534894).",
+    "Scrape/aggregation artefact as the whole explanation of the burst: the three window aggregates are all the same 980 events (27.22 x 36, 23.9 x 41, 10.21 x 96) and 7 x 140 = 980, so the burst is one real 7-minute event at the edge-lb boundary rather than a 35-minute elevation or a reporting artefact of window length (F-3441ca, F-b70b4f, I-3db230; ev:met-9b93077e, ev:met-6b5ef664, ev:met-8296a35f).",
+    "A 502-generating application fault inside cart-api: cart-api's log volume did not rise (1 -> 1 WARN/ERROR across the 19:10 pivot) and contained no 5xx, timeout, refused or reset text \u2014 only 'slow cart-cache response 900ms' \u2014 so the 502s are a boundary symptom of downstream slowness, not errors raised by cart-api (F-5fb611, F-00bf30; ev:log-a3829a2d, ev:log-c344ec16)."
+  ],
+  "not_checked": [
+    "cart-cache's own telemetry: list_metrics, query_logs, search_traces and get_baselines all returned NO_DATA with no evidence id, so cart-cache CPU/memory, latency, hit rate, evictions and connection-pool saturation were never measured \u2014 the leader's locus is unobserved (F-79de45).",
+    "edge-lb's live spec and last-two-version diff (upstream/read timeout, backend-pool membership, route): describe_object returned NO_DATA for edge-lb as ConfigMap, Service and Deployment, object_changes failed with ERROR 'kubernetes circuit is open after repeated failures', and compare_versions was never reached; all without evidence ids, so the timeout value is UNKNOWN, not shown unchanged (A-3f9fb4).",
+    "Change history on edge-lb and cart-cache in the 72h before impact: object_changes, flag_history and list_deployments returned NO_DATA/ERROR without ids, so the absence of an edge-lb or cart-cache config/flag/rollout change is unverified rather than ruled out (A-293037, A-6d85ab, Q-bc3f41, Q-67e794).",
+    "edge-lb per-backend and per-upstream 502 attribution: not available at all, so the 140/min cannot be split between backend pod cart-api-7f9c and the cart-cache leg; sub-minute resolution of the 19:10Z and 19:16Z samples was likewise unavailable (I-893066).",
+    "The reason for the 19:11Z restart of pod cart-api-7f9c (OOMKilled / crash / eviction / rollout) and cart-api's replica count: both unknown, so H4 could be neither sized nor excluded (Q-40c5f4, A-dbedd2).",
+    "Whether the identical 140/min in all seven minutes is a true per-minute count or a reporting artefact of the http_502_per_min series \u2014 unresolved; recorded as assumption A-82a3ef (Q-e52e46).",
+    "No request-rate, traffic or concurrency series exists anywhere on the cart path, so demand could not be measured in either direction (F-f329af)."
+  ],
+  "open_questions": [
+    "Were there any deployments, feature-flag changes or Kubernetes object changes on edge-lb or cart-cache (the other two nodes of the cart path) in the 72h before 2026-11-11T19:10:00Z? These were NOT checked - the tool budget ran out before those queries ran, so absence of a change on those services is unverified, not ruled out.",
+    "H2 (edge-lb config change) is neither confirmed nor refuted: object_changes, flag_history and list_deployments all returned NO_DATA for edge-lb over the full 72h window (8 queries, including a fleet-wide object_changes and a ConfigMap-kind scan of 18:00-20:00Z on 11-11), but every one of those responses carried no evidence id, so the absence cannot be cited. Was there any edge-lb ConfigMap/Service/Deployment spec edit, flag change or rollout before 19:10Z, or a revert around 19:45Z? Needs a fresh-budget re-query plus describe_object and compare_versions on edge-lb.",
+    "Why did pod cart-api-7f9c restart at 19:11Z (reason: unknown)? A restart one minute into the incident would kill in-flight requests and produce edge-lb 502s independently of any cart-cache latency, which is an alternative the observability data cannot rule out.",
+    "Does cart-cache have a scrape target / log exporter at all, or is this a catalogue-wide instrumentation gap? If the absence of cart-cache telemetry is an instrumentation gap, H1 can never be confirmed or refuted from cart-cache's own signals and only second-hand cart-api observations remain.",
+    "What is edge-lb's configured upstream/read timeout, backend-pool and route spec? Three describe_object reads (ConfigMap, Service, Deployment named edge-lb) all returned NO_DATA without an evidence id and object_changes returned ERROR (kubernetes circuit open), so the requested numeric timeout has no citable evidence id in this investigation. H2 cannot be tested on its central prediction (a lowered/changed timeout) until a spec source returns an id.",
+    "Is the exact 140/min for every minute 19:10-19:16Z a real per-minute 502 count, or an artefact of how this http_502_per_min series is stored/reported at 60 s resolution (e.g. a rate gauge held constant, or a value that is a per-scrape count rather than a true per-minute sum)? A real 502 stream from a load balancer would almost never hold the identical integer for seven consecutive minutes. If it is an artefact, the plateau's true shape (and whether the episode ramps/tails within 19:10-19:16Z) cannot be resolved from this dataset, and all duration-based discrimination between H1/H2/H3 must rest on the log events only (19:09Z and 19:12Z slow-cart-cache WARNs, 19:11Z pod restart)."
+  ],
+  "actions": [
+    {
+      "action": "Confirm whether edge-lb's Service/Ingress/ConfigMap or backend-pool spec changed in 19:00-19:20Z on 2026-11-11; if yes, roll it back to the last-known-good version (restoring the previous upstream/read timeout and backend-pool membership) and watch http_502_per_min until it is flat at 0.",
+      "rationale": "The rival config-change theory predicts a changed timeout/backend value immediately before 19:10Z, and a rollback is the only action that stops the 502s outright if that theory is correct, while being low-risk if it is not.",
+      "fact_ids": [
+        "F-e7cab6",
+        "F-4d56a1",
+        "F-b11528"
+      ]
+    },
+    {
+      "action": "Instrument and alert on cart-cache before the next occurrence: add the missing metric/log/trace series it never emitted (p99 latency, CPU/memory, connection-pool saturation, evictions, hit rate) and page on p99 above ~300ms, since its latency was the earliest signal tonight.",
+      "rationale": "The only mechanism-level observation in the whole dataset was cart-api's second-hand 900ms cart-cache WARN, and cart-cache returned NO_DATA in every channel, so the root cause can never be confirmed at its origin until it is instrumented.",
+      "fact_ids": [
+        "F-79de45",
+        "F-8b7146"
+      ]
+    },
+    {
+      "action": "Record the reason for the 19:11Z restart of pod cart-api-7f9c (kubectl describe pod / previous-container-state: OOMKilled, crash, eviction or rollout) and set a termination-reason alert for it, plus confirm cart-api's replica count.",
+      "rationale": "A container-level failure at cart-api is still a live rival that produces 502s with no error text at cart-api, and its reason is 'unknown', so it can be neither excluded nor sized today.",
+      "fact_ids": [
+        "F-8b7146",
+        "F-c7b6c9",
+        "F-55f1f5"
+      ]
+    },
+    {
+      "action": "Add edge-lb per-backend/per-upstream 502 counts and access logs at sub-minute resolution, and alert on a 502 rate above 0 on /cart within one minute.",
+      "rationale": "http_502_per_min is edge-lb's only observable \u2014 it emits no logs or spans \u2014 so the 502 source (backend pod cart-api-7f9c vs the cart-cache leg vs a route/health-check fault) is currently unattributable.",
+      "fact_ids": [
+        "F-0f85ef",
+        "F-a9b422",
+        "F-33f70f"
+      ]
+    }
+  ],
+  "missing_evidence": [
+    "cart-cache's own metric series for 18:10-20:00Z (response latency/p99, CPU/memory utilisation, connection-pool saturation, evictions, hit rate) or any span or log line emitted BY cart-cache during 19:00-19:20Z, with a citable evidence id \u2014 currently NO_DATA in every channel, so cart-cache saturation is inferred, not measured.",
+    "edge-lb's live spec plus the diff between its last two versions (upstream/read timeout, backend-pool membership, route) with a citable evidence id \u2014 this single value is what separates 'the backend got slow' (H1) from 'the threshold moved' (H2); object_changes/flag_history/list_deployments/describe_object/compare_versions all returned NO_DATA or circuit-open ERROR without ids.",
+    "edge-lb per-backend or per-upstream 502 counts to attribute the 140/min to cart-api pod cart-api-7f9c alone or to the cart-cache leg, plus sub-minute resolution of the 19:10Z and 19:16Z samples to tell an onset before the 19:11Z restart from one caused by it.",
+    "The reason for the 19:11Z cart-api pod restart (OOMKilled / crash / eviction / rollout) and cart-api's replica count \u2014 needed to size H4 and to explain the 19:12-19:16Z 502s that have no accompanying latency WARN.",
+    "Confirmation of whether the identical 140/min in all seven minutes is a true per-minute 502 count or a reporting artefact of the http_502_per_min series."
+  ],
+  "lessons": [
+    {
+      "service": "cart-cache",
+      "lesson": "cart-cache emits no metrics, logs, spans or baselines at all, so any incident on the cart path can only be seen second-hand from cart-api. Instrument its p99 latency, CPU/memory, connection-pool saturation, evictions and hit rate first \u2014 tonight's earliest signal (a 900ms 'slow cart-cache response' WARN at 19:09Z, one minute BEFORE the first 502 minute) was invisible at its origin."
+    },
+    {
+      "service": "edge-lb",
+      "lesson": "http_502_per_min is edge-lb's only observable and it emits no logs or spans. Go to the per-minute series first: the window-aggregate summary reports mean-after-pivot as a 'shift', which made a 7-minute 140/min plateau (19:10-19:16Z, 980 events) look like a 35-minute 27/min elevation. Always re-query the exact burst window before reasoning about duration."
+    },
+    {
+      "service": "cart-api",
+      "lesson": "A pod restart one minute inside an incident window is a trap: check event ordering (first WARN 19:09Z, 502 onset 19:10Z, restart 19:11Z, flat 140/min through 19:16Z) before crediting it, and pull the restart reason (OOMKilled/crash/eviction) in round 1 rather than leaving it 'unknown' to round 3. Also check config/object-change tooling early \u2014 object_changes, flag_history and describe_object returned NO_DATA or circuit-open with no evidence ids, leaving the timeout value unreadable."
+    }
+  ],
+  "termination_reason": "verifier: evidence insufficient",
+  "termination_checks": {
+    "P>=0.60": false,
+    "margin>=0.25": false,
+    "no_open_blocking_contradictions": true,
+    "no_untested_competitors": false,
+    "critic_approved": false
+  }
+}
