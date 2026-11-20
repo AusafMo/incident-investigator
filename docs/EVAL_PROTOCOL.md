@@ -1,5 +1,11 @@
 # Final-run design, pre-registered protocol and data requirements
 
+> **About the review.** The protocol and the final review were written by an AI model (Claude Fable), run as a
+> sub-agent of the coding assistant, not by a person. It is a second model, not an independent party: it had the
+> project's context, designed the protocol, and later reviewed the run it designed. Its numbers can be checked
+> against the committed grade files with `scripts/analyze_final.py`.
+> (Note added after the run.)
+
 Status: pre-registered before any run on the held-out set. Frozen commit: `eval-final-code` = `ab3f229fc9ae3d4142b59da53f34f8ac7e6adaf6` (held-out seed). Answer-sheet manifest hash: `027d7687f1057874bdfd4081f2c992e2ca625ff425fbcbdb4b20b28bd5dfd8c6`. Any deviation after launch is logged in §2.10.
 
 ## 1. Design changes
@@ -167,7 +173,7 @@ LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=r
 LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch final-itb --systems multi-agent,single-agent,single-verified,hybrid --repeats 3 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
 LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch final-sx --scenarios sx-01,sx-02,sx-03,sx-04,sx-05,sx-06,sx-07,sx-08,sx-09,sx-10,sx-11,sx-12,sx-13,sx-14 --systems multi-agent,single-agent,single-verified,hybrid --repeats 3 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
 ```
-- **A7. Sign-off corrections (from the independent review, before launch).**
+- **A7. Sign-off corrections (from the AI review, before launch).**
   1. **Launch environment.** `FIRECRAWL_API_KEY=` has no effect (empty values are ignored), and `--web-searches`
      only sets a budget field that nothing enforces. Web search is turned off by `WEB_SEARCHES_PER_RUN=0` plus an
      LLM-only `.env` (no web key) in the run worktree. `LLM_MODE=record` is set in the environment, because

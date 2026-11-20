@@ -44,7 +44,7 @@ What's inside:
 - **Every claim goes through a tool call.** A fact must cite evidence ids a tool returned in this run.
 - **Confidence is computed, not guessed.** The model labels evidence; a fixed function turns labels into
   probabilities, with a "none of the above" share.
-- **A pre-registered evaluation** on 30 held-out incidents, designed and signed off by an independent reviewer
+- **A pre-registered evaluation** on 30 held-out incidents, designed and reviewed by a second AI model (see [About the review](docs/EVAL_RESULTS.md))
   ([EVAL_RESULTS.md](docs/EVAL_RESULTS.md)).
 
 ## Use
@@ -168,6 +168,3 @@ tests/             mirrors the source layout
 Python libraries are pinned in `pyproject.toml`: `agent-framework-core`, `-openai` and `-a2a` (MAF slim install),
 `a2a-sdk`, `mcp`, `fastapi`, `uvicorn`, `httpx`, `pydantic`, `pydantic-settings`, `slack-sdk`,
 `opentelemetry-sdk`, `tenacity` (retries), `purgatory` (circuit breakers), `pyyaml` (ITBench answer files).
-
-## Built with an AI coding assistant
-

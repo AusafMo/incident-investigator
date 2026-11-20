@@ -1,4 +1,9 @@
-> Independent final review of the pre-registered sample run, by the reviewer who designed the protocol.
+> Final review of the pre-registered sample run, by the AI model that designed the protocol.
+>
+> **About the review.** The protocol and the final review were written by an AI model (Claude Fable), run as a
+> sub-agent of the coding assistant, not by a person. It is a second model, not an independent party: it had the
+> project's context, designed the protocol, and later reviewed the run it designed. Its numbers can be checked
+> against the committed grade files with `scripts/analyze_final.py`.
 
 # Final review: pre-registered sample run (30 held-out worlds × 2 repeats, 240 runs)
 

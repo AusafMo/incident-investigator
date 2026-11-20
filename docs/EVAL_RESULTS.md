@@ -1,6 +1,11 @@
 # Evaluation results
 
-**The result to quote is the pre-registered sample run below.** It was designed by an independent review, frozen
+> **About the review.** The protocol and the final review were written by an AI model (Claude Fable), run as a
+> sub-agent of the coding assistant, not by a person. It is a second model, not an independent party: it had the
+> project's context, designed the protocol, and later reviewed the run it designed. Its numbers can be checked
+> against the committed grade files with `scripts/analyze_final.py`.
+
+**The result to quote is the pre-registered sample run below.** It was designed by that AI model, frozen
 before running, and run on 30 held-out worlds that no system had seen. Rounds 1 and 2 further down are the
 development history that led to it.
 
@@ -55,7 +60,7 @@ committed to as the next step.
 
 ### What it shows
 
-The wording below follows the independent final review ([FINAL_REVIEW.md](./FINAL_REVIEW.md)), which tightened
+The wording below follows the AI final review ([FINAL_REVIEW.md](./FINAL_REVIEW.md)), which tightened
 several of the first draft's claims.
 
 1. **Splitting the investigation produced no detectable gain.** At 95%, strict-accuracy gains above +0.10
@@ -73,7 +78,7 @@ several of the first draft's claims.
    scored 0.62 strict against 0.94 for uncapped ones, partly because the cap hits hard worlds more. Any handicap
    falls on the single-context arms, so multi-agent not winning is robust to it.
 
-**Final assertion (independent review).** On 30 pre-registered, held-out synthetic incident worlds (one model,
+**Final assertion (AI review).** On 30 pre-registered, held-out synthetic incident worlds (one model,
 two repeats), neither adding peers that split the investigation nor adding workers that dig for a single
 investigator detectably improved root-cause accuracy, while cost rose 1.4-2.7× in model calls. Adding only an
 independent verifier cost about 21% more model calls, cost no root-cause accuracy, and had the best point estimates
