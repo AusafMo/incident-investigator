@@ -37,6 +37,69 @@ class StartRun(BaseModel):
     fast: bool = False
 
 
+ARMS = (("single-agent", "Single agent"), ("single-verified", "Single + reviewer"), ("hybrid", "Hybrid"),
+        ("multi-agent", "Multi-agent team"))
+
+
+def summarise_results(batch: Path, itbench_batch: Path) -> dict:
+    """Per-arm accuracy (with a scenario bootstrap CI), accuracy by kind of truth, cost multiples, the pre-registered
+    decisions, and the real-telemetry tallies."""
+    import random
+    import statistics
+
+    if not (batch / "grades.jsonl").exists():
+        return {}
+    rows = [json.loads(line) for line in (batch / "grades.jsonl").read_text().splitlines() if line.strip()]
+    rng, arms = random.Random(7), []
+    base = [r for r in rows if r["system"] == "single-agent"]
+    cost = lambda rs, f: statistics.fmean(f(r) for r in rs)  # noqa: E731
+    for key, label in ARMS:
+        g = [r for r in rows if r["system"] == key]
+        if not g:
+            continue
+        by_scenario: dict[str, list[float]] = {}
+        for r in g:
+            by_scenario.setdefault(r["scenario"], []).append(r["score_strict"])
+        means = [statistics.fmean(v) for v in by_scenario.values()]
+        boots = sorted(statistics.fmean(rng.choices(means, k=len(means))) for _ in range(4000))
+        truth = lambda kind: statistics.fmean(r["score_strict"] for r in g if r["expected_verdict"] == kind)  # noqa: E731
+        wrong = [1.0 if (r["verdict"] == "conclusive" and r["outcome_v2"] != "MATCH" and r["expected_verdict"] == "conclusive")
+                 or r["outcome_v2"] == "FAIL" else 0.0 for r in g]
+        arms.append({
+            "key": key, "label": label, "runs": len(g), "strict": round(statistics.fmean(r["score_strict"] for r in g), 3),
+            "ci": [round(boots[100], 3), round(boots[3899], 3)],
+            "calibrated": round(statistics.fmean(r["score_calibrated"] for r in g), 3),
+            "confident_wrong": round(statistics.fmean(wrong), 3),
+            "by_truth": {k: round(truth(k), 3) for k in ("conclusive", "no_incident", "inconclusive")},
+            "calls_ratio": round(cost(g, lambda r: r["model_calls"]) / cost(base, lambda r: r["model_calls"]), 2),
+            "tokens_ratio": round(cost(g, lambda r: r["input_tokens"] + r["output_tokens"])
+                                  / cost(base, lambda r: r["input_tokens"] + r["output_tokens"]), 2),
+            "output_ratio": round(cost(g, lambda r: r["output_tokens"]) / cost(base, lambda r: r["output_tokens"]), 2),
+            "calls": round(cost(g, lambda r: r["model_calls"]), 1),
+            "capped": sum(r["termination_reason"].startswith("budget") for r in g)})
+    decisions = []
+    analysis = batch / "analysis.json"
+    if analysis.exists():
+        for name, c in json.loads(analysis.read_text())["metrics"].get("score_strict", {}).items():
+            if c["kind"] == "primary":
+                decisions.append({"contrast": name, "estimate": c["estimate"], "ci95": c["ci95"], "decision": c["decision"]})
+    itb = {}
+    grades = itbench_batch / "grades.jsonl"
+    if grades.exists():
+        new = {f"itb-{n:03d}" for n in (2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15)}
+        for line in grades.read_text().splitlines():
+            r = json.loads(line)
+            if r["scenario"] in new:
+                t = itb.setdefault(r["system"], {"scenarios": 0, "strict": 0, "flag_target_strict": 0})
+                target = set(r.get("entities") or []) - {"flagd"}
+                t["scenarios"] += 1
+                t["strict"] += bool(r.get("strict"))
+                t["flag_target_strict"] += bool(r.get("strict")) and r.get("named_service") in target
+    worlds = len({r["scenario"] for r in rows})
+    return {"runs": len(rows), "worlds": worlds, "repeats": len(rows) // max(1, worlds * len(arms)), "arms": arms,
+            "decisions": decisions, "itbench": itb}
+
+
 def scenario_dir(name: str) -> Path | None:
     for _, root, prefixes in SETS:
         if name.startswith(prefixes) and (root / name / "incident.json").exists():
@@ -59,6 +122,13 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
     @app.get("/classic", response_class=HTMLResponse)
     async def classic() -> str:
         return (STATIC / "index.html").read_text()
+
+    @app.get("/api/status")
+    async def status() -> dict:
+        """Whether live investigations can run (an LLM key is set), or the site is replay-only."""
+        live = settings.llm_mode != "replay" and settings.llm_api_key is not None
+        return {"live": live, "model": settings.llm_model, "thinking": settings.llm_thinking,
+                "reason": None if live else "No LLM_API_KEY is set, so the site can replay recorded runs but not start new ones."}
 
     @app.get("/api/scenarios")
     async def scenarios() -> list[dict]:
@@ -120,6 +190,15 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
             raise HTTPException(404, "report not ready")
         return json.loads(path.read_text())
 
+    @app.get("/results", response_class=HTMLResponse)
+    async def results_page() -> str:
+        return (STATIC / "results.html").read_text()
+
+    @app.get("/api/results")
+    async def results() -> dict:
+        """The pre-registered sample run, computed from its committed grade files (never hand-copied numbers)."""
+        return summarise_results(Path("docs/eval/sample-hx"), Path("docs/itbench/sample-itb"))
+
     @app.get("/api/eval")
     async def eval_results() -> dict:
         path = Path("docs/eval/results.json")
@@ -129,6 +208,8 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
     async def start(body: StartRun) -> dict:
         from incident_investigator.application.service import investigate
 
+        if settings.llm_api_key is None and settings.llm_mode != "replay":
+            raise HTTPException(400, "Live investigations need an LLM key: set LLM_API_KEY in .env, then restart.")
         scenario = scenario_dir(body.scenario)
         if scenario is None:
             raise HTTPException(404, f"unknown scenario {body.scenario}")

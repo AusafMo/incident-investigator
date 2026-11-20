@@ -146,6 +146,7 @@ export function apply(s, e) {
       if (p.caps) s.caps = p.caps;
       break;
     case 'llm_usage':
+      s.modelCalls = (s.modelCalls || 0) + 1;
       break;
     case 'slack_posted':
       s.slack.push({ text: p.text, final: p.final, at: e.at });
