@@ -123,10 +123,6 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
     async def index() -> str:
         return (STATIC / "app.html").read_text()
 
-    @app.get("/classic", response_class=HTMLResponse)
-    async def classic() -> str:
-        return (STATIC / "index.html").read_text()
-
     @app.get("/api/status")
     async def status() -> dict:
         """Whether live investigations can run (an LLM key is set), or the site is replay-only."""
