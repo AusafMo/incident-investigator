@@ -46,8 +46,11 @@ def data_tools(ctx: RunContext, agent: str, categories: set[str]) -> list[Callab
 
     if "observability/metrics" in categories:
         async def list_metrics(service: Service) -> str:
-            """List the metric names available for a service."""
-            return _ingest(ctx, agent, await d.metrics.list_metrics(service))
+            """List the metric names available for a service (discovery only; not citable evidence)."""
+            result = await d.metrics.list_metrics(service)
+            ctx.state.usage.tool_calls += 0 if result.cached else 1
+            ctx.budget_event()
+            return result.evidence.summary if result.evidence else result.for_model()
 
         async def query_metric(service: Service, metric: Annotated[str, Field(description="Metric name from list_metrics")],
                                start: Start, end: End) -> str:

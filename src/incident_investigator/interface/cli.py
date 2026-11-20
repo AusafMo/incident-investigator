@@ -33,6 +33,10 @@ def build_parser() -> argparse.ArgumentParser:
     inv.add_argument("--mode", choices=["live", "record", "replay"], help="Override LLM_MODE")
     inv.add_argument("--rounds", type=int, default=3, help="Round cap (multi-agent)")
     inv.add_argument("--tool-calls", type=int, default=40, help="Tool-call cap")
+
+    con = sub.add_parser("console", help="Open the live investigation console in the browser.")
+    con.add_argument("--port", type=int, default=8765)
+    con.add_argument("--no-browser", action="store_true")
     return parser
 
 
@@ -60,6 +64,21 @@ async def _investigate(args) -> None:
     print(f"rounds={usage.rounds} tool_calls={usage.tool_calls} tokens={usage.tokens} wall={usage.wall_seconds:.0f}s")
 
 
+def _console(args) -> None:
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    from incident_investigator.interface.console.app import build_app
+
+    url = f"http://127.0.0.1:{args.port}"
+    print(f"Console at {url} (Ctrl+C to stop)")
+    if not args.no_browser:
+        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    uvicorn.run(build_app(Settings()), host="127.0.0.1", port=args.port, log_level="warning")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -67,5 +86,7 @@ def main(argv: list[str] | None = None) -> None:
     logging.getLogger("agent_framework").setLevel(logging.CRITICAL)
     if args.command == "investigate":
         asyncio.run(_investigate(args))
+    elif args.command == "console":
+        _console(args)
     else:
         parser.print_help()

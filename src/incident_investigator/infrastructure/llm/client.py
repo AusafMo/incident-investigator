@@ -6,6 +6,7 @@ from typing import Any
 from agent_framework.openai import OpenAIChatCompletionClient
 
 from incident_investigator.config import Settings
+from incident_investigator.infrastructure.llm.dsml import DsmlRepair
 from incident_investigator.infrastructure.llm.replay import RecordReplayMiddleware
 
 
@@ -39,7 +40,7 @@ def build_chat_client(
         settings.llm_model,
         api_key=key or "replay-only",
         base_url=settings.llm_base_url,
-        middleware=[replay, *extra_middleware],
+        middleware=[replay, DsmlRepair(), *extra_middleware],
         function_invocation_configuration=function_invocation_config(
             max_function_calls=max_function_calls, max_seconds=max_seconds
         ),
