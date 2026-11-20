@@ -40,6 +40,7 @@ class _Envelope(BaseModel):
     recipient: NonEmpty
     incident_id: NonEmpty
     round: int = Field(default=1, ge=1)
+    task_id: str | None = None
 
 
 class RequestEvidence(_Envelope):
@@ -118,7 +119,8 @@ def dump_intent(intent: Intent) -> bytes:
 def render_intent(intent: Intent) -> str:
     """The prompt the receiving agent sees. Same fields, laid out for a model to read."""
     lines = [f"{intent.performative} from {intent.sender} (incident {intent.incident_id}, round {intent.round})"]
-    for name, value in intent.model_dump(exclude={"performative", "sender", "recipient", "incident_id", "round"}).items():
+    skip = {"performative", "sender", "recipient", "incident_id", "round", "task_id"}
+    for name, value in intent.model_dump(exclude=skip).items():
         if value in (None, "", [], {}):
             continue
         label = name.replace("_", " ").capitalize()

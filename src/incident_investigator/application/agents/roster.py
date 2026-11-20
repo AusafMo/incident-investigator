@@ -1,0 +1,48 @@
+"""The agent roles: what each may query, which state tools it may use, and its instructions."""
+
+from dataclasses import dataclass
+from importlib.resources import files
+
+OBSERVABILITY_DATA = frozenset({"observability/metrics", "observability/logs", "observability/traces",
+                                "knowledge/context", "external/web"})
+CHANGE_DATA = frozenset({"change/deploys", "change/config", "change/flags", "knowledge/context",
+                         "knowledge/incidents", "work/issues"})
+FINDINGS_TOOLS = frozenset({"view_state", "record_fact", "record_assumption", "flag_contradiction",
+                            "add_open_question", "submit_findings"})
+
+
+@dataclass(frozen=True)
+class Role:
+    name: str
+    description: str
+    data: frozenset[str]
+    state: frozenset[str]
+    # MAF's per-request cap on tool calls (agent-level budget).
+    max_function_calls: int
+
+
+ROLES: dict[str, Role] = {r.name: r for r in (
+    Role("orchestrator", "Plans each round and writes the requests specialists work on.",
+         frozenset({"knowledge/context"}), frozenset({"view_state", "submit_plan"}), 8),
+    Role("observability", "Investigates logs, metrics and traces against baselines.",
+         OBSERVABILITY_DATA, FINDINGS_TOOLS, 14),
+    Role("change", "Examines deployments, config changes, feature flags and service dependencies.",
+         CHANGE_DATA, FINDINGS_TOOLS, 14),
+    Role("reconciler", "Works out why seemingly irreconcilable evidence disagrees.",
+         OBSERVABILITY_DATA | CHANGE_DATA,
+         frozenset({"view_state", "record_fact", "flag_contradiction", "resolve_contradiction", "add_open_question",
+                    "submit_findings"}), 14),
+    Role("reasoning", "Develops and compares competing root-cause hypotheses.",
+         frozenset(), frozenset({"view_state", "propose_hypothesis", "label_evidence", "set_hypothesis_status",
+                                 "record_inference", "record_assumption", "flag_contradiction", "submit_ranking"}), 60),
+    Role("critic", "Challenges conclusions and decides whether the evidence is sufficient.",
+         frozenset(), frozenset({"view_state", "add_open_question", "submit_verdict"}), 6),
+    Role("reporter", "Writes the final report and remediation recommendations.",
+         frozenset(), frozenset({"view_state", "record_fact", "record_inference", "record_assumption",
+                                 "submit_report"}), 24),
+)}
+
+
+def instructions(role: str) -> str:
+    prompts = files("incident_investigator.application.prompts")
+    return (prompts / "_common.md").read_text() + "\n" + (prompts / f"{role}.md").read_text()

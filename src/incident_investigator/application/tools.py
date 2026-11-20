@@ -1,0 +1,338 @@
+"""The tools agents call. Data tools query connectors; state tools are the only way to change the ledger.
+
+Every data result's evidence is registered in the ledger (so only real ids can be cited later) and
+counted against the run budget. State tools raise `GateError` on a refused write; MAF hands the
+message back to the model, and the tool-guard middleware caps how often that can repeat.
+"""
+
+from collections.abc import Callable
+from typing import Annotated, Any, Literal
+
+from pydantic import BaseModel, Field, ValidationError
+
+from incident_investigator.application import assessment
+from incident_investigator.application.intent import Approve, Challenge, Inform, ProposeHypotheses
+from incident_investigator.application.run_context import RunContext
+from incident_investigator.domain.events import EventType
+from incident_investigator.domain.evidence import ToolResult
+from incident_investigator.domain.hypotheses import Directness, EvidenceLabel, HypothesisStatus, Relation, Strength
+from incident_investigator.domain.ledger import GateError, ResolutionStatus
+from incident_investigator.domain.taxonomy import FaultCategory
+
+Service = Annotated[str, Field(description="Service name exactly as it appears in the topology, e.g. payments-api")]
+Start = Annotated[str, Field(description="Window start, UTC ISO-8601, e.g. 2026-11-20T09:50:00Z")]
+End = Annotated[str, Field(description="Window end, UTC ISO-8601")]
+EvidenceIds = Annotated[list[str], Field(description="Evidence ids exactly as returned by tools, e.g. ev:met-1a2b3c4d")]
+
+# Names of tools that query data sources (count against the tool-call budget).
+DATA_TOOLS = {"list_metrics", "query_metric", "query_logs", "search_traces", "list_deployments", "compare_versions",
+              "flag_history", "search_tickets", "get_topology", "get_baselines", "similar_incidents", "search_error"}
+
+
+def _ingest(ctx: RunContext, agent: str, result: ToolResult) -> str:
+    if result.evidence is not None:
+        ctx.state.ledger.register_evidence(result.evidence)
+    if not result.cached:
+        ctx.state.usage.tool_calls += 1
+        if result.tool == "search_error":
+            ctx.state.usage.web_searches += 1
+    ctx.budget_event()
+    return result.for_model()
+
+
+def data_tools(ctx: RunContext, agent: str, categories: set[str]) -> list[Callable[..., Any]]:
+    d = ctx.data
+    tools: list[Callable[..., Any]] = []
+
+    if "observability/metrics" in categories:
+        async def list_metrics(service: Service) -> str:
+            """List the metric names available for a service."""
+            return _ingest(ctx, agent, await d.metrics.list_metrics(service))
+
+        async def query_metric(service: Service, metric: Annotated[str, Field(description="Metric name from list_metrics")],
+                               start: Start, end: End) -> str:
+            """One metric for one service over a window: min/max/mean, last value and the largest level shift."""
+            return _ingest(ctx, agent, await d.metrics.query_metric(service, metric, start, end))
+        tools += [list_metrics, query_metric]
+
+    if "observability/logs" in categories:
+        async def query_logs(service: Service, start: Start, end: End,
+                             level: Annotated[str | None, Field(description="ERROR, WARN or INFO; omit for all")] = None,
+                             contains: Annotated[str | None, Field(description="Exact substring to match")] = None) -> str:
+            """Log lines for a service over a window, grouped into repeated messages with counts and time spans."""
+            return _ingest(ctx, agent, await d.logs.query_logs(service, start, end, level=level, contains=contains))
+        tools.append(query_logs)
+
+    if "observability/traces" in categories:
+        async def search_traces(service: Service, start: Start, end: End,
+                                status: Annotated[Literal["ok", "error"] | None, Field(description="Filter by status")] = None) -> str:
+            """Spans for a service: counts, error count, p50/p99 duration, common operations and attributes."""
+            return _ingest(ctx, agent, await d.traces.search_traces(service, start, end, status=status))
+        tools.append(search_traces)
+
+    if "change/deploys" in categories:
+        async def list_deployments(service: Service, start: Start, end: End) -> str:
+            """Production deployments of a service in a window, with status timeline (rollout start vs pipeline completion) and the previous version."""
+            return _ingest(ctx, agent, await d.deploys.list_deployments(service, start, end))
+        tools.append(list_deployments)
+
+    if "change/config" in categories:
+        async def compare_versions(service: Service, base: Annotated[str, Field(description="Older ref, e.g. v1.2.0")],
+                                   head: Annotated[str, Field(description="Newer ref")]) -> str:
+            """Code and config diff between two versions of a service."""
+            return _ingest(ctx, agent, await d.diffs.compare_versions(service, base, head))
+        tools.append(compare_versions)
+
+    if "change/flags" in categories:
+        async def flag_history(start: Start, end: End, service: Service | None = None) -> str:
+            """Feature-flag changes (created, enabled, rollout %, disabled) in a window."""
+            return _ingest(ctx, agent, await d.flags.flag_history(start, end, service=service))
+        tools.append(flag_history)
+
+    if "work/issues" in categories:
+        async def search_tickets(query: Annotated[str, Field(description="Words to search for")], start: Start, end: End) -> str:
+            """Tickets and customer reports matching the words. Reports are claims by people, not measurements."""
+            return _ingest(ctx, agent, await d.tickets.search_tickets(query, start, end))
+        tools.append(search_tickets)
+
+    if "knowledge/context" in categories:
+        async def get_topology(service: Service, depth: Annotated[int, Field(ge=1, le=3)] = 1) -> str:
+            """Services connected to this one (dependencies and dependants), with owners and tiers."""
+            return _ingest(ctx, agent, await d.context.topology(service, depth))
+
+        async def get_baselines(service: Service) -> str:
+            """Normal values of key metrics for a service, its SLO and runbook notes."""
+            return _ingest(ctx, agent, await d.context.baselines(service))
+        tools += [get_topology, get_baselines]
+
+    if "knowledge/incidents" in categories:
+        async def similar_incidents(query: Annotated[str, Field(description="Symptoms to match")], service: Service | None = None) -> str:
+            """Past incidents with similar symptoms. A hint about where to look, never proof of today's cause."""
+            return _ingest(ctx, agent, await d.history.similar_incidents(query, service))
+        tools.append(similar_incidents)
+
+    if "external/web" in categories:
+        async def search_error(error: Annotated[str, Field(description="The exact error text, as logged")],
+                               library: Annotated[str, Field(description="Library or component that raised it")],
+                               resolves: Annotated[str, Field(description="The specific unknown this search resolves")]) -> str:
+            """Web search for an exact error string (issue trackers, docs, changelogs). Only for errors you cannot
+            interpret from general knowledge. Limited to a couple of searches per investigation."""
+            return _ingest(ctx, agent, await d.web.search_error(error, library, resolves))
+        tools.append(search_error)
+    return tools
+
+
+class PlannedRequest(BaseModel):
+    ask: Literal["observability", "change"]
+    question: str = Field(min_length=10, description="One concrete question")
+    discriminates: list[str] = Field(min_length=1, description='Hypothesis ids it separates, or ["survey"]')
+    expected_output: str = Field(min_length=5)
+    done_criteria: str = Field(min_length=5)
+    tool_calls: int = Field(default=6, ge=1, le=12)
+
+
+class ActionInput(BaseModel):
+    action: str = Field(min_length=8, description="What to do, as an instruction")
+    rationale: str = Field(min_length=8, description="Why, in one sentence")
+    fact_ids: list[str] = Field(default_factory=list, description="Facts (F-...) this action rests on")
+
+
+def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable[..., Any]]:
+    """State tools for one agent. `allowed` names the subset this role may use."""
+    st, lg, bus = ctx.state, ctx.state.ledger, ctx.bus
+
+    def written(kind: str, entry: BaseModel) -> None:
+        bus.emit(EventType.LEDGER_WRITTEN, agent=agent, kind=kind, entry=entry.model_dump(mode="json"))
+
+    def scores() -> None:
+        bus.emit(EventType.SCORES_UPDATED, agent=agent, **assessment.scores_payload(st))
+
+    def record_fact(claim: Annotated[str, Field(description="One observed fact, as a full sentence")],
+                    evidence_ids: EvidenceIds) -> str:
+        """Record an observed fact. It must cite evidence ids returned by tools in this investigation."""
+        fact = lg.record_fact(claim, evidence_ids, by=agent, round=st.round)
+        written("fact", fact)
+        return f"recorded {fact.id}"
+
+    def record_inference(claim: Annotated[str, Field(description="A conclusion drawn from recorded facts")],
+                         fact_ids: Annotated[list[str], Field(description="Fact ids (F-...) it follows from")]) -> str:
+        """Record an inference: something not observed directly but concluded from recorded facts."""
+        inf = lg.record_inference(claim, fact_ids, by=agent, round=st.round)
+        written("inference", inf)
+        return f"recorded {inf.id}"
+
+    def record_assumption(claim: Annotated[str, Field(description="Something taken as true without evidence")],
+                          how_to_verify: Annotated[str, Field(description="How someone could check it")]) -> str:
+        """Record an assumption explicitly, so the report separates it from facts."""
+        a = lg.record_assumption(claim, how_to_verify, by=agent, round=st.round)
+        written("assumption", a)
+        return f"recorded {a.id}"
+
+    def flag_contradiction(description: Annotated[str, Field(description="What disagrees with what")],
+                           evidence_ids: Annotated[list[str], Field(description="At least two evidence ids that disagree")],
+                           blocking_for: Annotated[list[str], Field(description="Hypothesis ids this blocks")] = []) -> str:  # noqa: B006
+        """Flag two or more pieces of evidence that seem to disagree, so the reconciler examines them."""
+        c = lg.flag_contradiction(description, evidence_ids, by=agent, round=st.round, blocking_for=blocking_for)
+        written("contradiction", c)
+        return f"flagged {c.id}"
+
+    def resolve_contradiction(contradiction_id: str,
+                              status: Annotated[Literal["explained", "one_side_wins", "both_true_scoped", "unresolved"],
+                                                Field(description="How it resolves")],
+                              resolution: Annotated[str, Field(description="The explanation, as a full sentence")],
+                              evidence_ids: Annotated[list[str], Field(description="Extra evidence ids supporting the resolution")] = [],  # noqa: B006
+                              winner: Annotated[str | None, Field(description="For one_side_wins: the evidence id that is right")] = None) -> str:
+        """Resolve a flagged contradiction: explained (e.g. different event semantics, clock skew), one side wins,
+        both true at different scopes, or unresolved (stays open)."""
+        c = lg.resolve_contradiction(contradiction_id, ResolutionStatus(status), resolution, by=agent,
+                                     evidence_ids=evidence_ids, winner=winner)
+        written("contradiction", c)
+        return f"{c.id} -> {c.status}"
+
+    def add_open_question(question: str, evidence_ids: EvidenceIds = [], blocking: bool = False) -> str:  # noqa: B006
+        """Record a question the evidence cannot answer yet."""
+        q = lg.add_question(question, by=agent, round=st.round, evidence_ids=evidence_ids, blocking=blocking)
+        written("question", q)
+        return f"recorded {q.id}"
+
+    def propose_hypothesis(statement: Annotated[str, Field(description="A specific, testable root-cause claim")],
+                           service: Service,
+                           category: Annotated[FaultCategory, Field(description="Fault category")]) -> str:
+        """Add a competing root-cause hypothesis. Its prior comes from the category, not from you."""
+        h = st.board.propose(statement, service, category, by=agent, round=st.round)
+        bus.emit(EventType.HYPOTHESES_PROPOSED, agent=agent, hypothesis=h.model_dump(mode="json"))
+        scores()
+        return f"proposed {h.id} ({h.family} family)"
+
+    def label_evidence(evidence_id: str, hypothesis_id: str,
+                       relation: Annotated[Literal["supports", "contradicts"], Field(description="Direction")],
+                       directness: Annotated[Literal["direct", "correlated", "temporal"],
+                                             Field(description="direct: shows the mechanism; correlated: co-occurs; temporal: only timing")],
+                       strength: Annotated[Literal["strong", "moderate", "weak"], Field(description="How strongly")],
+                       rationale: Annotated[str, Field(description="One sentence on why")]) -> str:
+        """Label how one piece of evidence bears on one hypothesis. Confidence is computed from these labels.
+        Omit pairs where the evidence is irrelevant."""
+        label = EvidenceLabel(evidence_id=evidence_id, hypothesis_id=hypothesis_id, relation=Relation(relation),
+                              directness=Directness(directness), strength=Strength(strength), rationale=rationale,
+                              labelled_by=agent, round=st.round)
+        st.board.label(label, set(lg.evidence))
+        bus.emit(EventType.EVIDENCE_LABELLED, agent=agent, label=label.model_dump(mode="json"))
+        scores()
+        return f"labelled {evidence_id} {relation} {hypothesis_id}"
+
+    def set_hypothesis_status(hypothesis_id: str, status: Literal["active", "refuted", "merged"],
+                              merged_into: str | None = None) -> str:
+        """Mark a hypothesis refuted (direct evidence against it) or merged into another."""
+        h = st.board.set_status(hypothesis_id, HypothesisStatus(status), merged_into)
+        scores()
+        return f"{h.id} -> {h.status}"
+
+    def view_state() -> str:
+        """The current investigation: evidence, facts, contradictions, hypotheses with computed probabilities."""
+        return assessment.describe_state(st)
+
+    def submit_findings(answer: Annotated[str, Field(description="Direct answer to the question you were asked")],
+                        reasoning: Annotated[str, Field(description="How the evidence leads to the answer")],
+                        verification: Annotated[str, Field(description="What you checked and how; what you could not check")],
+                        evidence_refs: EvidenceIds) -> str:
+        """Finish your task: submit an INFORM answering the request. Call this exactly once, last."""
+        lg._check_evidence(evidence_refs, usable_only=False) if evidence_refs else None
+        inform = _validated(Inform, sender=agent, recipient="orchestrator", incident_id=st.incident.id,
+                            round=max(st.round, 1), answer=answer, reasoning=reasoning, verification=verification,
+                            evidence_refs=evidence_refs)
+        ctx.submissions[ctx.task_for(agent)] = inform
+        bus.emit(EventType.A2A_MESSAGE, agent=agent, direction="reply", intent=inform.model_dump(mode="json"))
+        return "submitted"
+
+    def submit_ranking(note: Annotated[str, Field(description="One or two sentences on the ranking")]) -> str:
+        """Finish your task: submit the ranked hypotheses (ranked by computed probability). Call once, last."""
+        payload = assessment.scores_payload(st)
+        ranked = [r["id"] for r in payload["rows"]]
+        if not ranked:
+            raise GateError("No hypotheses exist yet; propose at least two competing hypotheses first.")
+        msg = _validated(ProposeHypotheses, sender=agent, recipient="critic", incident_id=st.incident.id,
+                         round=max(st.round, 1), ranked=ranked, untested_competitors=payload["untested"], note=note)
+        ctx.submissions[ctx.task_for(agent)] = msg
+        bus.emit(EventType.A2A_MESSAGE, agent=agent, direction="reply", intent=msg.model_dump(mode="json"))
+        return "submitted"
+
+    def submit_verdict(decision: Literal["approve", "challenge"],
+                       target: Annotated[str, Field(description="Hypothesis id the verdict is about")],
+                       gap: Annotated[str | None, Field(description="For challenge: what is missing or wrong")] = None,
+                       question: Annotated[str | None, Field(description="For challenge: the one concrete question to answer next")] = None,
+                       refutes_if: Annotated[str | None, Field(description="For challenge: which answer would refute which hypothesis")] = None,
+                       ask: Annotated[Literal["observability", "change", "reconciler"] | None,
+                                      Field(description="For challenge: which agent should answer")] = None) -> str:
+        """Finish your task: approve the leading hypothesis, or challenge with one targeted request. Call once, last."""
+        common = dict(sender=agent, recipient="orchestrator", incident_id=st.incident.id, round=max(st.round, 1))
+        if decision == "approve":
+            checks = assessment.check(st).checks | {"critic_approved": True}
+            failing = [k for k, v in checks.items() if not v]
+            if failing:
+                raise GateError(f"Cannot approve: these checks fail: {', '.join(failing)}. Challenge instead.")
+            msg = _validated(Approve, target=target, checks=checks, **common)
+        else:
+            if ask is None:
+                raise GateError("A challenge must say which agent should answer (ask).")
+            msg = _validated(Challenge, target=target, gap=gap or "", question=question or "",
+                             refutes_if=refutes_if or "", **common)
+            msg = msg.model_copy(update={"recipient": ask})
+        ctx.submissions[ctx.task_for(agent)] = msg
+        bus.emit(EventType.CRITIC_VERDICT, agent=agent, decision=decision, intent=msg.model_dump(mode="json"))
+        return "submitted"
+
+    def submit_report(summary: Annotated[str, Field(description="Two or three sentences for an on-call engineer")],
+                      verdict: Literal["conclusive", "inconclusive", "no_incident"],
+                      causal_chain: Annotated[list[str], Field(description="Cause to effect, one step per item")] = [],  # noqa: B006
+                      actions: list[ActionInput] = [],  # noqa: B006
+                      missing_evidence: Annotated[list[str], Field(description="Evidence that would decide it (required if inconclusive)")] = [],  # noqa: B006
+                      ruled_out: Annotated[list[str], Field(description="Explanations ruled out, with why")] = [],  # noqa: B006
+                      not_checked: Annotated[list[str], Field(description="Things you could not check")] = []) -> str:  # noqa: B006
+        """Finish the investigation: submit the report narrative. Hypotheses, facts and probabilities are taken from
+        the shared state automatically. Call once, last."""
+        if verdict == "inconclusive" and not missing_evidence:
+            raise GateError("An inconclusive report must list the missing evidence that would decide it.")
+        if verdict == "conclusive" and not causal_chain:
+            raise GateError("A conclusive report needs a causal chain from root cause to symptom.")
+        for a in actions:
+            unknown = [f for f in a.fact_ids if f not in lg.facts]
+            if unknown:
+                raise GateError(f"Action cites unknown facts: {', '.join(unknown)}.")
+        ctx.submissions[ctx.task_for(agent)] = {
+            "summary": summary, "verdict": verdict, "causal_chain": causal_chain,
+            "actions": [a.model_dump() for a in actions], "missing_evidence": missing_evidence,
+            "ruled_out": ruled_out, "not_checked": not_checked,
+        }
+        return "submitted"
+
+    def submit_plan(requests: Annotated[list[PlannedRequest], Field(description="At most one per specialist")]) -> str:
+        """Finish planning: submit this round's requests. They run in parallel. Call once, last."""
+        asks = [r.ask for r in requests]
+        if not requests:
+            raise GateError("A plan needs at least one request.")
+        if len(asks) != len(set(asks)):
+            raise GateError("At most one request per specialist per round; merge related questions.")
+        known = set(st.board.hypotheses) | {"survey"}
+        unknown = sorted({d for r in requests for d in r.discriminates} - known)
+        if unknown:
+            raise GateError(f"Unknown hypothesis ids in discriminates: {', '.join(unknown)}. Known: "
+                            f"{', '.join(sorted(known))}.")
+        ctx.submissions[ctx.task_for(agent)] = [r.model_dump() for r in requests]
+        return "submitted"
+
+    available = {f.__name__: f for f in (
+        record_fact, record_inference, record_assumption, flag_contradiction, resolve_contradiction, add_open_question,
+        propose_hypothesis, label_evidence, set_hypothesis_status, view_state, submit_findings, submit_ranking,
+        submit_verdict, submit_report, submit_plan)}
+    unknown = allowed - set(available)
+    if unknown:
+        raise ValueError(f"unknown state tools: {unknown}")
+    return [available[name] for name in available if name in allowed]
+
+
+def _validated(model: type[BaseModel], **fields: Any) -> Any:
+    try:
+        return model(**fields)
+    except ValidationError as exc:
+        problems = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors())
+        raise GateError(f"Message rejected by the intent schema: {problems}") from exc

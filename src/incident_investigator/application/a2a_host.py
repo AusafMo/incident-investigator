@@ -17,7 +17,7 @@ from a2a.server.events import EventQueue
 from a2a.server.request_handlers import DefaultRequestHandler
 from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
 from a2a.server.tasks import InMemoryTaskStore, TaskUpdater
-from a2a.types import AgentCapabilities, AgentCard, AgentExtension, AgentInterface, AgentSkill, Part
+from a2a.types import AgentCapabilities, AgentCard, AgentExtension, AgentInterface, AgentSkill, Part, Task, TaskState
 from agent_framework import Content, Message, SupportsAgentRun
 from agent_framework.a2a import A2AAgent, A2AExecutor
 from starlette.applications import Starlette
@@ -148,3 +148,14 @@ def intent_message(intent: Intent) -> Message:
 
 def intent_json(intent: Intent) -> dict:
     return json.loads(dump_intent(intent))
+
+
+def task_outcome(response) -> tuple[str, str]:
+    """The A2A task's final state name and its status message text, read from a MAF agent response."""
+    raw = response.raw_representation
+    tasks = [t for t in (raw if isinstance(raw, list) else [raw]) if isinstance(t, Task)]
+    if not tasks:
+        return "unknown", ""
+    status = tasks[-1].status
+    text = " ".join(p.text for p in status.message.parts if p.text) if status.HasField("message") else ""
+    return TaskState.Name(status.state), text

@@ -1,0 +1,74 @@
+"""Everything one investigation run shares: state, data plane, event bus and agent submissions."""
+
+import asyncio
+import time
+from collections.abc import Callable
+from contextvars import ContextVar
+from dataclasses import dataclass, field
+from typing import Any
+
+from incident_investigator.config import Settings
+from incident_investigator.domain.events import Event, EventType
+from incident_investigator.domain.graph import InvestigationState
+from incident_investigator.infrastructure.connectors.registry import DataPlane
+
+Sink = Callable[[Event], None]
+
+# The agent whose work is executing, so events from shared components are attributed correctly.
+current_agent: ContextVar[str | None] = ContextVar("current_agent", default=None)
+
+
+class EventBus:
+    """Ordered, append-only event log with live subscribers (the console) and sinks (the run log)."""
+
+    def __init__(self, run_id: str, sinks: list[Sink] | None = None) -> None:
+        self.run_id = run_id
+        self.events: list[Event] = []
+        self.sinks = list(sinks or [])
+        self._subscribers: list[asyncio.Queue[Event | None]] = []
+
+    def emit(self, type: EventType | str, *, agent: str | None = None, **payload: Any) -> Event:
+        event = Event(run_id=self.run_id, seq=len(self.events), type=EventType(type),
+                      agent=agent or current_agent.get(), payload=payload)
+        self.events.append(event)
+        for sink in self.sinks:
+            sink(event)
+        for queue in self._subscribers:
+            queue.put_nowait(event)
+        return event
+
+    def subscribe(self) -> asyncio.Queue[Event | None]:
+        queue: asyncio.Queue[Event | None] = asyncio.Queue()
+        for event in self.events:
+            queue.put_nowait(event)
+        self._subscribers.append(queue)
+        return queue
+
+    def close(self) -> None:
+        for queue in self._subscribers:
+            queue.put_nowait(None)
+
+
+@dataclass
+class RunContext:
+    run_id: str
+    system: str
+    state: InvestigationState
+    data: DataPlane
+    bus: EventBus
+    settings: Settings
+    # agent name -> id of the task it is working on (one task per agent at a time)
+    current_task: dict[str, str] = field(default_factory=dict)
+    # task id -> what the agent submitted through its submit tool
+    submissions: dict[str, Any] = field(default_factory=dict)
+    started: float = field(default_factory=time.monotonic)
+
+    def tick_wall(self) -> None:
+        self.state.usage.wall_seconds = time.monotonic() - self.started
+
+    def budget_event(self) -> None:
+        self.tick_wall()
+        self.bus.emit(EventType.BUDGET_TICK, usage=self.state.usage.model_dump(), caps=self.state.caps.model_dump())
+
+    def task_for(self, agent: str) -> str:
+        return self.current_task.get(agent, f"adhoc-{agent}")

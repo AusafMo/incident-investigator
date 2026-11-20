@@ -93,6 +93,23 @@ def prometheus_app(world: World) -> FastAPI:
             body["warnings"] = sorted(set(warnings))
         return body
 
+    @app.get("/api/v1/series")
+    async def series(request: Request):
+        matches = request.query_params.getlist("match[]")
+        out = []
+        for match in matches:
+            m = _SELECTOR.fullmatch(match)
+            if not m:
+                return _bad(f"unsupported match: {match}")
+            try:
+                labels = _matchers(m.group(2))
+            except ValueError as exc:
+                return _bad(str(exc))
+            for s in world.series:
+                if (m.group(1) in (None, s.metric)) and all(s.labels.get(k) == v for k, v in labels.items()):
+                    out.append({"__name__": s.metric, **s.labels})
+        return {"status": "success", "data": out}
+
     return app
 
 

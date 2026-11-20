@@ -1,0 +1,78 @@
+"""Agent middleware (MAF's official extension points): budgets, the gate's retry cap, usage and events."""
+
+from collections import Counter
+from collections.abc import Awaitable, Callable
+
+from agent_framework import ChatContext, ChatMiddleware, FunctionInvocationContext, FunctionMiddleware
+
+from incident_investigator.application.run_context import RunContext, current_agent
+from incident_investigator.application.tools import DATA_TOOLS
+from incident_investigator.domain.events import EventType
+from incident_investigator.domain.ledger import GateError
+
+GATE_RETRIES = 2
+
+
+class ToolGuard(FunctionMiddleware):
+    """Per-agent guard around every tool call.
+
+    - Data tools stop once the run budget or the task's own tool budget is spent.
+    - A refused ledger write goes back to the model as an error, at most `GATE_RETRIES` times per
+      tool per task; after that the model is told to move on instead of looping.
+    """
+
+    def __init__(self, ctx: RunContext, agent: str) -> None:
+        self.ctx = ctx
+        self.agent = agent
+        self.refusals: Counter[tuple[str, str]] = Counter()
+        self.task_calls: Counter[str] = Counter()
+        self.task_budget: dict[str, int] = {}
+
+    async def process(self, context: FunctionInvocationContext, call_next: Callable[[], Awaitable[None]]) -> None:
+        name = context.function.name
+        task = self.ctx.task_for(self.agent)
+        token = current_agent.set(self.agent)
+        try:
+            if name in DATA_TOOLS:
+                self.ctx.tick_wall()
+                spent = self.ctx.state.usage.exceeded(self.ctx.state.caps)
+                over_task = self.task_calls[task] >= self.task_budget.get(task, 10**6)
+                if spent or over_task:
+                    why = f"run budget exhausted ({spent})" if spent else "this task's tool budget is used up"
+                    context.result = f"Not run: {why}. Record what you have and submit your findings now."
+                    return
+                self.task_calls[task] += 1
+            try:
+                await call_next()
+            except GateError as exc:
+                self.refusals[(task, name)] += 1
+                self.ctx.bus.emit(EventType.LEDGER_REJECTED, agent=self.agent, tool=name, reason=str(exc),
+                                  attempt=self.refusals[(task, name)])
+                if self.refusals[(task, name)] > GATE_RETRIES:
+                    context.result = (f"Refused again: {exc} Stop retrying {name} for this claim; "
+                                      f"continue with what you can support.")
+                    return
+                raise
+        finally:
+            current_agent.reset(token)
+
+
+class UsageTracker(ChatMiddleware):
+    """Counts tokens against the run budget and emits one usage event per model call."""
+
+    def __init__(self, ctx: RunContext, agent: str) -> None:
+        self.ctx = ctx
+        self.agent = agent
+
+    async def process(self, context: ChatContext, call_next: Callable[[], Awaitable[None]]) -> None:
+        token = current_agent.set(self.agent)
+        try:
+            await call_next()
+        finally:
+            current_agent.reset(token)
+        usage = getattr(context.result, "usage_details", None) or {}
+        prompt = int(usage.get("input_token_count") or 0)
+        completion = int(usage.get("output_token_count") or 0)
+        self.ctx.state.usage.tokens += prompt + completion
+        self.ctx.bus.emit(EventType.LLM_USAGE, agent=self.agent, input_tokens=prompt, output_tokens=completion,
+                          cached_tokens=int(usage.get("cache_read_input_token_count") or 0))

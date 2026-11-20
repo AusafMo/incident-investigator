@@ -62,3 +62,16 @@ class PrometheusConnector(Connector):
                                  records=records, completeness=Completeness.PARTIAL if partial else Completeness.COMPLETE)
 
         return await self.run("query_metric", args, fetch)
+
+    async def list_metrics(self, service: str) -> ToolResult:
+        args = {"service": service}
+
+        async def fetch() -> Evidence | None:
+            body, _ = await self.get_json("list_metrics", "/api/v1/series", {"match[]": f'{{service="{service}"}}'})
+            names = sorted({s["__name__"] for s in body.get("data", [])})
+            if not names:
+                return None
+            return self.evidence(query={"series": service}, summary=f"metrics for {service}: " + ", ".join(names),
+                                 records=names)
+
+        return await self.run("list_metrics", args, fetch)

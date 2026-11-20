@@ -34,6 +34,8 @@ class GitHubDeploymentsConnector(Connector):
             deployments, _ = await self.get_json("list_deployments", f"/repos/{repo}/deployments",
                                                  {"environment": "production", "per_page": 50})
             t0, t1 = _dt(start), _dt(end)
+            ordered = sorted(deployments, key=lambda d: d["created_at"])
+            previous = {d["id"]: (ordered[i - 1]["ref"] if i else None) for i, d in enumerate(ordered)}
             in_window = [d for d in deployments if t0 <= _dt(d["created_at"]) <= t1]
             if not in_window:
                 return None
@@ -42,7 +44,8 @@ class GitHubDeploymentsConnector(Connector):
                 statuses, _ = await self.get_json("list_deployments", f"/repos/{repo}/deployments/{d['id']}/statuses")
                 timeline = ", ".join(f"{s['state']} {hhmm(_dt(s['created_at']))}"
                                      for s in sorted(statuses, key=lambda s: s["created_at"]))
-                lines.append(f"{d['ref']} ({d['sha'][:7]}) created {hhmm(_dt(d['created_at']))} by "
+                prev = f", previous {previous[d['id']]}" if previous.get(d["id"]) else ""
+                lines.append(f"{d['ref']} ({d['sha'][:7]}{prev}) created {hhmm(_dt(d['created_at']))} by "
                              f"{d['creator']['login']}: {timeline}. {d['description']}".strip())
                 records.append({**d, "statuses": statuses})
             return self.evidence(query=args, summary="\n".join(lines), records=records)
