@@ -285,6 +285,9 @@ class World:
                 msg = template.format(dep=rng.choice(self.deps[svc] or self.infra), n=rng.randint(200, 2400),
                                       key=rng.choice(["sess", "cat", "usr", "ord"]))
                 self.s.log(svc, level, msg, sorted(at + rng.uniform(0, 3) for _ in range(size)))
+        while len(s.rows["logs"]) < 21_000:  # the protocol's floor of 20k lines, with margin: more access logs
+            svc = rng.choice(self.services)
+            s.log(svc, "INFO", f"GET /v1/{svc.split('-')[0]}/health 200", sorted(rng.uniform(START, END) for _ in range(200)))
         for svc in rng.sample(self.services, int(len(self.services) * 0.45)):
             for m in range(START, END, 3):
                 target = rng.choice(self.deps[svc] or self.infra)
