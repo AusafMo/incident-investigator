@@ -29,7 +29,10 @@ async def test_console_api(tmp_path):
         stream = await client.get("/api/runs/r1/stream")
         scenarios = (await client.get("/api/scenarios")).json()
         missing = await client.get("/api/runs/nope/events")
-    assert "Investigation Console" in page.text
+        others = [await client.get(u) for u in ("/drawing", "/classic", "/static/core.js", "/static/icons/prometheus.svg")]
+    assert "<title>Incident Investigator</title>" in page.text
+    assert all(r.status_code == 200 for r in others)
+    assert not any(s["name"].startswith("hx-") for s in scenarios)  # held-out worlds are never offered
     assert runs[0]["run_id"] == "r1" and runs[0]["verdict"] == "inconclusive"
     assert [e["type"] for e in events] == ["run_started", "phase_changed", "run_terminated"]
     assert stream.text.count("event: event") == 3 and "event: end" in stream.text
