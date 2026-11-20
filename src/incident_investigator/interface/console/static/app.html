@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Incident Investigator</title>
+<meta name="description" content="Watch AI agents investigate a production incident live, from first alert to root cause.">
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/" aria-label="Incident Investigator home">
+    <img src="/static/mark.svg" alt="" width="22" height="22"><span>Incident Investigator</span>
+  </a>
+  <form class="controls" id="run-form">
+    <label class="field case">
+      <span class="sr-only">Incident</span>
+      <select id="case" aria-label="Incident to investigate"></select>
+    </label>
+    <div class="segmented" role="radiogroup" aria-label="Architecture" id="arms"></div>
+    <label class="toggle" title="Thinking off: about twice as fast, for live demos">
+      <input type="checkbox" id="fast"> <span>Fast</span>
+    </label>
+    <button class="primary" id="go" type="submit">Investigate</button>
+  </form>
+  <div class="tail">
+    <label class="field replay">
+      <span class="sr-only">Replay a past run</span>
+      <select id="replay" aria-label="Replay a past run"><option value="">Replay a past run</option></select>
+    </label>
+    <label class="field speed" title="Replay speed">
+      <span class="sr-only">Replay speed</span>
+      <select id="speed" aria-label="Replay speed">
+        <option value="4">4×</option><option value="12" selected>12×</option><option value="40">40×</option><option value="200">200×</option>
+      </select>
+    </label>
+    <a class="ghost" href="/drawing" id="drawing-link">Drawing view</a>
+    <button class="ghost icon" id="theme" type="button" aria-label="Switch theme">◐</button>
+  </div>
+</header>
+
+<main>
+  <section class="case-strip" aria-live="polite">
+    <div class="incident" id="incident">
+      <p class="empty-hint">Pick an incident and press Investigate. The agents query real connectors against the incident's
+        telemetry, and every step appears here as it happens.</p>
+    </div>
+    <div class="progress">
+      <ol class="phases" id="phases" aria-label="Investigation phase"></ol>
+      <div class="meters" id="meters"></div>
+    </div>
+  </section>
+
+  <section class="stage">
+    <figure class="graph panel" aria-label="Agents and data sources">
+      <div class="panel-head">
+        <h2>Agents and sources</h2>
+        <span class="status" id="live" aria-live="polite">Idle</span>
+      </div>
+      <svg id="graph" viewBox="0 0 960 540" role="img" aria-labelledby="graph-desc">
+        <desc id="graph-desc">Agents as nodes; data sources around them. Lines light up when an agent queries a source or
+          sends another agent a message.</desc>
+      </svg>
+      <figcaption class="legend">
+        <span><i class="dot query"></i>Query</span><span><i class="dot ok"></i>Data returned</span>
+        <span><i class="dot fail"></i>Failed</span><span><i class="dot empty"></i>No data</span><span><i class="dot msg"></i>Agent message</span>
+      </figcaption>
+    </figure>
+
+    <aside class="board panel" aria-label="Hypotheses">
+      <div class="panel-head">
+        <h2>Theories</h2>
+        <span class="gate" title="A theory is concluded at P ≥ 0.60 with a margin of 0.25 and the verifier's approval">gate 0.60</span>
+      </div>
+      <ol class="hypotheses" id="hypotheses"><li class="placeholder">Theories appear once the reasoning starts.</li></ol>
+      <div class="verdict" id="verdict" hidden></div>
+    </aside>
+  </section>
+
+  <section class="lower">
+    <div class="panel feed">
+      <div class="tabs" role="tablist" aria-label="Activity">
+        <button role="tab" aria-selected="true" data-tab="tools">Tool calls <b id="n-tools">0</b></button>
+        <button role="tab" aria-selected="false" data-tab="messages">Messages <b id="n-messages">0</b></button>
+        <button role="tab" aria-selected="false" data-tab="ledger">Evidence ledger <b id="n-ledger">0</b></button>
+      </div>
+      <ol class="rows" id="feed" aria-live="off"></ol>
+    </div>
+    <article class="panel report" id="report" aria-live="polite">
+      <div class="panel-head"><h2>Report</h2><span class="status" id="report-state">Waiting</span></div>
+      <div class="report-body" id="report-body"><p class="muted">The report is written when the investigation stops: a
+        root cause with its causal chain, or an honest "inconclusive" listing the evidence that would decide it.</p></div>
+    </article>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Seven A2A agents on Microsoft Agent Framework, with a deterministic evidence gate.</span>
+  <a href="/classic">Classic console</a>
+</footer>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

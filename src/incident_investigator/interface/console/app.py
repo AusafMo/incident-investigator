@@ -12,6 +12,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel
 
@@ -22,12 +23,25 @@ from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.infrastructure.run_store import list_runs, read_events
 
 SCENARIOS = Path("data/scenarios")
+ITBENCH = Path("data/itbench")
+STATIC = files("incident_investigator.interface.console") / "static"
+# Demo sets. The held-out evaluation worlds (hx-*) are never offered: no one should see them before the final run.
+SETS = (("Synthetic", SCENARIOS, ("sc-", "dev-")), ("ITBench-Lite (real telemetry)", ITBENCH, ("itb-",)))
 
 
 class StartRun(BaseModel):
     scenario: str
     system: SystemName = "multi-agent"
     rounds: int = 3
+    # Thinking off: answers in about half the time, for live demos. Evaluations always run with thinking on.
+    fast: bool = False
+
+
+def scenario_dir(name: str) -> Path | None:
+    for _, root, prefixes in SETS:
+        if name.startswith(prefixes) and (root / name / "incident.json").exists():
+            return root / name
+    return None
 
 
 def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0) -> FastAPI:
@@ -36,16 +50,32 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
     live: dict[str, EventBus] = {}
     tasks: dict[str, asyncio.Task] = {}
 
+    app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
+
     @app.get("/", response_class=HTMLResponse)
     async def index() -> str:
-        return (files("incident_investigator.interface.console") / "static" / "index.html").read_text()
+        return (STATIC / "app.html").read_text()
+
+    @app.get("/drawing", response_class=HTMLResponse)
+    async def drawing() -> str:
+        return (STATIC / "drawing.html").read_text()
+
+    @app.get("/classic", response_class=HTMLResponse)
+    async def classic() -> str:
+        return (STATIC / "index.html").read_text()
 
     @app.get("/api/scenarios")
     async def scenarios() -> list[dict]:
         out = []
-        for d in sorted(p for p in SCENARIOS.iterdir() if (p / "incident.json").exists()):
-            inc = json.loads((d / "incident.json").read_text())
-            out.append({"name": d.name, "incident_id": inc["id"], "title": inc["title"], "severity": inc["severity"]})
+        for label, root, prefixes in SETS:
+            if not root.exists():
+                continue
+            for d in sorted(p for p in root.iterdir() if p.name.startswith(prefixes) and (p / "incident.json").exists()):
+                inc = json.loads((d / "incident.json").read_text())
+                out.append({"name": d.name, "set": label, "incident_id": inc["id"], "title": inc["title"],
+                            "severity": inc["severity"], "description": inc.get("description", ""),
+                            "services": inc.get("affected_services", []),
+                            "impact_started_at": inc.get("impact_started_at")})
         return out
 
     @app.get("/api/runs")
@@ -103,8 +133,8 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
     async def start(body: StartRun) -> dict:
         from incident_investigator.application.service import investigate
 
-        scenario = SCENARIOS / body.scenario
-        if not (scenario / "incident.json").exists():
+        scenario = scenario_dir(body.scenario)
+        if scenario is None:
             raise HTTPException(404, f"unknown scenario {body.scenario}")
         incident_id = json.loads((scenario / "incident.json").read_text())["id"]
         run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{incident_id}-{body.system}"
@@ -113,7 +143,8 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
 
         async def go() -> None:
             try:
-                await investigate(scenario, settings, system=body.system, caps=BudgetCaps(rounds=body.rounds),
+                run_settings = settings.model_copy(update={"llm_thinking": "disabled"}) if body.fast else settings
+                await investigate(scenario, run_settings, system=body.system, caps=BudgetCaps(rounds=body.rounds),
                                   run_id=run_id, bus=bus, runner=runner_for(body.system))
             finally:
                 bus.close()
