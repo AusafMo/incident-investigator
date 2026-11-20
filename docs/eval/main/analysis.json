@@ -1,0 +1,62 @@
+{
+  "batch": "main",
+  "runs": 84,
+  "arms": [
+    "multi-agent",
+    "single-agent"
+  ],
+  "delta": 0.15,
+  "alpha": 0.05,
+  "metrics": {
+    "score_strict": {
+      "multi-agent - single-agent": {
+        "kind": "primary",
+        "n": 14,
+        "estimate": 0.0,
+        "ci95": [
+          -0.2380952380952381,
+          0.2380952380952381
+        ],
+        "ci90": [
+          -0.1904761904761905,
+          0.1904761904761905
+        ],
+        "p": 1.0,
+        "p_holm": 1.0,
+        "decision": "inconclusive"
+      }
+    },
+    "score": {
+      "multi-agent - single-agent": {
+        "kind": "primary",
+        "n": 14,
+        "estimate": -0.0238,
+        "ci95": [
+          -0.17857142857142858,
+          0.11904761904761907
+        ],
+        "ci90": [
+          -0.1547619047619048,
+          0.09523809523809525
+        ],
+        "p": 0.84375,
+        "p_holm": 0.84375,
+        "decision": "inconclusive"
+      }
+    }
+  },
+  "cost": {
+    "multi-agent": {
+      "tokens": [
+        2.408952685644149,
+        2.126649969091685,
+        2.680074967119948
+      ],
+      "model_calls": [
+        3.492047713717694,
+        3.179591836734694,
+        3.739217652958877
+      ]
+    }
+  }
+}
