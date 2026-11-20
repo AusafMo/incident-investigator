@@ -1,0 +1,22 @@
+{
+  "run_id": "20261120T191319-INC-5105-multi-agent",
+  "incident_id": "INC-5105",
+  "system": "multi-agent",
+  "scenario": "sc-05",
+  "title": "Image uploads failing intermittently",
+  "started_at": "2026-11-20T19:13:19.603187+00:00",
+  "llm_mode": "live",
+  "model": "deepseek-v4-1-flash-261017",
+  "llm_thinking": "disabled",
+  "llm_reasoning_effort": "provider default",
+  "caps": {
+    "rounds": 3,
+    "tool_calls": 40,
+    "tokens": 800000,
+    "wall_seconds": 600.0,
+    "web_searches": 2,
+    "extension": false
+  },
+  "git_sha": "f2a590e14f20f8c4d7bd7995e612e31fcfa48e5f",
+  "git_dirty": false
+}

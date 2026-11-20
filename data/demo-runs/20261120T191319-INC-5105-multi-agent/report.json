@@ -1,0 +1,263 @@
+{
+  "incident_id": "INC-5105",
+  "system": "multi-agent",
+  "verdict": "conclusive",
+  "summary": "Image uploads fail because image-resizer is OOMKilled: a step change in upload size (p99 6.1 -> 46MB, 7.5x, 37 logged \"resizing upload size=46MB format=png\" from 02:17) drove its memory from a 55% baseline to 100% against its unchanged 2Gi limit, giving 6 container restarts in 10 minutes; each restart resets in-flight connections so media-api returns \"upstream image-resizer reset connection\" and its http_error_rate_pct jumps 0.33% -> 31% (about 155x the 0.2% normal). No deploy, flag flip or object change preceded the symptom, so this is a demand/capacity failure, not a regression. First action: raise image-resizer's memory limit (and add headroom/HPA on memory) or shed/size-limit the large PNGs at media-api to stop the OOMKill loop and clear the derived media-api errors.",
+  "root_cause": {
+    "service": "image-resizer",
+    "category": "demand_change",
+    "causal_chain": [
+      "Upload traffic changes: clients send much larger PNGs, taking image-resizer request_size_p99_mb from a 4MB baseline (6.1MB just before the pivot) to 46MB, ~7.5x.",
+      "image-resizer logs 37 'resizing upload size=46MB format=png' lines starting 02:17 UTC, before the impact start, confirming the larger payloads reach the resize path.",
+      "Resizing those 46MB PNGs pushes image-resizer memory_used_pct from ~55.6% to a 100% peak (last 98%) because the 2Gi limit is unchanged (no object change in 72h).",
+      "The 2Gi limit is exceeded, so the container is OOMKilled 6 times between 02:20 and 02:35 (baseline restarts_per_10m 0); the resizer_restarts alert fires at 02:22.",
+      "Each restart drops in-flight work, so media-api (downstream caller) logs 38 'upstream image-resizer reset connection' errors from 02:20 to 02:34.",
+      "media-api's http_error_rate_pct steps at 02:20 from ~0.33% to ~31% (max 31.94%), against a 0.2% normal \u2014 this is the user-visible upload failure."
+    ]
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "image-resizer is OOMKilled because a step change in upload size (request_size_p99_mb 6.1 -> 46MB, ~7.5x, logs show size=46MB png) drove memory_used_pct from ~55% to 100% against its unchanged 2Gi limit, causing 6 container restarts in 10 minutes; each restart resets in-flight connections, so media-api returns \"upstream image-resizer reset connection\" and its http_error_rate_pct jumps 0.33% -> 31%.",
+      "service": "image-resizer",
+      "category": "demand_change",
+      "probability": 0.9206,
+      "status": "active",
+      "supporting": [
+        "ev:alert-472c55e1",
+        "ev:ctx-820fba4e",
+        "ev:ctx-e197488f",
+        "ev:log-888c1397",
+        "ev:log-8c0cd9db",
+        "ev:log-9f559db9",
+        "ev:met-225b507b",
+        "ev:met-567f15e4",
+        "ev:met-f292e34b"
+      ],
+      "contradicting": []
+    },
+    {
+      "id": "H2",
+      "statement": "A code defect in image-resizer's resize path (e.g. decoding/upscaling large PNGs entirely in memory, buffer not sized to the 46MB input) makes memory consumption per request scale with input size, so the normal-looking larger uploads OOM the 2Gi container; the defect appeared without a deploy because it was latent until payloads of ~46MB arrived.",
+      "service": "image-resizer",
+      "category": "bad_deploy",
+      "probability": 0.0268,
+      "status": "active",
+      "supporting": [
+        "ev:log-8c0cd9db",
+        "ev:log-888c1397",
+        "ev:met-225b507b"
+      ],
+      "contradicting": [
+        "ev:met-567f15e4"
+      ]
+    },
+    {
+      "id": "H3",
+      "statement": "A shared node/pool hosting image-resizer is under CPU/memory pressure (batch-reports cpu_pct 17 -> 46, node-7 node_cpu_pct 39 -> 57 in the same window) which slows resizing, backs up uploads and inflates in-memory buffers until the 2Gi limit is hit and the container is OOMKilled.",
+      "service": "image-resizer",
+      "category": "noisy_neighbour",
+      "probability": 0.0086,
+      "status": "refuted",
+      "supporting": [
+        "ev:met-567f15e4"
+      ],
+      "contradicting": [
+        "ev:log-8c0cd9db",
+        "ev:log-9f559db9",
+        "ev:met-225b507b"
+      ]
+    }
+  ],
+  "unexplained_probability": 0.044,
+  "facts": [
+    {
+      "id": "F-38bcd2",
+      "claim": "No deployments occurred on image-resizer or media-api between 2026-10-15T02:20:00Z and 2026-10-18T03:05:00Z (both queries returned NO_DATA) \u2014 the incident is not preceded by a code rollout on the upload/resize path.",
+      "evidence_ids": [
+        "ev:ctx-e197488f",
+        "ev:ctx-dbcf95ff"
+      ]
+    },
+    {
+      "id": "F-331c96",
+      "claim": "No feature-flag changes were recorded in the 72h window (flag_history, service-agnostic, returned NO_DATA), so no flag flip on the image path precedes the 02:20Z symptom.",
+      "evidence_ids": [
+        "ev:ctx-e197488f"
+      ]
+    },
+    {
+      "id": "F-199f3b",
+      "claim": "No Kubernetes object spec changes (including resource limits, probes, HPA, node/pool) were recorded in the 72h window \u2014 object_changes returned NO_DATA for all kinds.",
+      "evidence_ids": [
+        "ev:ctx-e197488f"
+      ]
+    },
+    {
+      "id": "F-6f58c1",
+      "claim": "The topology is media-api (tier 2, media) -> image-resizer, and image-resizer reports no known dependencies; the blast radius for this incident contains only these two services.",
+      "evidence_ids": [
+        "ev:ctx-e197488f",
+        "ev:ctx-dbcf95ff"
+      ]
+    },
+    {
+      "id": "F-413f01",
+      "claim": "image-resizer baselines are memory_used_pct 55, request_size_p99_mb 4 and restarts_per_10m 0, so the restart alert at 02:22Z (4 minutes after impact) is a deviation from a zero-restart baseline.",
+      "evidence_ids": [
+        "ev:ctx-820fba4e",
+        "ev:alert-472c55e1"
+      ]
+    },
+    {
+      "id": "F-7b1c83",
+      "claim": "Wide metric scan across 01:20-03:05 window with pivot 02:20:00Z ranks image-resizer restarts_per_10m (0 -> 6, new) and media-api http_error_rate_pct (0.35% -> 31%, x88) as the two largest movers, followed by image-resizer request_size_p99_mb (6.1 -> 46MB, x7.5), image-resizer memory_used_pct (55.15 -> 81.38), and batch-reports cpu_pct (17.08 -> 45.96).",
+      "evidence_ids": [
+        "ev:met-567f15e4"
+      ]
+    },
+    {
+      "id": "F-afa405",
+      "claim": "Error-log scan shows only two services gaining WARN/ERROR lines after 02:20: media-api 0 -> 40 lines (\"upstream image-resizer reset connection\") and image-resizer 0 -> 6 lines (\"Container killed: OOMKilled (memory limit 2Gi)\").",
+      "evidence_ids": [
+        "ev:log-9f559db9"
+      ]
+    },
+    {
+      "id": "F-68359e",
+      "claim": "media-api http_error_rate_pct shifted at 02:20 UTC from ~0.328% to ~31% (window 02:05-02:45: min 0, max 31.94, last 31.67), against a baseline normal of 0.2% (ev:ctx-37944cfe) \u2014 roughly 155x baseline.",
+      "evidence_ids": [
+        "ev:met-f292e34b",
+        "ev:ctx-37944cfe"
+      ]
+    },
+    {
+      "id": "F-2aa690",
+      "claim": "image-resizer memory_used_pct shifted at 02:20 UTC from ~55.6% to ~81.38% and peaked at 100% (window 02:05-02:45, last 98), against a baseline normal of 55%; restarts_per_10m went 0 -> 6 (baseline 0) and request_size_p99_mb rose from a baseline of 4MB to 6.1MB pre-pivot and 46MB post-pivot.",
+      "evidence_ids": [
+        "ev:met-225b507b",
+        "ev:ctx-820fba4e",
+        "ev:met-567f15e4"
+      ]
+    },
+    {
+      "id": "F-69322f",
+      "claim": "image-resizer logged 37 INFO lines \"resizing upload size=46MB format=png\" starting 02:17 UTC (before the 02:20 impact start and before the first OOMKill), and 6 ERROR lines \"Container killed: OOMKilled (memory limit 2Gi)\" starting 02:20 UTC.",
+      "evidence_ids": [
+        "ev:log-8c0cd9db"
+      ]
+    },
+    {
+      "id": "F-32e761",
+      "claim": "media-api's 38 ERROR lines \"upstream image-resizer reset connection\" run from 02:20 to 02:34 UTC, i.e. media-api errors begin in the same minute as image-resizer's OOMKills, not earlier.",
+      "evidence_ids": [
+        "ev:log-888c1397"
+      ]
+    }
+  ],
+  "inferences": [
+    "The symptom direction is downstream-to-upstream: image-resizer OOMKills at 02:20 and media-api's connection resets begin in the same minute, so media-api's 88x error-rate rise is a consequence of image-resizer container restarts, not a media-api fault. The cause therefore originates in image-resizer.",
+    "image-resizer's memory exhaustion is input-driven, not change-driven: request payloads stepped from a 4MB baseline to a 6.1MB p99 (37 logged resizes of size=46MB from 02:17) while memory rose 55% -> 100% against an unchanged 2Gi limit and no deploy, flag, or object change occurred in 72h. Demand (payload size) is the only variable that moved upstream of the OOMKill.",
+    "A noisy-neighbour/failed-node theory does not explain the evidence: the OOMKill names the image-resizer container's own 2Gi limit and batch-reports, the only co-moving non-media workload, logs no errors and stays at 46% CPU, so host contention is neither severe enough nor causally linked to the media path."
+  ],
+  "assumptions": [
+    {
+      "claim": "media-api is the upload/image API front end for the image upload path, and image-resizer sits downstream of it (media-api logs call image-resizer \"upstream\").",
+      "how_to_verify": "get_topology on media-api and image-resizer (not run: metric budget exhausted) plus the service catalogue owners/tiers."
+    },
+    {
+      "claim": "The 46MB uploads are a genuine shift in client traffic (larger PNG payloads), not an artifact of a retry loop re-sending oversized bodies from media-api or a measurement change in request_size_p99_mb.",
+      "how_to_verify": "Inspect media-api request count/QPS and distinct client/upload IDs in the 02:05-02:45 window (query_metric for request rate on media-api, query_logs for upload request ids); a flat request rate with repeated identical 46MB bodies would instead suggest retry amplification, and a series step exactly at a collection change would suggest a measurement artifact."
+    },
+    {
+      "claim": "The 46MB PNG uploads are a genuine shift in client traffic (larger payloads), not retry amplification of the same body and not a measurement change in request_size_p99_mb.",
+      "how_to_verify": "Query media-api request rate/QPS and distinct upload ids in 02:05-02:45 (query_metric for request rate, query_logs for upload ids); a flat request rate with repeated identical 46MB bodies indicates retry amplification, and a step exactly at a collector change indicates a measurement artifact."
+    },
+    {
+      "claim": "The unchanged 2Gi memory limit on image-resizer (as named in the OOMKilled message) is the actual configured limit today, since object_changes returned NO_DATA rather than confirming the current spec.",
+      "how_to_verify": "describe_object on the image-resizer Deployment/LimitRange to read its current resources.limits.memory."
+    }
+  ],
+  "contradictions": [],
+  "ruled_out": [
+    "bad_deploy on image-resizer (H2): no deployment on image-resizer or media-api in the 72h window (both queries returned NO_DATA), and no flag change or Kubernetes object change either; the change that matters is payload size, which stepped while the configuration stayed fixed.",
+    "noisy_neighbour / node pressure on image-resizer (H3): the OOMKill names the image-resizer container's own 2Gi limit, memory rose to exactly 100% of that limit, and batch-reports \u2014 the only co-moving non-media workload (cpu 17 -> 46%) \u2014 logs no errors and never OOMs; host contention therefore does not explain the media path failure.",
+    "media-api as the origin of the fault: its errors begin in the same minute as the resizer's OOMKills (02:20) and its only error text is 'upstream image-resizer reset connection', so its 88x error-rate rise is a consequence of the downstream restarts.",
+    "Configuration/limit change or scaling event as the trigger: object_changes returned NO_DATA for all kinds in the 72h window, so the 2Gi limit was not lowered and no HPA/resource-spec change preceded 02:20."
+  ],
+  "not_checked": [
+    "Whether the 46MB uploads are genuine client traffic versus retry amplification of the same body: media-api request rate/QPS and distinct upload ids in 02:05-02:45 were not queried (metric budget exhausted), so this remains an assumption A-83f860.",
+    "The currently configured image-resizer memory limit was not read directly from the object spec; the 2Gi figure comes from the OOMKilled log line and object_changes returned NO_DATA (assumption A-a72667; describe_object not run).",
+    "No per-request/cardinality-level breakdown of which clients or endpoints send the 46MB PNGs, and no evidence that a size cap exists at media-api (no tool queried the media-api request-validation config).",
+    "Whether image-resizer CPU or duration metrics also degraded (only memory, restarts and request size were pulled); list_metrics/scan_metrics for the resizer's CPU and latency series were not re-run in this round."
+  ],
+  "open_questions": [],
+  "actions": [
+    {
+      "action": "Immediately raise image-resizer's container memory limit above 2Gi (e.g. 4Gi) and/or activate a memory-based HPA/vertical bump so a 46MB PNG resize fits, then confirm restarts_per_10m returns to 0.",
+      "rationale": "The OOMKills are caused by memory demand exceeding the unchanged 2Gi limit, so headroom is the fastest stop to the restart loop and the derived media-api errors.",
+      "fact_ids": [
+        "F-2aa690",
+        "F-69322f",
+        "F-413f01"
+      ]
+    },
+    {
+      "action": "As a same-day guardrail, enforce an upload size limit / streaming or tile-based downscale at media-api for uploads above ~10-20MB (or reject with 413) so oversized PNGs cannot exhaust the resizer.",
+      "rationale": "The only driver that moved is payload size (p99 46MB vs 4MB baseline), so bounding input size removes the trigger without relying on unbounded memory growth.",
+      "fact_ids": [
+        "F-2aa690",
+        "F-69322f",
+        "F-7b1c83"
+      ]
+    },
+    {
+      "action": "Add (or retune) an alert on image-resizer memory_used_pct approaching the limit and on request_size_p99_mb step changes, in addition to restarts_per_10m.",
+      "rationale": "Restarts fired only at 02:22, two minutes after impact; memory saturation was already visible at 81% mean and reached 100%, so a leading indicator would catch it earlier.",
+      "fact_ids": [
+        "F-2aa690",
+        "F-413f01",
+        "F-7b1c83"
+      ]
+    },
+    {
+      "action": "Profile the resize path for per-request memory scaling with input dimensions and cap decoded buffers / use streaming for large PNGs, so memory per request stops growing with upload size.",
+      "rationale": "Even with more headroom, memory consumption scaling with input size will re-hit any limit as uploads grow, so the per-request bound is the durable fix.",
+      "fact_ids": [
+        "F-69322f",
+        "F-2aa690"
+      ]
+    },
+    {
+      "action": "Add explicit media-api-side error classification so 'upstream <svc> reset connection' is tagged as an upstream dependency failure rather than a media-api fault, shortening future triage.",
+      "rationale": "media-api carried the largest error-count rise while being only the victim, which risks misdirecting the next investigation.",
+      "fact_ids": [
+        "F-afa405",
+        "F-32e761"
+      ]
+    }
+  ],
+  "missing_evidence": [],
+  "lessons": [
+    {
+      "service": "image-resizer",
+      "lesson": "Memory exhaustion on image-resizer shows up first as restarts_per_10m going 0 -> N plus a memory_used_pct step at exactly the impact minute; check those two series and the 'resizing upload size=...' log lines before looking for a deploy \u2014 request_size_p99_mb moving (4MB -> 46MB) is the actual trigger and is visible in the same wide metric scan."
+    },
+    {
+      "service": "media-api",
+      "lesson": "media-api carries the largest error-rate rise (0.33% -> 31%) but is only the victim: its error text 'upstream image-resizer reset connection' and a start minute identical to the dependency's OOMKills identify it as downstream impact. Always compare the first-error minute of caller and dependency before blaming the caller."
+    },
+    {
+      "service": "image-resizer",
+      "lesson": "For media/image path incidents, confirm absence of deploys, flag flips and object changes early (all returned NO_DATA here) so time goes to demand/capacity series instead of rollout diffing."
+    }
+  ],
+  "termination_reason": "critic approved; all checks passed",
+  "termination_checks": {
+    "P>=0.60": true,
+    "margin>=0.25": true,
+    "no_open_blocking_contradictions": true,
+    "no_untested_competitors": true,
+    "critic_approved": true
+  }
+}
