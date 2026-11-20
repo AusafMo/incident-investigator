@@ -54,3 +54,10 @@ def test_snapshot_is_json_serialisable_and_edges_link_everything():
     json.dumps(state.snapshot())
     assert ("ev:met-0057", "supports", h.id) in state.edges()
     assert (fact.id, "cites", "ev:met-0057") in state.edges()
+
+
+def test_hypotheses_must_name_a_known_service():
+    state = InvestigationState(incident())
+    with pytest.raises(GateError, match="Unknown service 'payments DB'"):
+        state.board.propose("Pool size cut in config", "payments DB", FaultCategory.CONFIG_CHANGE, by="reasoning",
+                            round=1, known_services={"payments-api", "payments-db"})

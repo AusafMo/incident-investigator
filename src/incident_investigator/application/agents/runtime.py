@@ -20,7 +20,7 @@ from incident_investigator.application.a2a_host import (
     intent_message,
     task_outcome,
 )
-from incident_investigator.application.agents.roster import ROLES, Role, instructions
+from incident_investigator.application.agents.roster import ROLES, SUBMIT_TOOL, Role, instructions
 from incident_investigator.application.intent import Intent, RequestEvidence
 from incident_investigator.application.middleware import ToolGuard, UsageTracker
 from incident_investigator.application.run_context import RunContext, current_agent
@@ -48,7 +48,7 @@ class AgentRuntime:
         self.locks: dict[str, asyncio.Lock] = {}
         for name in roles:
             role = ROLES[name]
-            guard = ToolGuard(ctx, name)
+            guard = ToolGuard(ctx, name, max_calls=role.max_function_calls, submit_tool=SUBMIT_TOOL.get(name))
             agent = Agent(
                 client_factory(role),
                 name=name,
@@ -81,6 +81,16 @@ class AgentRuntime:
             token = current_agent.set(name)
             try:
                 text = await self._run_with_retry(endpoint, intent, name, task_id)
+                if task_id not in self.ctx.submissions and SUBMIT_TOOL.get(name) and hasattr(intent, "question"):
+                    # One nudge: the work done so far is in the shared state, so a fresh request can finish it.
+                    self.ctx.bus.emit(EventType.AGENT_FAILED, agent=name, task_id=task_id, attempt=0,
+                                      error=f"ended without {SUBMIT_TOOL[name]}; nudging once: {text[:200]}")
+                    self.guards[name].all_calls[task_id] = 0
+                    nudge = intent.model_copy(update={"question": (
+                        f"Your previous attempt at this task ended before you called {SUBMIT_TOOL[name]}. Your "
+                        f"recorded work is in view_state. Do at most two more calls if essential, then call "
+                        f"{SUBMIT_TOOL[name]}. Original request: {intent.question}")})
+                    text = await self._run_with_retry(endpoint, nudge, name, task_id)
             finally:
                 current_agent.reset(token)
             return self.ctx.submissions.get(task_id), text

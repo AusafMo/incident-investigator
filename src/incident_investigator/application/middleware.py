@@ -27,9 +27,12 @@ class ToolGuard(FunctionMiddleware):
       tool per task; then the model is told to move on, and if it still retries, its loop is ended.
     """
 
-    def __init__(self, ctx: RunContext, agent: str) -> None:
+    def __init__(self, ctx: RunContext, agent: str, *, max_calls: int = 10**6, submit_tool: str | None = None) -> None:
         self.ctx = ctx
         self.agent = agent
+        self.max_calls = max_calls
+        self.submit_tool = submit_tool
+        self.all_calls: Counter[str] = Counter()
         self.refusals: Counter[tuple[str, str]] = Counter()
         self.task_calls: Counter[str] = Counter()
         self.task_budget: dict[str, int] = {}
@@ -37,6 +40,7 @@ class ToolGuard(FunctionMiddleware):
     async def process(self, context: FunctionInvocationContext, call_next: Callable[[], Awaitable[None]]) -> None:
         name = context.function.name
         task = self.ctx.task_for(self.agent)
+        self.all_calls[task] += 1
         token = current_agent.set(self.agent)
         try:
             if name in DATA_TOOLS:
@@ -50,6 +54,10 @@ class ToolGuard(FunctionMiddleware):
                 self.task_calls[task] += 1
             try:
                 await call_next()
+                left = self.max_calls - self.all_calls[task]
+                if self.submit_tool and name != self.submit_tool and left <= 3 and isinstance(context.result, str):
+                    context.result += (f"\n(Note: {max(left, 0)} tool calls left in this task. "
+                                       f"Finish now with {self.submit_tool}.)")
             except GateError as exc:
                 self.refusals[(task, name)] += 1
                 self.ctx.bus.emit(EventType.LEDGER_REJECTED, agent=self.agent, tool=name, reason=str(exc),

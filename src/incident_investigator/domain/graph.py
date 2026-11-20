@@ -95,6 +95,8 @@ class InvestigationState:
         self.round = 0
         self.critic_approved = False
         self.failures: list[dict[str, Any]] = []
+        # Service catalogue from the system context; hypotheses must name one of these.
+        self.known_services: set[str] = set()
 
     def edges(self) -> list[tuple[str, str, str]]:
         """(source, relation, target) triples: labels, citations, derivations and task dependencies."""

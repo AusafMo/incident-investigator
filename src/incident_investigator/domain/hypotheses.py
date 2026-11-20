@@ -72,8 +72,12 @@ class HypothesisBoard:
     def next_id(self) -> str:
         return f"H{len(self.hypotheses) + 1}"
 
-    def propose(self, statement: str, service: str, category: FaultCategory, *, by: str, round: int) -> Hypothesis:
+    def propose(self, statement: str, service: str, category: FaultCategory, *, by: str, round: int,
+                known_services: set[str] | None = None) -> Hypothesis:
         statement = statement.strip()
+        if known_services and service not in known_services:
+            raise GateError(f"Unknown service {service!r}. Use a service from the topology: "
+                            f"{', '.join(sorted(known_services))}.")
         if len(statement) < 8:
             raise GateError("The hypothesis statement is empty or too short.")
         for h in self.hypotheses.values():

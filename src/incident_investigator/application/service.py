@@ -84,6 +84,7 @@ async def investigate(
                              timeout=connector_timeout, web_mcp_url=mcp_url, web_searches=settings.web_searches_per_run,
                              mode=settings.llm_mode, store_dir=settings.llm_cache_dir / "web", on_event=on_event)
     state = InvestigationState(world.incident, caps)
+    state.known_services = {svc.name for svc in world.context.services}
     ctx = RunContext(run_id=run_id, system=system, state=state, data=plane, bus=bus, settings=settings)
     client_factory = client_factory or default_client_factory(settings)
 

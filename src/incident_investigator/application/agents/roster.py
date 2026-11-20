@@ -25,17 +25,17 @@ ROLES: dict[str, Role] = {r.name: r for r in (
     Role("orchestrator", "Plans each round and writes the requests specialists work on.",
          frozenset({"knowledge/context"}), frozenset({"view_state", "submit_plan"}), 8),
     Role("observability", "Investigates logs, metrics and traces against baselines.",
-         OBSERVABILITY_DATA, FINDINGS_TOOLS, 14),
+         OBSERVABILITY_DATA, FINDINGS_TOOLS, 24),
     Role("change", "Examines deployments, config changes, feature flags and service dependencies.",
-         CHANGE_DATA, FINDINGS_TOOLS, 14),
+         CHANGE_DATA, FINDINGS_TOOLS, 24),
     Role("reconciler", "Works out why seemingly irreconcilable evidence disagrees.",
          OBSERVABILITY_DATA | CHANGE_DATA,
          frozenset({"view_state", "read_evidence", "record_fact", "flag_contradiction", "resolve_contradiction",
                     "add_open_question",
-                    "submit_findings"}), 14),
+                    "submit_findings"}), 20),
     Role("reasoning", "Develops and compares competing root-cause hypotheses.",
          frozenset(), frozenset({"view_state", "read_evidence", "propose_hypothesis", "label_evidence", "set_hypothesis_status",
-                                 "record_inference", "record_assumption", "flag_contradiction", "submit_ranking"}), 60),
+                                 "record_inference", "record_assumption", "flag_contradiction", "submit_ranking"}), 30),
     Role("critic", "Challenges conclusions and decides whether the evidence is sufficient.",
          frozenset(), frozenset({"view_state", "read_evidence", "add_open_question", "submit_verdict"}), 8),
     Role("reporter", "Writes the final report and remediation recommendations.",
@@ -47,3 +47,8 @@ ROLES: dict[str, Role] = {r.name: r for r in (
 def instructions(role: str) -> str:
     prompts = files("incident_investigator.application.prompts")
     return (prompts / "_common.md").read_text() + "\n" + (prompts / f"{role}.md").read_text()
+
+
+SUBMIT_TOOL = {"orchestrator": "submit_plan", "observability": "submit_findings", "change": "submit_findings",
+               "reconciler": "submit_findings", "reasoning": "submit_ranking", "critic": "submit_verdict",
+               "reporter": "submit_report"}

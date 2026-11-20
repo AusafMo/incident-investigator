@@ -213,7 +213,8 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
                                                                      "service), not where the symptom appears")],
                            category: Annotated[FaultCategory, Field(description="Fault category")]) -> str:
         """Add a competing root-cause hypothesis. Its prior comes from the category, not from you."""
-        h = st.board.propose(statement, service, category, by=agent, round=st.round)
+        h = st.board.propose(statement, service, category, by=agent, round=st.round,
+                             known_services=st.known_services)
         bus.emit(EventType.HYPOTHESES_PROPOSED, agent=agent, hypothesis=h.model_dump(mode="json"))
         scores()
         return f"proposed {h.id} ({h.family} family)"
