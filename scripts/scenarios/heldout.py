@@ -210,6 +210,8 @@ class World:
             for _ in range(rng.randint(1, 2)):
                 self.deploy(svc, rng.uniform(-4000, -90), [rng.choice(harmless)], rng.choice(
                     ["Tidy logging", "Bump dependencies", "Copy change", "Scale out ahead of peak", "Add a bucket"]))
+        while len(self.s.rows["deployments"]) < 16:  # the protocol's floor of 15 deploys in 72 h, with margin
+            self.deploy(rng.choice(others), rng.uniform(-4000, -90), [rng.choice(harmless)], "Routine release")
         for svc in rng.sample(others, rng.randint(4, 6)):
             self.s.flag(f"{svc.split('-')[0]}_{rng.choice(['new_layout', 'async_writes', 'v2_client', 'prefetch'])}",
                         svc, rng.uniform(-4000, -60), rng.choice(["rollout", "enabled"]), rng.choice([10, 25, 50, 100]),
