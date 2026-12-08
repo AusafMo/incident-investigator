@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from incident_investigator.application.agents.runtime import AgentRuntime, ClientFactory
+from incident_investigator.application.feedback import check_writable_kb
 from incident_investigator.application.orchestrator import Orchestrator
 from incident_investigator.application.render import to_markdown
 from incident_investigator.application.run_context import EventBus, RunContext
@@ -83,6 +84,8 @@ async def investigate(
     meta_extra: dict | None = None,
 ) -> RunResult:
     world = World.load(scenario_dir)
+    if settings.kb_dir is not None and knowledge == "auto":
+        check_writable_kb(settings.kb_dir, settings)  # never seed or write a KB inside data/ or a run's seeded copy
     run_id = run_id or f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{world.incident.id}-{system}"
     store_out = RunStore(settings.runs_dir, run_id)
     checkpoint = store_out.load_checkpoint() if resume else None

@@ -155,3 +155,18 @@ async def test_export_writes_candidates_for_review_only(tmp_path):
     assert json.loads((out[0] / "incident.json").read_text())["id"] == "INC-TEST"
     with pytest.raises(ProtectedPathError):
         export_corrections(settings.runs_dir, Path("data/ground_truth"))
+
+
+async def test_runs_refuse_a_knowledge_base_inside_evaluation_data(tmp_path):
+    """Not only feedback: a normal run with KB_DIR pointing into data/ fails before creating or writing anything."""
+    guarded = Path("data/scenarios/zz-kb-guard")
+    settings = offline_settings(tmp_path).model_copy(update={"kb_dir": guarded})
+    try:
+        with pytest.raises(ProtectedPathError):
+            await investigate(write_world(tmp_path / "w"), settings, client_factory=factory(multi_routes()),
+                              connector_timeout=0.05)
+        assert not guarded.exists() and not settings.runs_dir.exists()
+    finally:
+        if guarded.exists():
+            import shutil
+            shutil.rmtree(guarded)
