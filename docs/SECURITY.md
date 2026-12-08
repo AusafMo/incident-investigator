@@ -12,7 +12,8 @@ run it. Read this before pointing it at production systems.
   updates it as the investigation progresses (`chat.postMessage`, `chat.update`). Nothing else is posted.
 - **Read-only is the platform's job, not the agent's.** The code only issues reads, but treat that as a
   convenience. Give every credential read-only rights at the source (see the checklist), so a bug or a confused
-  model cannot write even if it tried.
+  model cannot write even if it tried. In live mode each credential is checked at startup, and a source whose
+  credential can write, or cannot be checked, is left out ([CONNECTORS.md](CONNECTORS.md#read-only-enforced-in-layers)).
 - **Untrusted text reaches the model.** Log lines, alert annotations, commit messages and ticket bodies are written
   by people and programs you don't control, and some of it will look like instructions. Because the agents cannot
   write, the worst a hostile log line can do is mislead a report. The safeguards against that are that every fact
@@ -28,6 +29,9 @@ run it. Read this before pointing it at production systems.
   model credits) and read every report.
 - `/api/status` is open without credentials so health checks work. It reports whether live runs are possible and
   why not; it does not return keys, reports or incident data.
+- `/api/alertmanager` (the alert webhook) skips console auth and checks its own `ALERTMANAGER_TOKEN` instead; it is
+  off unless that is set. It can only start investigations, capped by `ALERTMANAGER_MAX_CONCURRENT`
+  ([CONNECTORS.md](CONNECTORS.md#alertmanager-webhook)).
 
 ## What a deployment stores
 
@@ -67,7 +71,8 @@ are held at WARNING (they log full URLs at INFO); don't lower them in production
 | `LLM_API_KEY` | Chat completions only. Set a spend limit at the provider. |
 | `SLACK_BOT_TOKEN` | `chat:write`, and membership of the one channel it posts to. |
 | `FIRECRAWL_API_KEY` | Search. Optional. |
-| Data sources | Read-only: a viewer role on the metrics, logs and traces backend; a read-only role in Kubernetes; a read-only, fine-grained repository token. |
+| `ALERTMANAGER_TOKEN` | A random value shared only with Alertmanager, different from `CONSOLE_AUTH_TOKEN`. Optional. |
+| Data sources | Read-only: a Grafana Viewer service account; a Kubernetes identity bound to the built-in `view` role; a read-only, fine-grained repository token ([CONNECTORS.md](CONNECTORS.md#read-only-enforced-in-layers)). |
 
 ## Deployer checklist
 
