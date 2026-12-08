@@ -292,6 +292,10 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("agent_framework").setLevel(logging.CRITICAL)
+    # httpx logs full request URLs at INFO, and the hosted web-search MCP URL carries its API key in the path.
+    # Keep these loggers at WARNING even when someone raises the root level for debugging.
+    for name in ("httpx", "httpcore", "mcp"):
+        logging.getLogger(name).setLevel(logging.WARNING)
     if args.command in ("investigate", "eval", "console", "worker", "up"):
         _tracing(Settings())
     if args.command == "investigate":

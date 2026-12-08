@@ -4,6 +4,9 @@ Run the investigator console on your own machine or server. Without an LLM key i
 the recorded investigations, results and docs that ship in the repository. With a key and a model it can
 start live investigations against any OpenAI-compatible chat-completions endpoint.
 
+Before exposing it or connecting production data sources, read [SECURITY.md](SECURITY.md): what it can touch,
+what it stores, and where your data goes.
+
 ## Quick start (Docker Compose)
 
 Needs Docker with the Compose plugin (v2.24 or later).
