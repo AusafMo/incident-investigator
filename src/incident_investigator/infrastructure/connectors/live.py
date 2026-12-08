@@ -96,7 +96,8 @@ def grafana_options(settings: Settings) -> GrafanaOptions:
 
 def build_live_data_plane(settings: Settings, *, catalog: Catalog, kb, work_dir: Path,
                           on_event: EventHook = _no_events, timeout: float = 10.0, attempts: int = 3,
-                          breaker_threshold: int = 3, breaker_ttl: float = 30.0) -> DataPlane:
+                          breaker_threshold: int = 3, breaker_ttl: float = 30.0,
+                          github_transport: httpx.AsyncBaseTransport | None = None) -> DataPlane:
     breakers = AsyncCircuitBreakerFactory(default_threshold=breaker_threshold, default_ttl=breaker_ttl)
     common = {"breakers": breakers, "attempts": attempts, "on_event": on_event}
     clients: list[httpx.AsyncClient] = []
@@ -107,7 +108,8 @@ def build_live_data_plane(settings: Settings, *, catalog: Catalog, kb, work_dir:
         headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
         if settings.github_token:
             headers["Authorization"] = f"Bearer {settings.github_token.get_secret_value()}"
-        github = httpx.AsyncClient(base_url=settings.github_api_url, headers=headers, timeout=timeout)
+        github = httpx.AsyncClient(base_url=settings.github_api_url, headers=headers, timeout=timeout,
+                                   transport=github_transport)
         clients.append(github)
         deploys = GitHubDeploymentsConnector(github, repos=repos, **common)
         diffs = GitHubCompareConnector(github, repos=repos, **common)
