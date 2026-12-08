@@ -223,8 +223,43 @@ recall identical for all 6. H, M and F are not claimed to replay (row 16).
 
 Beacon: drand quicknet round `34655776` (about 20 minutes after this commit).
 
-<!-- freeze record -->
+- Beacon: drand quicknet round `34655776`, randomness `daf2f8459f858b050064f99f5d5fd9e5c50d6df3d36824a99250e2147c842a4a`
+- `eval-r3-code` = `8cfb8f4f77fa5fc0ea1dccdb62022d107779cba5`
+- S1 = `a3f87b1253201a5d874ceed97383a217fef6bc0b` (also the shuffle seed)
+- S2 = `bc9840d24c4b19bef8442dd60173fc2b23bb628e`
+- hy generated with seed `a3f87b1253201a5d874ceed97383a217fef6bc0b`
+- hz generated with seed `bc9840d24c4b19bef8442dd60173fc2b23bb628e`
+- Answer-sheet and world manifest: `3b965083c9bb09fd190277ef452a0939abebbfe68ac73a7091840cf2bdfb2c66` (212 entries)
+- Generation attempts:
+  - hy attempt 0: seed a3f87b1253201a5d874ceed97383a217fef6bc0b: VALID
+  - hz attempt 0: seed bc9840d24c4b19bef8442dd60173fc2b23bb628e: VALID
+
 
 ## Launch commands
 
-To be written at freeze.
+Run at the commit that records this freeze (`git diff --stat eval-r3-code HEAD` lists only this protocol, the
+manifest and scripts/freeze_r3.py, amendment A1), from a worktree whose `.env` holds only `LLM_BASE_URL` and `LLM_API_KEY`, after
+`uv run python scripts/freeze_r3.py --verify` passes there. After each batch,
+`uv run python scripts/outage.py <batch dir>`. A void batch is renamed `<batch>-void` and re-run with the same
+line under the batch name `<batch>b` (a second void: `<batch>c`, and so on; every void is kept and reported).
+The analysis takes, for each repeat, the last non-void batch of that repeat.
+
+```bash
+LLM_MODEL=deepseek-v4-1-flash-261017 LLM_MODE=record LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 AGENT_MAX_SECONDS=3000 LLM_CACHE_PER_RUN=true LLM_CACHE_DIR=runs/llm-cache-r3 RUNS_DIR=runs/r3 uv run investigator eval --batch r3-fresh-1 --scenarios hy-01,hy-02,hy-03,hy-04,hy-05,hy-06,hy-07,hy-08,hy-09,hy-10,hy-11,hy-12,hy-13,hy-14,hy-15,hy-16,hy-17,hy-18,hy-19,hy-20,hy-21,hy-22,hy-23,hy-24,hy-25,hy-26,hy-27,hy-28,hy-29,hy-30,hz-01,hz-02,hz-03,hz-04,hz-05,hz-06,hz-07,hz-08,hz-09,hz-10,hz-11,hz-12,hz-13,hz-14,hz-15,hz-16,hz-17,hz-18,hz-19,hz-20,hz-21,hz-22,hz-23,hz-24,hz-25,hz-26,hz-27,hz-28,hz-29,hz-30 --systems single-agent,single-verified,hybrid,multi-agent,fork,fork-checkpoint --repeats 1 --first-repeat 1 --concurrency 16 --shuffle-seed a3f87b1253201a5d874ceed97383a217fef6bc0b --sealed --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_MODEL=deepseek-v4-1-flash-261017 LLM_MODE=record LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 AGENT_MAX_SECONDS=3000 LLM_CACHE_PER_RUN=true LLM_CACHE_DIR=runs/llm-cache-r3 RUNS_DIR=runs/r3 uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch r3-itb-1 --systems single-agent,single-verified,hybrid,multi-agent,fork,fork-checkpoint --repeats 1 --first-repeat 1 --concurrency 16 --shuffle-seed a3f87b1253201a5d874ceed97383a217fef6bc0b --sealed --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_MODEL=deepseek-v4-1-flash-261017 LLM_MODE=record LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 AGENT_MAX_SECONDS=3000 LLM_CACHE_PER_RUN=true LLM_CACHE_DIR=runs/llm-cache-r3 RUNS_DIR=runs/r3 uv run investigator eval --batch r3-fresh-2 --scenarios hy-01,hy-02,hy-03,hy-04,hy-05,hy-06,hy-07,hy-08,hy-09,hy-10,hy-11,hy-12,hy-13,hy-14,hy-15,hy-16,hy-17,hy-18,hy-19,hy-20,hy-21,hy-22,hy-23,hy-24,hy-25,hy-26,hy-27,hy-28,hy-29,hy-30,hz-01,hz-02,hz-03,hz-04,hz-05,hz-06,hz-07,hz-08,hz-09,hz-10,hz-11,hz-12,hz-13,hz-14,hz-15,hz-16,hz-17,hz-18,hz-19,hz-20,hz-21,hz-22,hz-23,hz-24,hz-25,hz-26,hz-27,hz-28,hz-29,hz-30 --systems single-agent,single-verified,hybrid,multi-agent,fork,fork-checkpoint --repeats 1 --first-repeat 2 --concurrency 16 --shuffle-seed a3f87b1253201a5d874ceed97383a217fef6bc0b --sealed --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_MODEL=deepseek-v4-1-flash-261017 LLM_MODE=record LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 AGENT_MAX_SECONDS=3000 LLM_CACHE_PER_RUN=true LLM_CACHE_DIR=runs/llm-cache-r3 RUNS_DIR=runs/r3 uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch r3-itb-2 --systems single-agent,single-verified,hybrid,multi-agent,fork,fork-checkpoint --repeats 1 --first-repeat 2 --concurrency 16 --shuffle-seed a3f87b1253201a5d874ceed97383a217fef6bc0b --sealed --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_MODEL=deepseek-v4-1-flash-261017 LLM_MODE=record LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 AGENT_MAX_SECONDS=3000 LLM_CACHE_PER_RUN=true LLM_CACHE_DIR=runs/llm-cache-r3 RUNS_DIR=runs/r3 uv run investigator eval --batch r3-fresh-3 --scenarios hy-01,hy-02,hy-03,hy-04,hy-05,hy-06,hy-07,hy-08,hy-09,hy-10,hy-11,hy-12,hy-13,hy-14,hy-15,hy-16,hy-17,hy-18,hy-19,hy-20,hy-21,hy-22,hy-23,hy-24,hy-25,hy-26,hy-27,hy-28,hy-29,hy-30,hz-01,hz-02,hz-03,hz-04,hz-05,hz-06,hz-07,hz-08,hz-09,hz-10,hz-11,hz-12,hz-13,hz-14,hz-15,hz-16,hz-17,hz-18,hz-19,hz-20,hz-21,hz-22,hz-23,hz-24,hz-25,hz-26,hz-27,hz-28,hz-29,hz-30 --systems single-agent,single-verified,hybrid,multi-agent,fork,fork-checkpoint --repeats 1 --first-repeat 3 --concurrency 16 --shuffle-seed a3f87b1253201a5d874ceed97383a217fef6bc0b --sealed --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_MODEL=deepseek-v4-1-flash-261017 LLM_MODE=record LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 AGENT_MAX_SECONDS=3000 LLM_CACHE_PER_RUN=true LLM_CACHE_DIR=runs/llm-cache-r3 RUNS_DIR=runs/r3 uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch r3-itb-3 --systems single-agent,single-verified,hybrid,multi-agent,fork,fork-checkpoint --repeats 1 --first-repeat 3 --concurrency 16 --shuffle-seed a3f87b1253201a5d874ceed97383a217fef6bc0b --sealed --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_MODEL=deepseek-v4-1-flash-261017 LLM_MODE=record LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 AGENT_MAX_SECONDS=3000 LLM_CACHE_PER_RUN=true LLM_CACHE_DIR=runs/llm-cache-r3 RUNS_DIR=runs/r3 uv run investigator eval --batch r3-hx-1 --scenarios hx-01,hx-02,hx-03,hx-04,hx-05,hx-06,hx-07,hx-08,hx-09,hx-10,hx-11,hx-12,hx-13,hx-14,hx-15,hx-16,hx-17,hx-18,hx-19,hx-20,hx-21,hx-22,hx-23,hx-24,hx-25,hx-26,hx-27,hx-28,hx-29,hx-30 --systems single-agent,single-verified,hybrid,multi-agent,fork,fork-checkpoint --repeats 1 --first-repeat 1 --concurrency 16 --shuffle-seed a3f87b1253201a5d874ceed97383a217fef6bc0b --sealed --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+```
+
+Analysis (with `b`/`c` names substituted for any void batch):
+
+```bash
+uv run python scripts/analyze_final.py docs/eval/r3-fresh-{1,2,3} --round 3 --out docs/eval/r3-fresh-analysis.md
+uv run python scripts/analyze_final.py docs/itbench/r3-itb-{1,2,3} --round 3 --out docs/itbench/r3-itb-analysis.md
+uv run python scripts/analyze_final.py docs/eval/r3-hx-1 --round 3 --out docs/eval/r3-hx-analysis.md
+uv run python scripts/analyze_final.py --default-rule docs/eval/r3-fresh-analysis.json docs/itbench/r3-itb-analysis.json
+```
+
