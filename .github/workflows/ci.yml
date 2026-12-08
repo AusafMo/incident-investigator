@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      # Offline by design: no LLM key, no network services; live tests are deselected in pyproject.
+      - name: Tests
+        run: uv run pytest -q
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # scan the full history
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Only needed for repositories owned by an organization account.
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build image (not pushed)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: incident-investigator:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test (replay-only, no key)
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:8765:8765 incident-investigator:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8765/api/status && break
+            sleep 2
+          done
+          curl -fsS -o /dev/null http://127.0.0.1:8765/
+          curl -fsS -o /dev/null http://127.0.0.1:8765/api/runs
+          docker rm -f smoke
