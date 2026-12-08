@@ -100,6 +100,15 @@ def _instruction(row: dict, others: list[str], i: int, k: int, share: int) -> st
             f"UNCLEAR, the key evidence ids, and what is still untested.")
 
 
+def _text(result) -> str:
+    """A tool result as text: MAF hands function middleware a list of contents, tests may hand a plain string."""
+    if isinstance(result, str):
+        return result
+    if isinstance(result, list):
+        return "".join(getattr(c, "text", None) or "" for c in result)
+    return "" if result is None else str(result)
+
+
 class Forker(FunctionMiddleware):
     """On the investigator's agent: forks once, after a label_evidence call, when the trigger holds."""
 
@@ -119,8 +128,7 @@ class Forker(FunctionMiddleware):
             return
         self.done = True
         notes = await self.fork(targets, share)
-        if isinstance(context.result, str):
-            context.result += notes
+        context.result = _text(context.result) + notes
 
     async def fork(self, targets: list[dict], share: int) -> str:
         ctx, st = self.ctx, self.ctx.state

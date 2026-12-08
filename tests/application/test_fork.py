@@ -128,3 +128,33 @@ async def test_forks_may_not_report_or_verify():
 
         await guard.process(ctx, call_next)
         assert not ran and "you are a fork" in ctx.result
+
+
+async def test_inside_an_agent_the_fork_notes_reach_the_investigator(tmp_path):
+    """Through a real agent loop (MAF hands middleware a list of contents, not a string)."""
+    from agent_framework import Agent
+
+    from incident_investigator.application.tools import state_tools
+    from incident_investigator.infrastructure.llm.scripted import last_tool_result
+
+    ctx = await ctx_with_open_race(tmp_path)
+    ctx.current_task["fork"] = "T1-fork-1"
+    seen = []
+
+    def parent(messages):
+        result = last_tool_result(messages)
+        if result is None:
+            return call("label_evidence", labels=[dict(evidence_id="ev:log-22222222", hypothesis_id="H1",
+                                                       relation="contradicts", directness="correlated", strength="weak",
+                                                       rationale="weak signal against")])
+        seen.append(result)
+        return say("done")
+
+    tap = fork.HistoryTap()
+    forker = fork.Forker(ctx, lambda role: scripted_client(lambda m: say("UNCLEAR: nothing found")), tap, [])
+    agent = Agent(scripted_client(parent), name="fork", tools=state_tools(ctx, "fork", {"label_evidence"}),
+                  middleware=[forker, tap])
+    await agent.run("go")
+    await ctx.data.aclose()
+    assert forker.done and seen[0].startswith("labelled 1") and "[Forked]" in seen[0]
+    assert "fork-H1: UNCLEAR" in seen[0] and "fork-H2: UNCLEAR" in seen[0]
