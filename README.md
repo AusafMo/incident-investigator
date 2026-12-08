@@ -117,10 +117,12 @@ through callers, noise, unrelated "movers", near-miss decoys, flaky tools and, i
 returning no data. The generated worlds are not committed; the same seed regenerates them byte for byte, and
 `data/ground_truth/MANIFEST.sha256` checks the answer sheets.
 
-**Commit ids in the evaluation docs.** The history was cleaned of unrelated files after the evaluation, which changed
-every commit id. Ids quoted in `docs/EVAL_*.md`, `docs/FINAL_REVIEW.md` and the recorded runs' `meta.json` are the
-original ones; the tags `eval-pilot`, `eval-final-code` and `eval-final` mark the same commits in this history. The
-held-out seed is the literal string above, so regeneration is unaffected.
+**Commit ids in the evaluation docs.** The history was cleaned of unrelated files after the evaluation, which
+rewrote every commit. Ids quoted in `docs/EVAL_*.md`, `docs/FINAL_REVIEW.md` and the recorded runs' `meta.json` (for
+example the seed `ab3f229…`) are from the original history and do not exist here. The tags `eval-pilot`,
+`eval-final-code` and `eval-final` sit on the rewritten counterparts of those commits. What you can still check: the
+seed string regenerates the 30 worlds byte for byte, and the answer sheets match the manifest. What you can no longer
+check from this repository: that the seed commit was made before the run.
 
 ## Repository layout
 
