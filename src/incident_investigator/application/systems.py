@@ -25,7 +25,7 @@ def runner_for(system: str):
         from incident_investigator.experiments.fork import run_fork
         return run_fork
     if system == "fork-checkpoint":
-        from incident_investigator.application.fork import run_fork_checkpoint
+        from incident_investigator.experiments.fork import run_fork_checkpoint
         return run_fork_checkpoint
     if system == "multi-agent":
         from incident_investigator.experiments.orchestrator import run_multi_agent
