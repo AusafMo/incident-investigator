@@ -22,8 +22,8 @@ Open http://127.0.0.1:8765. The compose file publishes the port on 127.0.0.1 onl
 
 Without `.env` the container still starts, in replay-only mode.
 
-An optional observability stack for testing the connectors against real Prometheus, Loki and friends is
-provided separately under `deploy/`; it is not needed to run the console.
+An optional observability stack for testing is provided separately under `deploy/`; it is not needed to run
+the console.
 
 ## Without Docker
 
