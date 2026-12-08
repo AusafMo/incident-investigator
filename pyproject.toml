@@ -9,6 +9,7 @@ dependencies = [
     "agent-framework-openai==1.18.2",
     "fastapi==0.165.0",
     "httpx==0.28.1",
+    "kubernetes==37.0.3",
     "mcp==2.3.0",
     "opentelemetry-sdk==1.45.2",
     "purgatory==3.0.2",

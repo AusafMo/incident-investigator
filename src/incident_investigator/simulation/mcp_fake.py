@@ -39,8 +39,15 @@ def _ts(value: str | None, default: datetime) -> datetime:
     return parse_time(value) if value else default
 
 
-def grafana_server(world: World, *, uids: dict[str, str] | None = None, max_log_lines: int = 100) -> MCPServer:
-    """A stand-in for grafana/mcp-grafana run with --disable-write, serving the world's metrics, logs and spans."""
+VIEWER_PERMISSIONS = {"datasources:query": ["datasources:*"], "datasources:read": ["datasources:*"],
+                      "dashboards:read": ["dashboards:*"], "folders:read": ["folders:*"]}
+
+
+def grafana_server(world: World, *, uids: dict[str, str] | None = None, max_log_lines: int = 100,
+                   permissions: dict[str, list[str]] | None = None) -> MCPServer:
+    """A stand-in for grafana/mcp-grafana run with --disable-write, serving the world's metrics, logs and spans.
+    `permissions` is what the identity behind it holds (a Viewer by default)."""
+    permissions = VIEWER_PERMISSIONS if permissions is None else permissions
     uids = uids or {"prometheus": "prometheus", "loki": "loki", "tempo": "tempo"}
     server = MCPServer("grafana-fake")
     end_of_world = max([p[0] for s in world.series for p in s.points] + [l.ts for l in world.logs] +
@@ -51,6 +58,15 @@ def grafana_server(world: World, *, uids: dict[str, str] | None = None, max_log_
 
     def series_labels(s) -> dict[str, str]:
         return {"__name__": s.metric, **s.labels}
+
+    @server.tool(structured_output=False)
+    def grafana_api_request(endpoint: str, method: str = "GET", headers: dict[str, str] | None = None,
+                            jq: str | None = None) -> CallToolResult:
+        if method != "GET":
+            return _error("only GET is allowed in read-only mode")
+        if endpoint != "/api/access-control/user/permissions":
+            return _error(f"GET {endpoint}: HTTP 404")
+        return _text({"status": 200, "headers": {"Content-Type": ["application/json"]}, "data": permissions})
 
     @server.tool(structured_output=False)
     def list_datasources(type: str | None = None, name: str | None = None, limit: int = 50,

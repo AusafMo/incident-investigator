@@ -15,8 +15,11 @@ from incident_investigator.application.run_context import EventBus, RunContext
 from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.domain.graph import InvestigationState
+from incident_investigator.domain.incident import Incident
 from incident_investigator.domain.report import Report
 from incident_investigator.infrastructure.connectors.notify.slack import SlackNotifier
+from incident_investigator.infrastructure.catalog import Catalog
+from incident_investigator.infrastructure.connectors.live import build_live_data_plane, simulated_mcp_configs
 from incident_investigator.infrastructure.connectors.registry import build_data_plane
 from incident_investigator.infrastructure.delivery import report_route
 from incident_investigator.infrastructure.knowledge.base import KnowledgeBase
@@ -121,7 +124,8 @@ async def investigate(
     plane = build_data_plane(base_urls=upstreams.base_urls, repos=repo_map(world), transports=asgi_transports(upstreams),
                              timeout=connector_timeout, web_mcp_url=mcp_url, web_searches=settings.web_searches_per_run,
                              mode=settings.llm_mode, store_dir=settings.llm_cache_dir / "web", on_event=on_event,
-                             kb=kb)
+                             kb=kb, **(simulated_mcp_configs(world, settings) if settings.simulated_via_mcp else {}))
+    await plane.open()
     if checkpoint is not None:
         state = InvestigationState.from_snapshot(world.incident, checkpoint["state"])
     else:
@@ -160,3 +164,72 @@ async def investigate(
 
 def store_dir_for(settings: Settings, run_id: str):
     return settings.runs_dir / run_id / "kb"
+
+
+def load_catalog(settings: Settings) -> Catalog:
+    return Catalog.load(settings.services_file) if settings.services_file else Catalog()
+
+
+async def investigate_live(
+    incident: Incident,
+    settings: Settings,
+    *,
+    system: str = "multi-agent",
+    runner: SystemRunner = run_multi_agent,
+    client_factory: ClientFactory | None = None,
+    caps: BudgetCaps | None = None,
+    run_id: str | None = None,
+    bus: EventBus | None = None,
+    catalog: Catalog | None = None,
+    meta_extra: dict | None = None,
+    plane_factory: Callable[..., Any] | None = None,
+) -> RunResult:
+    """Investigate an incident against real systems (DATA_PLANE=live): only configured sources, each read-only,
+    and each credential checked for write power before its tools are offered (docs/CONNECTORS.md)."""
+    from incident_investigator.infrastructure.connectors.credentials import enforce_read_only
+
+    catalog = catalog if catalog is not None else load_catalog(settings)
+    run_id = run_id or f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{incident.id}-{system}"
+    store_out = RunStore(settings.runs_dir, run_id)
+    bus = bus or EventBus(run_id)
+    bus.run_id = run_id
+    bus.sinks.append(store_out.write_event)
+    store_out.write_json("meta.json", {"run_id": run_id, "incident_id": incident.id, "system": system,
+                                       "scenario": None, "data_plane": "live", "title": incident.title,
+                                       "started_at": datetime.now(UTC).isoformat(), "llm_mode": settings.llm_mode,
+                                       "model": settings.llm_model, "caps": (caps or BudgetCaps()).model_dump(),
+                                       **controls(), **(meta_extra or {})})
+    persistent = settings.kb_dir is not None
+    store = JsonStore(settings.kb_dir if persistent else store_dir_for(settings, run_id))
+    kb = KnowledgeBase(store)
+    await kb.sync_from_catalog(catalog)
+
+    async def on_event(kind: str, payload: dict) -> None:
+        bus.emit(kind, **payload)
+
+    plane = (plane_factory or build_live_data_plane)(settings, catalog=catalog, kb=kb,
+                                                     work_dir=store_out.dir / "connectors", on_event=on_event)
+    await plane.open()
+    checks = await enforce_read_only(plane, settings, catalog)
+    store_out.write_json("sources.json", {"tools": sorted(plane.data_tools()),
+                                          "checks": [c.model_dump() for c in checks]})
+    state = InvestigationState(incident, caps)
+    state.known_services = {s.name for s in catalog.services} | set(incident.affected_services)
+    ctx = RunContext(run_id=run_id, system=system, state=state, data=plane, bus=bus, settings=settings)
+    ctx.checkpoint = store_out.save_checkpoint
+    client_factory = client_factory or default_client_factory(settings)
+    slack = (SlackNotifier(token=settings.slack_bot_token.get_secret_value(), channel=settings.slack_channel_id)
+             if settings.slack_bot_token and settings.slack_channel_id else None)
+    try:
+        report = await runner(ctx, client_factory, slack)
+    finally:
+        await plane.aclose()
+    if persistent:
+        await kb.record_run(report, run_id=run_id, system=system, critic_approved=state.critic_approved,
+                            services=incident.affected_services, title=incident.title)
+    store_out.write_json("report.json", report.model_dump(mode="json"))
+    store_out.write_text("report.md", to_markdown(report))
+    store_out.write_json("state.json", state.snapshot())
+    store_out.close()
+    bus.close()
+    return RunResult(run_id=run_id, run_dir=store_out.dir, report=report, ctx=ctx)

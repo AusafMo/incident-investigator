@@ -6,6 +6,7 @@
   "get_datasource",
   "get_tempo_trace",
   "get_tempo_traceql_docs",
+  "grafana_api_request",
   "list_datasources",
   "list_loki_label_names",
   "list_loki_label_values",
@@ -24,7 +25,7 @@
   "query_tempo_metrics",
   "search_tempo_traces"
  ],
- "flags": "--disable-write --enabled-tools prometheus,loki,tempo,datasource",
+ "flags": "--disable-write --enabled-tools prometheus,loki,tempo,datasource,api",
  "server": "grafana/mcp-grafana:2.6.0",
  "tools": {
   "get_tempo_trace": {
@@ -54,6 +55,37 @@
    "required": [
     "datasourceUid",
     "trace_id"
+   ],
+   "type": "object"
+  },
+  "grafana_api_request": {
+   "additionalProperties": false,
+   "properties": {
+    "endpoint": {
+     "description": "The API path relative to the Grafana base URL (e.g. '/api/org', '/api/dashboards/uid/abc123'). Must start with '/'.",
+     "type": "string"
+    },
+    "headers": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Additional HTTP headers to include in the request.",
+     "type": "object"
+    },
+    "jq": {
+     "description": "A jq expression to filter or transform the JSON response (e.g. '.dashboards[] | .title').",
+     "type": "string"
+    },
+    "method": {
+     "description": "HTTP method. Only GET is allowed in read-only mode",
+     "enum": [
+      "GET"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "endpoint"
    ],
    "type": "object"
   },

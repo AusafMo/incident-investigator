@@ -40,6 +40,14 @@ class KnowledgeBase:
                 "root_cause": {"text": inc.root_cause, "service": None, "category": None},
                 "key_facts": [], "actions": [], "status": "historical", "source": "postmortem archive"}}, upsert=True)
 
+    async def sync_from_catalog(self, catalog) -> None:
+        """Upsert the service catalogue (services.yaml) into the services collection."""
+        for s in catalog.services:
+            await self.store.update_one(SERVICES, {"_id": s.name}, {"$set": {
+                "name": s.name, "owner": s.owner, "tier": s.tier, "repo": s.repo, "depends_on": list(s.depends_on),
+                "baselines": dict(s.baselines), "slo": s.slo, "runbook": s.runbook, "synced_at": _now(),
+                "source": "service catalogue"}}, upsert=True)
+
     # --- reads -----------------------------------------------------------------------------------
     async def service(self, name: str) -> dict | None:
         return await self.store.find_one(SERVICES, {"_id": name})

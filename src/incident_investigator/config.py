@@ -42,6 +42,58 @@ class Settings(BaseSettings):
     slack_bot_token: SecretStr | None = None
     slack_channel_id: str | None = None
 
+    # --- Data plane (docs/CONNECTORS.md) ---------------------------------------------------------------
+    # simulated: scenario worlds behind simulated upstreams. live: real systems; a source that is not
+    # configured below is left out entirely (no tool, no prompt mention).
+    data_plane: Literal["simulated", "live"] = "simulated"
+    # Simulated runs only: serve metrics, logs, traces and Kubernetes through in-process fakes of the official
+    # MCP servers, so the MCP code path runs end to end without real infrastructure.
+    simulated_via_mcp: bool = False
+    # Service catalogue (owners, repos, dependencies, label mappings); see services.example.yaml.
+    services_file: Path | None = None
+    # Seconds allowed for one MCP tool call.
+    mcp_timeout: float = 30.0
+
+    # Grafana MCP server (metrics, logs, traces). Either the URL of a running server (streamable HTTP) with its
+    # caller token, or a command that starts it over stdio (read-only flags are added to the command).
+    grafana_mcp_url: str | None = None
+    grafana_mcp_token: SecretStr | None = None
+    grafana_mcp_command: str | None = None
+    # Passed to a stdio-launched server. Use a Viewer service account token: Grafana enforces read-only too.
+    grafana_url: str | None = None
+    grafana_service_account_token: SecretStr | None = None
+    # Which of the Grafana-backed sources to use (drop "traces" without a Tempo datasource).
+    grafana_sources: str = "metrics,logs,traces"
+    # Datasource UIDs; unset means the first datasource of that type in Grafana.
+    grafana_prometheus_uid: str | None = None
+    grafana_loki_uid: str | None = None
+    grafana_tempo_uid: str | None = None
+    # Label names: the service label in Prometheus and Loki, the level label in Loki, the service attribute in Tempo.
+    service_label: str = "service"
+    log_level_label: str = "level"
+    trace_service_attribute: str = "resource.service.name"
+    # Lines per Loki query; match mcp-grafana's --max-loki-log-limit (default 100).
+    max_log_lines: int = 100
+
+    # Kubernetes MCP server: URL of a running server, or a command that starts it over stdio (this app writes
+    # its read-only TOML config). KUBECONFIG is passed to a stdio-launched server.
+    kubernetes_mcp_url: str | None = None
+    kubernetes_mcp_command: str | None = None
+    kubeconfig: Path | None = None
+    kubernetes_namespace: str = "default"
+
+    # GitHub deployments and compare (native REST client). Repos come from the service catalogue.
+    github_token: SecretStr | None = None
+    github_api_url: str = "https://api.github.com"
+
+    # Live sources whose credential may write (or cannot be checked) are refused at startup. true keeps them,
+    # with a loud warning. Agents still only call read-only tools; this is about what a leaked process could do.
+    allow_write_credentials: bool = False
+
+    # Alertmanager webhook intake (POST /api/alertmanager). Unset token: the endpoint is disabled.
+    alertmanager_token: SecretStr | None = None
+    alertmanager_max_concurrent: int = 2
+
     runs_dir: Path = Path("runs")
     # Persistent knowledge base (JSON stub of a document store). Unset: each run gets a read-only knowledge
     # base seeded from its scenario's system context. Evaluation always uses the read-only mode.

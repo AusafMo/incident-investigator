@@ -27,7 +27,9 @@ from incident_investigator.infrastructure.connectors.observability.prometheus im
 from incident_investigator.infrastructure.connectors.observability.traces import TracesConnector
 
 GRAFANA_TOOLS = frozenset({"query_prometheus", "list_prometheus_label_values", "query_loki_logs",
-                           "search_tempo_traces", "get_tempo_trace", "list_datasources"})
+                           "search_tempo_traces", "get_tempo_trace", "list_datasources",
+                           # GET-only under --disable-write; used once per run to check the identity is read-only.
+                           "grafana_api_request"})
 
 
 @dataclass
