@@ -259,9 +259,9 @@ function renderNodes() {
   }
   const banner = $('mode-banner'), calls = state.modelCalls || 0;
   if (state.mode === 'live') { banner.className = 'mode-banner live'; banner.innerHTML = `<b>Live investigation</b> AI agents are working on this incident right now: ${calls} model calls so far.`; }
-  else if (state.mode === 'done') { banner.className = 'mode-banner live'; banner.innerHTML = `<b>Live investigation finished</b> ${calls} model calls.`; }
-  else if (state.mode === 'replay' || state.mode === 'replayed') { banner.className = 'mode-banner replay'; banner.innerHTML = `<b>Replay</b> of a recorded run, sped up. No agents are being called; press Investigate to start a live one.`; }
-  else if (!liveAvailable) { banner.className = 'mode-banner off'; banner.innerHTML = `<b>Replay-only mode.</b> ${esc(liveReason)}`; }
+  else if (state.mode === 'done') { banner.className = 'mode-banner done'; banner.innerHTML = `<b>Live investigation finished</b> ${calls} model calls.`; }
+  else if (state.mode === 'replay' || state.mode === 'replayed') { banner.className = 'mode-banner replay'; banner.innerHTML = `<b>Replay</b> A recorded run, sped up. No agents are being called.`; }
+  else if (!liveAvailable) { banner.className = 'mode-banner off'; banner.innerHTML = `<b>Replay only</b> ${esc(liveReason)}`; }
   else { banner.className = 'mode-banner'; banner.textContent = ''; }
   const live = $('live');
   live.className = `status ${state.mode === 'live' ? 'live' : state.mode === 'replay' ? 'replaying' : ''}`;
@@ -357,48 +357,46 @@ function renderReport() {
   const rc = r.root_cause, hyps = r.hypotheses || [], lead = hyps[0], next = hyps[1];
   const checks = r.termination_checks || {}, approved = checks.critic_approved;
   const verdictWord = { conclusive: 'Cause found', inconclusive: "Can't tell yet", no_incident: 'No incident' }[r.verdict] || r.verdict;
-  const headline = r.verdict === 'conclusive' && rc ? `${fmt.cat(rc.category)} in ${rc.service}`
+  const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+  const headline = r.verdict === 'conclusive' && rc ? cap(`${fmt.cat(rc.category)} in ${rc.service}`)
     : r.verdict === 'no_incident' ? 'Nothing is actually broken' : 'Not enough evidence to name a cause';
   const margin = lead && next ? Math.round((lead.probability - next.probability) * 100) : null;
   const missing = r.missing_evidence?.length ? `<section class="rep-block settle"><h3>What would settle it</h3>
-    <p class="muted">The answer is honest about what it doesn't know. These are the checks that would decide it:</p>
     <ul class="clean">${r.missing_evidence.map(m => `<li>${esc(m)}</li>`).join('')}</ul></section>` : '';
   const causes = hyps.length ? `<section class="rep-block"><h3>Possible causes, ranked</h3>
-    <ol class="ranked">${hyps.slice(0, 5).map((h, i) => `<li class="${h.status === 'refuted' ? 'refuted' : ''}">
+    <ol class="ranked">${hyps.slice(0, 5).map((h, i) => `<li class="${h.status === 'refuted' ? 'refuted' : ''}${i === 0 ? ' lead' : ''}">
       <span class="rank">${i + 1}</span>
-      <div><div class="top"><b>${esc(h.service)}</b><span class="chip">${esc(fmt.cat(h.category))}</span>${h.status !== 'active' ? `<span class="chip">${esc(h.status)}</span>` : ''}</div>
-        <p class="stmt">${esc(h.statement)}</p>
-        <div class="prob"><div class="track"><div class="mark"></div><div class="fill" style="width:${(h.probability * 100).toFixed(1)}%"></div></div><b>${fmt.pct(h.probability)}</b></div>
-        <p class="ev"><span class="for">${h.supporting?.length || 0} ${(h.supporting?.length || 0) === 1 ? 'piece' : 'pieces'} of evidence for</span><span class="against">${h.contradicting?.length || 0} against</span></p></div>
-    </li>`).join('')}</ol>${r.unexplained_probability != null ? `<p class="muted small">Chance it is something not listed: ${fmt.pct(r.unexplained_probability)}</p>` : ''}</section>` : '';
+      <div class="body"><div class="top"><b>${esc(h.service)}</b><span class="cat">${esc(fmt.cat(h.category))}</span>${h.status !== 'active' ? `<span class="chip">${esc(h.status)}</span>` : ''}</div>
+        <p class="stmt" title="${esc(h.statement)}">${esc(h.statement)}</p>
+        <p class="ev"><span class="for">${h.supporting?.length || 0} for</span><span class="against">${h.contradicting?.length || 0} against</span></p></div>
+      <div class="prob"><div class="track"><div class="mark"></div><div class="fill" style="width:${(h.probability * 100).toFixed(1)}%"></div></div><b>${fmt.pct(h.probability)}</b></div>
+    </li>`).join('')}</ol>${r.unexplained_probability != null ? `<p class="note">Something not listed: ${fmt.pct(r.unexplained_probability)}</p>` : ''}</section>` : '';
   const chain = rc?.causal_chain?.length ? `<section class="rep-block"><h3>How it happened</h3><ol class="chain">${rc.causal_chain.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : '';
   const facts = (r.facts || []).slice(0, 6), assumptions = r.assumptions || [];
-  const ledger = facts.length || assumptions.length ? `<section class="rep-block"><h3>What we know, and what we assumed</h3><div class="split">
-    <div><h4>Facts <span class="count">${(r.facts || []).length}</span></h4><p class="muted small">Each one cites data a tool returned.</p>
-      <ul class="clean facts">${facts.map(f => `<li>${esc(f.claim)}<span class="ids">${(f.evidence_ids || []).slice(0, 3).map(e => `<code>${esc(e)}</code>`).join('')}</span></li>`).join('')}</ul></div>
-    <div><h4>Assumptions <span class="count">${assumptions.length}</span></h4><p class="muted small">Taken as true without proof, with how to check.</p>
-      ${assumptions.length ? `<ul class="clean">${assumptions.map(a => `<li>${esc(a.claim)}<span class="verify">Check: ${esc(a.how_to_verify)}</span></li>`).join('')}</ul>` : '<p class="muted small">None recorded.</p>'}</div>
-  </div></section>` : '';
-  const actions = r.actions?.length ? `<section class="rep-block"><h3>What to do now</h3><ol class="action-cards">${r.actions.slice(0, 5).map(a => `<li>
+  const ledger = facts.length ? `<section class="rep-block"><h3>Facts <span class="count">${(r.facts || []).length}</span></h3>
+      <ul class="clean facts">${facts.map(f => `<li>${esc(f.claim)}<span class="ids">${(f.evidence_ids || []).slice(0, 3).map(e => `<code>${esc(e)}</code>`).join('')}</span></li>`).join('')}</ul></section>` : '';
+  const assumed = assumptions.length ? `<section class="rep-block"><h3>Assumed, not proven <span class="count">${assumptions.length}</span></h3>
+      <ul class="clean">${assumptions.map(a => `<li>${esc(a.claim)}<span class="verify">Check: ${esc(a.how_to_verify)}</span></li>`).join('')}</ul></section>` : '';
+  const actions = r.actions?.length ? `<section class="rep-block"><h3>What to do now</h3><ol class="todo">${r.actions.slice(0, 5).map(a => `<li>
     <p class="what">${esc(a.action)}</p>${a.rationale ? `<p class="why">${esc(a.rationale)}</p>` : ''}
     ${a.fact_ids?.length ? `<p class="based">Based on ${a.fact_ids.map(f => `<code>${esc(f)}</code>`).join(' ')}</p>` : ''}</li>`).join('')}</ol></section>` : '';
-  const ruled = r.ruled_out?.length ? `<section class="rep-block"><h3>Checked and ruled out</h3><ul class="clean">${r.ruled_out.slice(0, 5).map(m => `<li>${esc(m)}</li>`).join('')}</ul></section>` : '';
+  const ruled = r.ruled_out?.length ? `<section class="rep-block"><h3>Ruled out</h3><ul class="clean">${r.ruled_out.slice(0, 5).map(m => `<li>${esc(m)}</li>`).join('')}</ul></section>` : '';
   const slack = state.slack.filter(m => m.final).at(-1);
   const u = state.usage || {};
   $('report-body').innerHTML = `
-    <div class="hero ${esc(r.verdict)}">
-      ${lead ? ring(lead.probability, 'Confidence in the leading cause') : ''}
-      <div class="hero-text"><span class="v ${esc(r.verdict)}">${esc(verdictWord)}</span><p class="headline">${esc(headline)}</p>
+    <header class="hero ${esc(r.verdict)}">
+      <div class="hero-text"><span class="kicker">${esc(verdictWord)}</span><p class="headline">${esc(headline)}</p>
         <p class="facts-line">${lead ? `${fmt.pct(lead.probability)} likely` : ''}${margin != null ? `, ${margin} points ahead of the next cause` : ''}.
-          ${approved ? 'The critic checked the evidence and agreed.' : r.verdict === 'conclusive' ? '' : 'The critic did not sign off on a cause.'}</p></div>
-      <p class="summary">${esc(r.summary)}</p>
+          ${approved ? 'The critic checked the evidence and agreed.' : r.verdict === 'conclusive' ? '' : 'The critic did not sign off on a cause.'}</p>
+        <p class="summary">${esc(r.summary)}</p></div>
+      ${lead ? ring(lead.probability, 'Confidence in the leading cause') : ''}
+    </header>
+    <div class="report-cols">
+      <div class="col-main">${r.verdict !== 'conclusive' ? missing : ''}${causes}${chain}${actions}</div>
+      <div class="col-side">${ledger}${assumed}${ruled}
+        ${slack ? `<section class="rep-block"><h3>Posted to on-call</h3><div class="slack"><span class="who">${iconSvg('slack', 14)} incident-bot</span>${esc(slack.text)}</div></section>` : ''}</div>
     </div>
-    <ul class="covers" aria-label="What the report covers">${[['Ranked causes', hyps.length], ['Evidence for and against', hyps.length], ['Confidence', lead],
-      ['Facts and assumptions', (r.facts || []).length], ['Actions', r.actions?.length], ["Honest when unsure", r.verdict !== 'conclusive' ? r.missing_evidence?.length : true]]
-      .map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${t}</li>`).join('')}</ul>
-    ${r.verdict !== 'conclusive' ? missing : ''}${causes}${chain}${actions}${ledger}${ruled}
-    ${slack ? `<section class="rep-block"><h3>Posted to the on-call channel</h3><div class="slack"><span class="who">${iconSvg('slack', 14)} incident-bot</span>${esc(slack.text)}</div></section>` : ''}
-    <p class="muted small">${u.tool_calls || 0} data queries, ${state.modelCalls || 0} model calls, ${fmt.secs(u.wall_seconds || 0)}. Why it stopped: ${esc(r.termination_reason)}</p>`;
+    <p class="report-foot">${u.tool_calls || 0} data queries · ${state.modelCalls || 0} model calls · ${fmt.secs(u.wall_seconds || 0)} · stopped because ${esc(r.termination_reason)}</p>`;
 }
 
 // --- controls ----------------------------------------------------------------------------------------------------
@@ -451,7 +449,7 @@ async function refreshRuns() {
   const label = r => `${r.scenario || r.incident_id || ''}, ${SYSTEMS[r.system]?.label || r.system || ''}, ${({ conclusive: 'cause found', inconclusive: "can't tell", no_incident: 'no incident' })[r.verdict] || r.verdict}`;
   const option = r => `<option value="${esc(r.run_id)}" data-system="${esc(r.system || '')}">${esc(label(r))}</option>`;
   const recorded = runs.filter(r => r.recorded), mine = runs.filter(r => !r.recorded).slice(0, 60);
-  $('replay').innerHTML = '<option value="">Replay a past run</option>'
+  $('replay').innerHTML = '<option value="">Choose a run…</option>'
     + (recorded.length ? `<optgroup label="Recorded with the project">${recorded.map(option).join('')}</optgroup>` : '')
     + (mine.length ? `<optgroup label="Your runs">${mine.map(option).join('')}</optgroup>` : '');
 }
