@@ -24,9 +24,12 @@ from collections import defaultdict
 from pathlib import Path
 
 DELTA, ALPHA, RESAMPLES, SEED = 0.15, 0.05, 10_000, 20261120
-A, V, H, M = "single-agent", "single-verified", "hybrid", "multi-agent"
-PRIMARY = [(V, A), (H, A), (M, A)]
-SECONDARY = [(H, V), (M, H)]
+A, V, H, M, F = "single-agent", "single-verified", "hybrid", "multi-agent", "fork"
+# Contrasts per round. Round 1 (docs/EVAL_PROTOCOL.md) is the default and unchanged; round 3
+# (docs/EVAL_PROTOCOL_R3.md) adds the fork arm and compares the experiments with the shipped default.
+CONTRASTS = {1: ([(V, A), (H, A), (M, A)], [(H, V), (M, H)]),
+             3: ([(V, A), (H, A), (M, A), (F, A)], [(H, V), (M, V), (F, V)])}
+PRIMARY, SECONDARY = CONTRASTS[1]
 METRICS = [("score_strict", "Strict accuracy (primary)"), ("score_calibrated", "Calibrated score"),
            ("score", "Lenient score (legacy)")]
 
@@ -115,7 +118,8 @@ def cost_ratio(rows: list[dict], arm: str, key, rng: random.Random) -> tuple[flo
     return ratio(pairs), boots[50], boots[1949]
 
 
-def analyse(batch: Path) -> tuple[dict, str]:
+def analyse(batch: Path, round_: int = 1) -> tuple[dict, str]:
+    primary, secondary = CONTRASTS[round_]
     rows = load(batch)
     rng = random.Random(SEED)
     arms = sorted({r["system"] for r in rows})
@@ -127,7 +131,7 @@ def analyse(batch: Path) -> tuple[dict, str]:
         c = cells(rows, metric)
         if not c:
             continue
-        contrasts = [(x, y, "primary") for x, y in PRIMARY] + [(x, y, "secondary") for x, y in SECONDARY]
+        contrasts = [(x, y, "primary") for x, y in primary] + [(x, y, "secondary") for x, y in secondary]
         contrasts = [(x, y, kind) for x, y, kind in contrasts if paired(c, x, y)]
         stats = {}
         for x, y, kind in contrasts:
@@ -163,8 +167,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("batch", type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--round", type=int, choices=sorted(CONTRASTS), default=1, help="Protocol round (contrast set)")
     args = parser.parse_args()
-    result, text = analyse(args.batch)
+    result, text = analyse(args.batch, args.round)
     out = args.out or args.batch / "analysis.md"
     out.write_text(text)
     out.with_suffix(".json").write_text(json.dumps(result, indent=2, default=list))
