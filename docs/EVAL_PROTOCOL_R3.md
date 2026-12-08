@@ -208,6 +208,16 @@ Result (6a9aaef, `AGENT_MAX_SECONDS=3000`): 6 runs (A, V, C × hx-05, hx-12) rec
 with `LLM_MODE=replay`: 0 replay misses; outcome, verdict, root cause, queries, cited evidence ids and key-evidence
 recall identical for all 6. H, M and F are not claimed to replay (row 16).
 
+## Amendments (after the freeze)
+
+- **A1. Beacon read (freeze tooling only, before any world was generated).** `freeze_r3.py` tagged
+  `eval-r3-code` = 8cfb8f4, waited for round 34655776, and stopped because one of its two relays
+  (drand.cloudflare.com) did not answer while the other (api.drand.sh) returned the round. The tag can be created
+  only once, so a `--resume` mode was added: it uses the existing tag and requires four relays (api, api2, api3 and
+  cloudflare) to return the same value; all four did. No world had been generated and the seed rule is unchanged.
+  The run code is unchanged: `git diff --stat eval-r3-code HEAD` lists only this protocol, the manifest and
+  `scripts/freeze_r3.py`.
+
 ## Freeze record
 
 Beacon: drand quicknet round `34655776` (about 20 minutes after this commit).

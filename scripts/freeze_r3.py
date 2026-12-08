@@ -35,6 +35,7 @@ PROTOCOL = ROOT / "docs" / "EVAL_PROTOCOL_R3.md"
 CHAIN = "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971"  # drand quicknet
 GENESIS, PERIOD = 1692803367, 3
 RELAYS = ("https://api.drand.sh", "https://drand.cloudflare.com")
+MORE_RELAYS = ("https://api2.drand.sh", "https://api3.drand.sh")  # amendment A1: used by --resume
 ITB = [1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 21, 34, 80]
 ARMS = "single-agent,single-verified,hybrid,multi-agent,fork,fork-checkpoint"
 CAPS = "--rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0"
@@ -124,6 +125,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dry-run", action="store_true", help="No tag, a stand-in beacon value; nothing is recorded")
     parser.add_argument("--verify", action="store_true", help="Check the run location against the manifest")
+    parser.add_argument("--resume", action="store_true",
+                        help="Amendment A1: finish a freeze whose tag exists but whose beacon read failed")
     args = parser.parse_args()
     text = PROTOCOL.read_text()
     if args.verify:
@@ -137,6 +140,15 @@ def main() -> None:
 
     if args.dry_run:
         head, randomness = run("git", "rev-parse", "HEAD"), "0" * 64
+    elif args.resume:
+        head = run("git", "rev-parse", "eval-r3-code^{commit}")
+        if "<!-- freeze record -->" not in text:
+            sys.exit("the freeze record is already filled in")
+        values = {beacon(round_, relay) for relay in RELAYS + MORE_RELAYS}
+        if None in values or len(values) != 1:
+            sys.exit(f"beacon round {round_}: relays disagree or are unreachable: {values}")
+        randomness = values.pop()
+        print(f"resuming eval-r3-code = {head}; round {round_} agreed by {len(RELAYS + MORE_RELAYS)} relays")
     else:
         if run("git", "status", "--porcelain", "--untracked-files=no"):
             sys.exit("working tree not clean: commit first")
@@ -181,8 +193,8 @@ def main() -> None:
     hx_common = f"--systems {ARMS} --repeats 1 --first-repeat 1 --concurrency 16 --shuffle-seed {s1} --sealed {CAPS}"
     commands.append(f"{ENV} uv run investigator eval --batch r3-hx-1 --scenarios {','.join(ids('hx'))} {hx_common}")
     block = (
-        "Run at the commit that records this freeze (`git diff --stat eval-r3-code HEAD` lists only this protocol and\n"
-        "the manifest), from a worktree whose `.env` holds only `LLM_BASE_URL` and `LLM_API_KEY`, after\n"
+        "Run at the commit that records this freeze (`git diff --stat eval-r3-code HEAD` lists only this protocol, the\n"
+        "manifest and scripts/freeze_r3.py, amendment A1), from a worktree whose `.env` holds only `LLM_BASE_URL` and `LLM_API_KEY`, after\n"
         "`uv run python scripts/freeze_r3.py --verify` passes there. After each batch,\n"
         "`uv run python scripts/outage.py <batch dir>`. A void batch is renamed `<batch>-void` and re-run with the same\n"
         "line under the batch name `<batch>b` (a second void: `<batch>c`, and so on; every void is kept and reported).\n"
