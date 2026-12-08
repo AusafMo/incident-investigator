@@ -66,7 +66,9 @@ class KnowledgeContextConnector(Connector):
                 return None
             lines = [f"{s['name']} (owner {s['owner']}, tier {s['tier']}) -> "
                      f"{', '.join(s['depends_on']) or 'no dependencies'}" for s in services]
-            records = [{k: v for k, v in s.items() if not k.startswith("_")} for s in services]
+            # Bookkeeping (store ids, when the snapshot was synced) is left out: the evidence id hashes the records,
+            # and a wall-clock field would give the same topology a different id in every run.
+            records = [{k: v for k, v in s.items() if not k.startswith("_") and k != "synced_at"} for s in services]
             return self.evidence(query=args, summary="\n".join(lines), records=records)
 
         return await self.run("topology", args, fetch)

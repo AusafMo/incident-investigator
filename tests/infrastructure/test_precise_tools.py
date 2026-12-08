@@ -58,3 +58,18 @@ async def test_kubernetes_describe_and_changes(tmp_path):
     assert "- containers[app].env.DB_POOL_SIZE: 50" in changes.evidence.summary
     assert "+ containers[app].env.DB_POOL_SIZE: 10" in changes.evidence.summary
     assert missing.status == ToolStatus.NO_DATA
+
+
+async def test_knowledge_evidence_ids_do_not_depend_on_when_the_snapshot_was_synced(tmp_path, monkeypatch):
+    """Evidence ids hash the records; a sync timestamp in them gave every run different ids, so recorded runs could
+    not replay."""
+    from incident_investigator.infrastructure.knowledge import base
+
+    ids = []
+    for i, stamp in enumerate(("2026-01-01T00:00:00+00:00", "2026-06-01T12:34:56+00:00")):
+        monkeypatch.setattr(base, "_now", lambda stamp=stamp: stamp)
+        p = await plane(tmp_path / str(i))
+        topo, baselines = await p.context.topology("payments-api", 2), await p.context.baselines("payments-api")
+        await p.aclose()
+        ids.append((topo.evidence.id, baselines.evidence.id if baselines.evidence else None))
+    assert ids[0] == ids[1]
