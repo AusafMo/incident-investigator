@@ -24,11 +24,11 @@ from collections import defaultdict
 from pathlib import Path
 
 DELTA, ALPHA, RESAMPLES, SEED = 0.15, 0.05, 10_000, 20261120
-A, V, H, M, F = "single-agent", "single-verified", "hybrid", "multi-agent", "fork"
+A, V, H, M, F, C = "single-agent", "single-verified", "hybrid", "multi-agent", "fork", "fork-checkpoint"
 # Contrasts per round. Round 1 (docs/EVAL_PROTOCOL.md) is the default and unchanged; round 3
 # (docs/EVAL_PROTOCOL_R3.md) adds the fork arm and compares the experiments with the shipped default.
 CONTRASTS = {1: ([(V, A), (H, A), (M, A)], [(H, V), (M, H)]),
-             3: ([(V, A), (H, A), (M, A), (F, A)], [(H, V), (M, V), (F, V)])}
+             3: ([(V, A), (H, A), (M, A), (F, A), (C, A)], [(H, V), (M, V), (F, V), (C, V), (F, C)])}
 PRIMARY, SECONDARY = CONTRASTS[1]
 METRICS = [("score_strict", "Strict accuracy (primary)"), ("score_calibrated", "Calibrated score"),
            ("score", "Lenient score (legacy)")]
