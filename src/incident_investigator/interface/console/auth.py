@@ -1,7 +1,8 @@
 """Optional access control for the console: off unless a token or a username and password are set.
 
 The whole app is covered (pages, static files, the API and its event streams) except `/api/status`, which stays
-open for health checks. A request passes with `Authorization: Bearer <CONSOLE_AUTH_TOKEN>`, or with HTTP basic
+open for health checks, and `/api/alertmanager`, which has its own token (ALERTMANAGER_TOKEN).
+A request passes with `Authorization: Bearer <CONSOLE_AUTH_TOKEN>`, or with HTTP basic
 auth whose password is the token (any username) or which matches CONSOLE_AUTH_USERNAME/CONSOLE_AUTH_PASSWORD.
 Browsers get a basic-auth challenge and then send the credentials on every request, event streams included, so
 the page needs no changes.
@@ -17,7 +18,8 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from incident_investigator.config import Settings
 
-OPEN_PATHS = frozenset({"/api/status"})
+# The Alertmanager webhook checks its own token (ALERTMANAGER_TOKEN), not the console one.
+OPEN_PATHS = frozenset({"/api/status", "/api/alertmanager"})
 _basic = HTTPBasic(auto_error=False)
 _bearer = HTTPBearer(auto_error=False)
 

@@ -21,7 +21,7 @@ from incident_investigator.application.systems import SystemName, runner_for
 from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.infrastructure.run_store import list_runs, read_events
-from incident_investigator.interface.console import auth
+from incident_investigator.interface.console import alertmanager, auth
 
 SCENARIOS = Path("data/scenarios")
 ITBENCH = Path("data/itbench")
@@ -239,6 +239,34 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
 
         tasks[run_id] = asyncio.create_task(go())
         return {"run_id": run_id}
+
+    async def start_live(incident) -> str:
+        """Start a live investigation of an alert-built incident (the Alertmanager webhook)."""
+        from incident_investigator.application.service import investigate_live
+
+        run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{incident.id}-multi-agent"
+        bus = EventBus(run_id)
+        live[run_id] = bus
+
+        async def go() -> None:
+            try:
+                await investigate_live(incident, settings, run_id=run_id, bus=bus,
+                                       meta_extra={"source": "alertmanager"})
+            finally:
+                bus.close()
+                live.pop(run_id, None)
+                intake.finished()
+
+        tasks[run_id] = asyncio.create_task(go())
+        return run_id
+
+    def catalog():
+        from incident_investigator.application.service import load_catalog
+
+        return load_catalog(settings)
+
+    am_router, intake = alertmanager.router(settings, start_live, catalog)
+    app.include_router(am_router)
 
     def _run_dir(run_id: str) -> Path:
         if ".." in run_id or "/" in run_id:
