@@ -1,0 +1,27 @@
+# Secrets: never in the build context. .env.example is fine.
+.env
+.env.*
+!.env.example
+
+# Local state and tooling
+.git
+.github
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.DS_Store
+.claude
+runs
+
+# Not needed at runtime
+tests
+scripts
+*.pdf
+
+# Generated worlds (deterministic, not in git) and held-out answer sheets; the console never offers them.
+data/scenarios/sx-*
+data/scenarios/hx-*
+data/ground_truth/sx-*.json
+data/ground_truth/hx-*.json
