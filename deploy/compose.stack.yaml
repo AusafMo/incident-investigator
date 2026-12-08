@@ -1,0 +1,86 @@
+# Local test stack for the MCP-backed data plane: Prometheus, Loki, Tempo and Grafana, with the official Grafana MCP
+# server in front of them (read-only) and the official Kubernetes MCP server (read-only).
+#
+#   docker compose -f deploy/compose.stack.yaml up -d
+#
+# Every image is pinned to an exact release. The credentials below are local development values only.
+name: incident-investigator-stack
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=2d"]
+    volumes:
+      - ./stack/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+
+  loki:
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    ports: ["127.0.0.1:3100:3100"]
+
+  tempo:
+    image: grafana/tempo:3.1.1
+    command: ["-target=all", "-config.file=/etc/tempo.yaml"]
+    user: "0"
+    volumes:
+      - ./stack/tempo/tempo.yaml:/etc/tempo.yaml:ro
+    ports: ["127.0.0.1:3200:3200", "127.0.0.1:4318:4318"]
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: local-dev-only
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./stack/grafana/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [prometheus, loki, tempo]
+
+  # One-shot: a Viewer service account and token for mcp-grafana (Grafana itself then refuses every write).
+  grafana-viewer-token:
+    image: curlimages/curl:8.23.0
+    entrypoint: ["/bin/sh", "/viewer-token.sh"]
+    environment:
+      GF_ADMIN_PASSWORD: local-dev-only
+    volumes:
+      - ./stack/grafana/viewer-token.sh:/viewer-token.sh:ro
+      - grafana-secrets:/secrets
+    user: "0"
+    depends_on: [grafana]
+
+  mcp-grafana:
+    image: grafana/mcp-grafana:2.6.0
+    # Read-only: --disable-write removes every tool that writes, --enabled-tools keeps only the tool groups the
+    # investigator uses, and the token belongs to a Viewer service account.
+    command: ["-t", "streamable-http", "--address", "0.0.0.0:8000", "--disable-write",
+              "--enabled-tools", "prometheus,loki,tempo,datasource,api", "--usage-stats=disabled",
+              "--allowed-hosts", "localhost:8000,127.0.0.1:8000,mcp-grafana:8000"]
+    environment:
+      GRAFANA_URL: http://grafana:3000
+      GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE: /secrets/grafana-token
+      MCP_GRAFANA_SERVER_TOKEN: ${MCP_GRAFANA_SERVER_TOKEN:-local-dev-mcp-token}
+    volumes:
+      - grafana-secrets:/secrets:ro
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      grafana-viewer-token:
+        condition: service_completed_successfully
+
+  kubernetes-mcp:
+    image: ghcr.io/containers/kubernetes-mcp-server:v0.2.0
+    # Read-only TOML config (read_only = true, core tools, Secrets denied); HTTP on 8080 at /mcp.
+    command: ["--config", "/etc/kubernetes-mcp/config.toml", "--config-dir", "/etc/kubernetes-mcp/conf.d"]
+    environment:
+      KUBECONFIG: /kube/config
+    volumes:
+      - ./stack/kubernetes-mcp/config.toml:/etc/kubernetes-mcp/config.toml:ro
+      - ./stack/kubernetes-mcp/http.toml:/etc/kubernetes-mcp/conf.d/http.toml:ro
+      # A kubeconfig for a ServiceAccount bound to the built-in `view` ClusterRole (deploy/kubernetes/rbac.yaml).
+      - ${INVESTIGATOR_KUBECONFIG:-./stack/kubernetes-mcp/kubeconfig.example}:/kube/config:ro
+    ports: ["127.0.0.1:8080:8080"]
+
+volumes:
+  grafana-secrets:

@@ -1,0 +1,12 @@
+# kubernetes-mcp-server settings for the investigator: read-only, core tools only, YAML lists.
+# read_only removes every tool that creates, updates or deletes; denied_resources blocks Secret reads so secret
+# values never reach a model. Kubernetes RBAC on the identity used is still the control to rely on: bind it to the
+# built-in `view` ClusterRole, which cannot write or read Secrets (deploy/kubernetes/rbac.yaml).
+read_only = true
+toolsets = ["core"]
+list_output = "yaml"
+
+[[denied_resources]]
+group = ""
+version = "v1"
+kind = "Secret"

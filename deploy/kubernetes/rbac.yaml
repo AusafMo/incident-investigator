@@ -1,0 +1,50 @@
+# Read-only identity for the Kubernetes MCP server: a ServiceAccount bound to the built-in `view` ClusterRole.
+# `view` reads most namespaced objects (Deployments, ReplicaSets, Pods, ConfigMaps, Events) and cannot read
+# Secrets or change anything. The investigator checks this at startup (SelfSubjectAccessReview) and refuses a
+# kubeconfig that can write or read Secrets.
+#
+#   kubectl apply -f deploy/kubernetes/rbac.yaml
+#
+# This binds `view` in one namespace (RoleBinding). Repeat the RoleBinding per namespace the investigator should
+# see, or replace it with a ClusterRoleBinding to read every namespace.
+#
+# Make a kubeconfig for it (a token that expires; re-run to renew, or use a long-lived Secret token if you must):
+#
+#   TOKEN=$(kubectl -n incident-investigator create token investigator --duration=24h)
+#   SERVER=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')
+#   kubectl config view --minify --raw -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' \
+#     | base64 -d > investigator-ca.crt
+#   KUBECONFIG=investigator.kubeconfig kubectl config set-cluster target --server="$SERVER" \
+#     --certificate-authority=investigator-ca.crt --embed-certs=true
+#   KUBECONFIG=investigator.kubeconfig kubectl config set-credentials investigator --token="$TOKEN"
+#   KUBECONFIG=investigator.kubeconfig kubectl config set-context investigator --cluster=target \
+#     --user=investigator --namespace=default
+#   KUBECONFIG=investigator.kubeconfig kubectl config use-context investigator
+#   KUBECONFIG=investigator.kubeconfig kubectl auth can-i --list   # expect only get/list/watch
+#
+# Then set KUBECONFIG=investigator.kubeconfig for the investigator (and the MCP server, if run separately).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: incident-investigator
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: investigator
+  namespace: incident-investigator
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: incident-investigator-view
+  namespace: default          # the namespace to investigate (KUBERNETES_NAMESPACE)
+subjects:
+  - kind: ServiceAccount
+    name: investigator
+    namespace: incident-investigator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view

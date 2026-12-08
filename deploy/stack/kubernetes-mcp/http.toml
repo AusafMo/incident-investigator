@@ -1,0 +1,2 @@
+# Compose only: serve Streamable HTTP at :8080/mcp instead of stdio.
+port = "8080"
