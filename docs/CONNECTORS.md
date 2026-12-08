@@ -212,7 +212,9 @@ its tools and fails every call), and `KUBECONFIG` to the same file for the inves
   call tools that exist in the recorded tool lists of mcp-grafana 2.6.0 and kubernetes-mcp-server v0.2.0
   (`tests/fixtures/mcp/`) and parse responses recorded from the real servers. Full investigations run on the MCP
   path, simulated and live, with a scripted model.
-- **Against the real servers:** the compose stack above, with mcp-grafana 2.6.0 querying real Prometheus, Loki
-  and Tempo, and the Grafana permission check against a real Viewer (read-only) and Admin (refused).
+- **Against the real servers:** on the compose stack above, every metrics, logs and traces tool (including both
+  scans) through mcp-grafana 2.6.0 on real Prometheus, Loki and Tempo (Prometheus scraping the stack, plus a few
+  log lines and an OTLP trace pushed by hand), and the Grafana permission check against a real Viewer
+  (kept) and Admin (refused). Tempo needs a few seconds after ingest before a trace is searchable.
 - **Not yet against a real cluster:** the Kubernetes connector and its permission check are verified only with
   the fake and the recorded tool list.
