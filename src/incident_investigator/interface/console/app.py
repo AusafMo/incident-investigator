@@ -34,7 +34,7 @@ SETS = (("Synthetic", SCENARIOS, ("sc-", "dev-")), ("ITBench-Lite (real telemetr
 
 class StartRun(BaseModel):
     scenario: str
-    system: SystemName = "multi-agent"
+    system: SystemName = "single-verified"
     rounds: int = 3
     # Thinking off: answers in about half the time, for live demos. Evaluations always run with thinking on.
     fast: bool = False

@@ -43,7 +43,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     inv = sub.add_parser("investigate", help="Investigate one scenario and write a report under runs/.")
     inv.add_argument("scenario", help="Scenario name under data/scenarios, or a path")
-    inv.add_argument("--system", choices=list(SYSTEMS), default="multi-agent")
+    inv.add_argument("--system", choices=list(SYSTEMS), default="single-verified")
     inv.add_argument("--mode", choices=["live", "record", "replay"], help="Override LLM_MODE")
     inv.add_argument("--rounds", type=int, default=3, help="Round cap (multi-agent)")
     inv.add_argument("--tool-calls", type=int, default=40, help="Tool-call cap")

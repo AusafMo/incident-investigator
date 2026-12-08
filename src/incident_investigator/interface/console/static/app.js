@@ -24,7 +24,7 @@ const LAYOUTS = {
 };
 const NODE_W = 160, NODE_H = 56;
 
-let cases = [], icons = {}, state = emptyState(), stop = null, renderQueued = false, tab = 'story', system = 'multi-agent';
+let cases = [], icons = {}, state = emptyState(), stop = null, renderQueued = false, tab = 'story', system = 'single-verified';
 let story = [], liveAvailable = true, liveReason = '';
 
 // --- plain language ---------------------------------------------------------------------------------------------
