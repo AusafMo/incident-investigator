@@ -60,8 +60,11 @@ access control (required before exposing it beyond localhost) and every setting:
 uv run investigator investigate dev-01             # one investigation; report under runs/<id>/
 uv run investigator investigate dev-01 --system single-agent
 uv run investigator investigate dev-01 --system hybrid  # one investigator + workers + verifier
+uv run investigator investigate --live --alert alert.json  # an alert against the live sources in .env
 uv run investigator console                        # opens the console at http://127.0.0.1:8765
 uv run investigator eval --batch mine --repeats 1  # scored scenarios, both systems, graded
+
+# from Python: docs/SDK.md (pip install incident-investigator; [server] and [experiments] are extras)
 
 # many investigations across worker processes (resume on another worker if one dies)
 uv run investigator enqueue dev-01 dev-02 dev-03
@@ -135,7 +138,10 @@ check from this repository: that the seed commit was made before the run.
 ```
 src/incident_investigator/
   domain/          pure logic: incident, evidence, ledger + gate, hypotheses, confidence, task graph, events, report
-  application/     agents (roster, prompts, A2A hosting, intent extension), tools, middleware, orchestrator, baseline
+  application/     the investigator (baseline), the verifier (verification, recheck), agent runtime, roles, prompts,
+                   intent messages, tools, middleware, report building
+  experiments/     experimental systems (the [experiments] extra): multi-agent team over A2A, hybrid, fork
+  sdk.py           the public Python API (docs/SDK.md)
   infrastructure/  connectors (Prometheus, Loki, GitHub, Slack, Firecrawl MCP, fixture-backed sources), LLM client,
                    record/replay, DeepSeek tool-call repair, telemetry, run store
   simulation/      scenario worlds and vendor-shaped synthetic upstreams with fault injection

@@ -53,11 +53,13 @@ Skipped:
 
 ## Tests
 
-218 tests, offline, no API key: `uv run pytest -q`.
+235 tests, offline, no API key: `uv run pytest -q`.
 
 | File | Tests |
 |---|---|
 | `tests/application/test_agents.py` | 5 |
+| `tests/application/test_behaviour_parity.py` | 6 |
+| `tests/application/test_fork.py` | 6 |
 | `tests/application/test_hybrid.py` | 6 |
 | `tests/application/test_live_runs.py` | 2 |
 | `tests/application/test_orchestrator.py` | 7 |
@@ -90,3 +92,4 @@ Skipped:
 | `tests/interface/test_console.py` | 1 |
 | `tests/interface/test_console_auth.py` | 12 |
 | `tests/interface/test_feedback.py` | 11 |
+| `tests/test_sdk.py` | 5 |

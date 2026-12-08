@@ -25,6 +25,9 @@ Open http://127.0.0.1:8765. The compose file publishes the port on 127.0.0.1 onl
 
 Without `.env` the container still starts, in replay-only mode.
 
+The image installs the core package with the `server` extra (agent traces, the live Kubernetes credential check) and
+the `experiments` extra (so the console can start the multi-agent, hybrid and fork systems as well as the default).
+
 An optional observability stack for testing is provided separately under `deploy/`; it is not needed to run
 the console.
 
@@ -158,3 +161,9 @@ dependencies from the lockfile.
   Set `LLM_THINKING=enabled` to keep the previous behaviour on a provider that supports it (the recorded
   evaluation batches ran that way), and to replay LLM caches recorded with it.
 - **New:** `--host` for `console` and `up`, and the optional `CONSOLE_AUTH_*` settings.
+- **Core and experiments.** The multi-agent, hybrid and fork systems moved to `incident_investigator.experiments`
+  and need the `experiments` extra; tracing needs `otel` (or `server`). `uv run` from a checkout installs every extra
+  (the development group includes them), and so does the Docker image. A pip install of the core alone runs the
+  default system, single-verified. Code that called `application.service.investigate()` without `system=` now gets
+  single-verified (it was multi-agent); the CLI, workers and console already defaulted to single-verified, and the
+  Alertmanager webhook still runs multi-agent.

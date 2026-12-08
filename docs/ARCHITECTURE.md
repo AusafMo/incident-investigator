@@ -4,6 +4,30 @@ Every diagram is also a standalone SVG in `docs/diagrams/`: `system.svg`, `phase
 `hybrid.svg`, `scale-out.svg` (the five below), plus `investigation-flow.svg` and `four-setups.svg` (the overview
 and the four evaluated setups).
 
+## Packages: core and experiments
+
+The package is a lightweight core plus an `experiments` subpackage with optional dependencies.
+
+| | Core (`pip install incident-investigator`) | Experiments (`[experiments]` extra) |
+|---|---|---|
+| Systems | `single-verified` (default): the single investigator plus an independent verifier; `single-agent`: the same investigator without it | `multi-agent` (the A2A team below), `hybrid`, `fork` |
+| Code | `domain/`, `application/` (investigator loop `baseline.py`, verifier tool and runner `verification.py`, evidence re-check `recheck.py`, assessment, tools, middleware, report building, the in-process agent runtime `agents/runtime.py`), `infrastructure/` (connectors, simulated and live MCP sources, LLM client, run store, knowledge base), `simulation/`, `evaluation/`, `interface/`, the SDK (`sdk.py`) | `experiments/`: `orchestrator.py`, `roster.py` (the team's roles), `runtime.py` (A2A transport), `a2a_host.py`, `hybrid.py`, `fork.py` |
+| Agent transport | The verifier is a separate MAF agent called in process | Every team role is an A2A 1.0 server, called over an in-process ASGI transport |
+
+Both transports share one runtime (`application/agents/runtime.py`): the A2A runtime overrides only how an agent is
+reached and how one intent is sent, so retries, the nudge and the events are the same code. The in-process call does
+what the A2A executor does with a message (the intent is rendered as the agent's one user message, in a fresh
+session; an agent error becomes a failed task), and the model receives byte-identical requests either way:
+`tests/application/test_behaviour_parity.py` replays scripted runs of all five systems against request fingerprints
+and output digests recorded before the split. `application/systems.runner_for` loads an experiment only when it is
+asked for, and without the extra it says which extra to install.
+
+Other extras: `otel` (agent traces to `runs/traces.jsonl`), `kubernetes` (the live Kubernetes credential check) and
+`server` (both; what the Docker image installs, with `experiments`). The Python SDK is described in
+[SDK.md](./SDK.md).
+
+The diagrams below show the multi-agent system, the first design, now an experiment.
+
 ## Planes
 
 ```mermaid
@@ -161,9 +185,16 @@ the report is inconclusive and must say which evidence would decide it.
 | Execution limits | Per run: rounds, tool calls, tokens, wall time. Per task: the request's tool budget. Per agent: MAF's function-call cap with an early warning |
 | Termination | Approval with passing checks, a no-incident verdict, or any cap; a cap stops new rounds but never interrupts a round's assessment |
 | Tool failures | Typed statuses (OK, PARTIAL, NO_DATA, ERROR); partial evidence weighs 0.6; circuit breakers per source; failures are recorded, never raised to agents |
-| Agent failures | A failed A2A task is retried once; a task that ends without submitting gets one nudge; a second failure is recorded and the loop continues; the run always ends in a report |
+| Agent failures | A failed agent task (A2A or in process) is retried once; a task that ends without submitting gets one nudge; a second failure is recorded and the loop continues; the run always ends in a report |
 | Provider quirks | Leaked DeepSeek tool-call markup is converted back into function calls by a chat middleware |
 | Reproducibility | Content-derived ids, frozen views in parallel rounds and record/replay of every LLM and web response |
+
+### Single-verified (the default)
+
+The single-agent investigator below, plus one tool, `verify`: the queries behind the leader's strongest evidence are
+re-run (`recheck.py`), and an independent verifier (the critic role: its own instructions and context, called in
+process) approves, challenges with one test, judges that nothing is broken, or declares the evidence insufficient.
+Only its approval allows a conclusive report; at most 3 verifications per run. Code: `application/verification.py`.
 
 ### Single-agent baseline
 
@@ -197,7 +228,8 @@ flowchart LR
   uses, with 8 data queries. Workers dig; they never hold the theory.
 - `verify` runs the same verifier and gate rules as the multi-agent system. Only its approval allows a conclusive
   report.
-- Run it with `--system hybrid`. Code: `application/hybrid.py`; the shared loop is `baseline.run_investigator`.
+- Run it with `--system hybrid` (needs the `experiments` extra). Code: `experiments/hybrid.py`; the shared loop is
+  `baseline.run_investigator` and the `verify` tool is `application/verification.py`.
 
 ## Knowledge base
 
