@@ -1,17 +1,14 @@
 [project]
 name = "incident-investigator"
 version = "0.1.0"
-description = "Multi-agent production incident investigation system"
+description = "Self-hostable AI incident investigator: one investigator plus an independent verifier, over your observability and change sources"
 requires-python = ">=3.13"
 dependencies = [
-    "agent-framework-a2a==1.0.0b261112",
     "agent-framework-core==1.26.0",
     "agent-framework-openai==1.18.2",
     "fastapi==0.165.0",
     "httpx==0.28.1",
-    "kubernetes==37.0.3",
     "mcp==2.3.0",
-    "opentelemetry-sdk==1.45.2",
     "purgatory==3.0.2",
     "pydantic-settings==2.16.3",
     "pydantic==2.14.4",
@@ -20,6 +17,17 @@ dependencies = [
     "tenacity==9.2.1",
     "uvicorn==0.54.0",
 ]
+
+[project.optional-dependencies]
+# The experimental systems (multi-agent team over A2A, hybrid, fork): incident_investigator.experiments.
+experiments = ["agent-framework-a2a==1.0.0b261112"]
+# Agent traces (MAF's OpenTelemetry instrumentation) written to runs/traces.jsonl by the CLI and console.
+otel = ["opentelemetry-sdk==1.45.2"]
+# The read-only check of a live Kubernetes source's credential (SelfSubjectAccessReview).
+kubernetes = ["kubernetes==37.0.3"]
+# The deployable service (console, Alertmanager webhook, workers): tracing and the live Kubernetes check.
+# The console's web stack (fastapi, uvicorn) is already core: the simulated data plane serves through it.
+server = ["incident-investigator[otel,kubernetes]"]
 
 [project.scripts]
 investigator = "incident_investigator.interface.cli:main"
@@ -30,6 +38,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "incident-investigator[experiments,server]",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
 ]

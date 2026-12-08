@@ -54,7 +54,10 @@ async def grafana_write_actions(source) -> list[str]:
 # --- Kubernetes --------------------------------------------------------------------------------------------
 def kubernetes_write_access(kubeconfig: Path | None, namespace: str) -> list[str]:
     """`verb resource` pairs the kubeconfig's identity is allowed in `namespace` (SelfSubjectAccessReview)."""
-    from kubernetes import client, config
+    try:
+        from kubernetes import client, config
+    except ModuleNotFoundError as exc:  # fails closed: the source is dropped with this reason
+        raise RuntimeError("the kubernetes package is not installed (the kubernetes or server extra)") from exc
 
     api_client = config.new_client_from_config(config_file=str(kubeconfig) if kubeconfig else None)
     try:

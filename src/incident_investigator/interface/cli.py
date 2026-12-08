@@ -258,8 +258,11 @@ def _feedback(args) -> None:
 
 
 def _tracing(settings: Settings) -> None:
-    from incident_investigator.infrastructure.telemetry import setup_tracing
-
+    try:
+        from incident_investigator.infrastructure.telemetry import setup_tracing
+    except ModuleNotFoundError:  # the otel extra is not installed: run without agent traces
+        logging.getLogger(__name__).info("opentelemetry-sdk is not installed; agent traces are off")
+        return
     setup_tracing(settings.runs_dir / "traces.jsonl")
 
 

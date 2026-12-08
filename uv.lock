@@ -774,14 +774,11 @@ name = "incident-investigator"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "agent-framework-a2a" },
     { name = "agent-framework-core" },
     { name = "agent-framework-openai" },
     { name = "fastapi" },
     { name = "httpx" },
-    { name = "kubernetes" },
     { name = "mcp" },
-    { name = "opentelemetry-sdk" },
     { name = "purgatory" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -791,22 +788,39 @@ dependencies = [
     { name = "uvicorn" },
 ]
 
+[package.optional-dependencies]
+experiments = [
+    { name = "agent-framework-a2a" },
+]
+kubernetes = [
+    { name = "kubernetes" },
+]
+otel = [
+    { name = "opentelemetry-sdk" },
+]
+server = [
+    { name = "kubernetes" },
+    { name = "opentelemetry-sdk" },
+]
+
 [package.dev-dependencies]
 dev = [
+    { name = "incident-investigator", extra = ["experiments", "server"] },
     { name = "pytest" },
     { name = "pytest-asyncio" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "agent-framework-a2a", specifier = "==1.0.0b261112" },
+    { name = "agent-framework-a2a", marker = "extra == 'experiments'", specifier = "==1.0.0b261112" },
     { name = "agent-framework-core", specifier = "==1.26.0" },
     { name = "agent-framework-openai", specifier = "==1.18.2" },
     { name = "fastapi", specifier = "==0.165.0" },
     { name = "httpx", specifier = "==0.28.1" },
-    { name = "kubernetes", specifier = "==37.0.3" },
+    { name = "incident-investigator", extras = ["otel", "kubernetes"], marker = "extra == 'server'" },
+    { name = "kubernetes", marker = "extra == 'kubernetes'", specifier = "==37.0.3" },
     { name = "mcp", specifier = "==2.3.0" },
-    { name = "opentelemetry-sdk", specifier = "==1.45.2" },
+    { name = "opentelemetry-sdk", marker = "extra == 'otel'", specifier = "==1.45.2" },
     { name = "purgatory", specifier = "==3.0.2" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "pydantic-settings", specifier = "==2.16.3" },
@@ -815,9 +829,11 @@ requires-dist = [
     { name = "tenacity", specifier = "==9.2.1" },
     { name = "uvicorn", specifier = "==0.54.0" },
 ]
+provides-extras = ["experiments", "otel", "kubernetes", "server"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "incident-investigator", extras = ["experiments", "server"] },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.5.0" },
 ]
