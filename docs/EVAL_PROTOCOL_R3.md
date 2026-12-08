@@ -219,6 +219,11 @@ recall identical for all 6. H, M and F are not claimed to replay (row 16).
   The run code is unchanged: `git diff --stat eval-r3-code HEAD` lists only this protocol, the manifest and
   `scripts/freeze_r3.py`.
 
+- **A2. Fork fired / not fired (analysis tooling, added while the first batch ran).** §4 promises how often F
+  forked and F's results split by fired / not fired, but no script computed it. `scripts/fork_fired.py` does,
+  descriptively, with C's result on the same scenario and repeat beside each group. It reads events only and changes
+  no run or score; on the preliminary batch it reproduces the recorded 18/20.
+
 ## Freeze record
 
 Beacon: drand quicknet round `34655776` (about 20 minutes after this commit).
