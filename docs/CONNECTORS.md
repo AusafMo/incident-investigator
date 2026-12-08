@@ -174,8 +174,11 @@ Behaviour:
   info: SEV4), impact start from the earliest `startsAt`, affected services from the `SERVICE_LABEL` label of
   each alert mapped through the catalogue, and title and description from the annotations (length-capped).
 - Resolved groups, and groups with nothing firing, are ignored (200).
-- One investigation per `groupKey` per hour: Alertmanager's repeat notifications return the existing run id (200).
-- When `ALERTMANAGER_MAX_CONCURRENT` investigations are running, new groups get 429 and Alertmanager retries.
+- One investigation per `groupKey` per hour: notifications for that group within the hour return the existing
+  run id (200). A group still firing at Alertmanager's next `repeat_interval` (4h by default) starts a new one.
+- The token is checked before the body is read; a body that is not an alert group gets 422.
+- When `ALERTMANAGER_MAX_CONCURRENT` investigations are running, new groups get 503 with `Retry-After`, and
+  Alertmanager retries them (it retries 5xx responses, not 4xx).
 - A started investigation answers 202 with its `run_id`; it appears in the console like any other run.
 
 Alert text is untrusted input: it becomes the incident description the agents read.

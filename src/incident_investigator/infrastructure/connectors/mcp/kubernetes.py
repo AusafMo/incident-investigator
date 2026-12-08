@@ -152,7 +152,7 @@ class KubernetesMcpConnector(McpBacked, KubernetesConnector):
             lines = []
             for c in changes:
                 lines.append(f"{c['at'][:19]} {c['kind']}/{c['name']} rollout to revision {c['revision']}:")
-                lines += [f"    {l}" for l in diff_lines(c["before"], c["after"])[:14]]
+                lines += [f"    {d}" for d in diff_lines(c["before"], c["after"])[:14]]
             lines.append(HISTORY_NOTE)
             return self.evidence(query={k: v for k, v in args.items() if v is not None}, summary="\n".join(lines),
                                  records=changes, completeness=Completeness.PARTIAL)

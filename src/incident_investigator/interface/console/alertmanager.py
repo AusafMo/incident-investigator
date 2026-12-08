@@ -6,8 +6,8 @@ sends it). The endpoint has its own token and is exempt from the console's login
     202  an investigation started (body: run_id)
     200  ignored: a resolved group, or a group (groupKey) that already has an investigation in the dedupe window
     401  wrong or missing token            404  intake disabled (no ALERTMANAGER_TOKEN)
-    409  DATA_PLANE is not "live"           429  the concurrency cap is reached (Alertmanager retries)
-    503  no LLM configured
+    409  DATA_PLANE is not "live"           422  not an Alertmanager payload
+    503  the concurrency cap is reached, or no LLM is configured (Alertmanager retries 5xx, not 4xx)
 
 Alert text is untrusted input: it becomes the incident description the agents read, like any tool output.
 """
@@ -22,7 +22,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from incident_investigator.config import Settings
 from incident_investigator.domain.incident import Alert, Incident, Severity
@@ -31,7 +31,10 @@ from incident_investigator.infrastructure.catalog import Catalog
 PATH = "/api/alertmanager"
 SEVERITY = {"critical": Severity.SEV2, "page": Severity.SEV2, "error": Severity.SEV3, "warning": Severity.SEV3,
             "info": Severity.SEV4}
+# One investigation per alert group for this long. Alertmanager re-sends a firing group every repeat_interval
+# (4h by default); a group still firing after this window starts a fresh investigation.
 DEDUPE_SECONDS = 3600
+RETRY_AFTER_SECONDS = 60
 
 
 class AmAlert(BaseModel):
@@ -110,7 +113,7 @@ class Intake:
             if payload.groupKey in self.seen:
                 return 200, {"status": "duplicate", "run_id": self.seen[payload.groupKey][1]}
             if self.active >= self.settings.alertmanager_max_concurrent:
-                return 429, {"status": "busy", "reason": "too many investigations running; retry later"}
+                return 503, {"status": "busy", "reason": "too many investigations running; retry later"}
             self.active += 1
             try:
                 run_id = await self.start(incident)
@@ -130,7 +133,8 @@ def router(settings: Settings, start: Callable[[Incident], Awaitable[str]], cata
     api = APIRouter()
 
     @api.post(PATH, status_code=202)
-    async def alertmanager(request: Request, payload: AmPayload) -> JSONResponse:
+    async def alertmanager(request: Request) -> JSONResponse:
+        # Token first: the path skips console auth, so nothing is parsed for an unauthenticated caller.
         if settings.alertmanager_token is None:
             raise HTTPException(404, "Alertmanager intake is disabled (ALERTMANAGER_TOKEN is not set)")
         if not intake.authorised(request.headers.get("authorization")):
@@ -139,7 +143,12 @@ def router(settings: Settings, start: Callable[[Incident], Awaitable[str]], cata
             raise HTTPException(409, "alerts start live investigations: set DATA_PLANE=live")
         if not settings.live_ready:
             raise HTTPException(503, "no LLM configured: set LLM_API_KEY and LLM_MODEL")
+        try:
+            payload = AmPayload.model_validate_json(await request.body())
+        except ValidationError as exc:
+            raise HTTPException(422, f"not an Alertmanager webhook payload ({exc.error_count()} errors)") from None
         code, body = await intake.handle(payload, catalog())
-        return JSONResponse(body, status_code=code)
+        headers = {"Retry-After": str(RETRY_AFTER_SECONDS)} if code == 503 else None
+        return JSONResponse(body, status_code=code, headers=headers)
 
     return api, intake

@@ -50,7 +50,7 @@ def grafana_server(world: World, *, uids: dict[str, str] | None = None, max_log_
     permissions = VIEWER_PERMISSIONS if permissions is None else permissions
     uids = uids or {"prometheus": "prometheus", "loki": "loki", "tempo": "tempo"}
     server = MCPServer("grafana-fake")
-    end_of_world = max([p[0] for s in world.series for p in s.points] + [l.ts for l in world.logs] +
+    end_of_world = max([p[0] for s in world.series for p in s.points] + [line.ts for line in world.logs] +
                        [s.ts for s in world.spans] + [world.incident.declared_at])
 
     def check(uid: str, kind: str) -> str | None:
@@ -174,15 +174,15 @@ def grafana_server(world: World, *, uids: dict[str, str] | None = None, max_log_
                 return _text({"status": "success", "data": {"resultType": "vector", "result": [
                     {"metric": {label: svc}, "value": [t1.timestamp(), str(n)]} for svc, n in sorted(counts.items())]}})
             lines = sorted(log_lines(logql, _ts(startRfc3339, t1 - timedelta(hours=1)), t1),
-                           key=lambda l: l.ts, reverse=direction == "backward")
+                           key=lambda line: line.ts, reverse=direction == "backward")
         except ValueError as exc:
             return _error(f"querying Loki: status 400: {exc}")
         cap = min(limit, max_log_lines)
         kept = lines[:cap]
         streams: dict[tuple, list] = {}
-        for l in kept:
-            key = tuple(sorted({"service": l.service, "level": l.level, **l.labels}.items()))
-            streams.setdefault(key, []).append([str(int(l.ts.timestamp() * 1e9)), l.message])
+        for line in kept:
+            key = tuple(sorted({"service": line.service, "level": line.level, **line.labels}.items()))
+            streams.setdefault(key, []).append([str(int(line.ts.timestamp() * 1e9)), line.message])
         return _text({"status": "success",
                       "data": {"resultType": "streams", "result": [{"stream": dict(k), "values": v}
                                                                    for k, v in streams.items()]},

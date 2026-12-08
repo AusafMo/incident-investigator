@@ -67,9 +67,11 @@ def test_payload_becomes_incident():
 async def test_needs_its_own_token_not_the_console_one(tmp_path, started):
     async with client(tmp_path) as c:
         none = await c.post("/api/alertmanager", json=payload())
+        garbage = await c.post("/api/alertmanager", content=b"{not json")
         console = await c.post("/api/alertmanager", json=payload(), headers={"Authorization": "Bearer console-token"})
         other_routes = await c.get("/api/runs", headers=AUTH)  # the webhook token opens nothing else
     assert none.status_code == 401 and console.status_code == 401
+    assert garbage.status_code == 401  # the token is checked before the body is parsed
     assert other_routes.status_code == 401
     assert started[0] == []
 
@@ -80,6 +82,12 @@ async def test_disabled_without_token_and_outside_live_mode(tmp_path, started):
     async with client(tmp_path, data_plane="simulated") as c:
         simulated = await c.post("/api/alertmanager", json=payload(), headers=AUTH)
     assert off.status_code == 404 and simulated.status_code == 409
+
+
+async def test_rejects_a_body_that_is_not_an_alert_group(tmp_path, started):
+    async with client(tmp_path) as c:
+        bad = await c.post("/api/alertmanager", json={"hello": "world"}, headers=AUTH)
+    assert bad.status_code == 422 and started[0] == []
 
 
 async def test_starts_once_per_group_and_caps_concurrency(tmp_path, started):
@@ -99,7 +107,7 @@ async def test_starts_once_per_group_and_caps_concurrency(tmp_path, started):
     assert first.status_code == 202 and first.json()["run_id"]
     assert again.status_code == 200 and again.json() == {"status": "duplicate", "run_id": first.json()["run_id"]}
     assert second.status_code == 202
-    assert third.status_code == 429  # Alertmanager retries later
+    assert third.status_code == 503 and third.headers["retry-after"]  # Alertmanager retries 5xx, not 4xx
     assert resolved.status_code == 200 and resolved.json()["status"] == "ignored"
     assert after.status_code == 202  # slots freed once runs finish
     incident, kw = calls[0]
