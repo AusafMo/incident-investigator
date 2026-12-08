@@ -8,26 +8,34 @@ must return the same content-hashed evidence id.
 
 from datetime import timedelta
 
+import pytest
+
+from incident_investigator.application import recheck
+from incident_investigator.application.run_context import EventBus, RunContext
+from incident_investigator.application.tools import data_tools
 from incident_investigator.domain.evidence import ToolStatus
+from incident_investigator.domain.graph import InvestigationState
+from incident_investigator.domain.hypotheses import Directness, EvidenceLabel, Relation, Strength
+from incident_investigator.domain.taxonomy import FaultCategory
 from incident_investigator.infrastructure.catalog import Catalog
-from incident_investigator.infrastructure.connectors.base import iso
+from incident_investigator.infrastructure.connectors.base import _no_events, iso
 from incident_investigator.infrastructure.connectors.live import build_live_data_plane
-from incident_investigator.simulation.world import LogLine
 from incident_investigator.infrastructure.connectors.mcp.grafana import GRAFANA_TOOLS, GrafanaOptions
 from incident_investigator.infrastructure.connectors.mcp.session import McpServerConfig
 from incident_investigator.infrastructure.connectors.registry import build_data_plane
 from incident_investigator.simulation.mcp_fake import grafana_server
 from incident_investigator.simulation.upstreams import asgi_transports, build_upstreams, repo_map
-from incident_investigator.simulation.world import World
+from incident_investigator.simulation.world import LogLine, World
+from tests.application.harness import EV, offline_settings
 from tests.worlds import T0, at, write_world
 
 
-async def mcp_plane(tmp_path):
+async def mcp_plane(tmp_path, on_event=_no_events):
     """A data plane whose metrics and logs come from the fake mcp-grafana over a world we can keep adding to."""
     world = World.load(write_world(tmp_path / "w"))
     up = build_upstreams(world, timeout_delay=0.2)
     plane = build_data_plane(base_urls=up.base_urls, repos=repo_map(world), transports=asgi_transports(up),
-                             store_dir=tmp_path / "s", grafana_options=GrafanaOptions(),
+                             store_dir=tmp_path / "s", grafana_options=GrafanaOptions(), on_event=on_event,
                              grafana=McpServerConfig(name="grafana", transport="memory", tools=GRAFANA_TOOLS,
                                                      server=grafana_server(world)))
     await plane.open()
@@ -101,3 +109,46 @@ def test_live_plane_settles_every_connector(tmp_path):
     assert all(c.clock is clock and c.ingest_delay == 120 for c in plane.connectors())
     start, end = plane.deploys.settle(at(-30), at(30))
     assert (start, end) == (at(-30), iso(T0 - timedelta(minutes=2)))
+
+
+@pytest.mark.parametrize("settle", [True, False])
+async def test_the_critics_recheck_reproduces_live_evidence(tmp_path, settle):
+    """Through the real path: agent tools record the calls, recheck.run re-runs what the events recorded."""
+    bus = EventBus("run-test")
+
+    async def on_event(kind, payload):
+        bus.emit(kind, **payload)
+
+    world, plane = await mcp_plane(tmp_path, on_event)
+    try:
+        clock = Clock(T0 + timedelta(minutes=40))
+        if settle:
+            for connector in plane.connectors():
+                connector.clock = clock
+        ctx = RunContext(run_id="run-test", system="single-verified", state=InvestigationState(world.incident),
+                         data=plane, bus=bus, settings=offline_settings(tmp_path))
+        tools = {f.__name__: f for f in data_tools(ctx, "single-verified",
+                                                   {"observability/metrics", "observability/logs"})}
+        window = {"start": at(0), "end": at(60)}  # reaches past "now": the incident is still going on
+        met = EV.search(await tools["query_metric"]("payments-api", "db_pool_in_use", **window)).group(0)
+        log = EV.search(await tools["query_logs"]("payments-api", level="ERROR", **window)).group(0)
+        st = ctx.state
+        h1 = st.board.propose("Pool exhausted", "payments-api", FaultCategory.RESOURCE_EXHAUSTION, by="r", round=1)
+        for eid in (met, log):
+            st.board.label(EvidenceLabel(evidence_id=eid, hypothesis_id=h1.id, relation=Relation.SUPPORTS,
+                                         directness=Directness.DIRECT, strength=Strength.STRONG, rationale="test",
+                                         labelled_by="r", round=1), set(st.ledger.evidence))
+        st.round = 1
+        ctx.current_task["critic"] = "T1-critic-1"
+
+        for minute in (39.5, 45):  # a late line inside the ingestion delay, then new data
+            arrive(world, minute)
+        clock.now += timedelta(minutes=10)
+        rc = await recheck.run(ctx, h1.id)
+        assert {i.evidence_id for i in rc.items} == {met, log}
+        if settle:
+            assert rc.passed, rc.describe()
+        else:  # control: without settling, the same re-check diverges on the data that arrived
+            assert not rc.passed and all(i.outcome == recheck.Outcome.DIVERGED for i in rc.items)
+    finally:
+        await plane.aclose()

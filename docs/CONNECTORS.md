@@ -91,9 +91,20 @@ present would gain points and log lines between the two runs and never reproduce
 (metrics, logs, traces, both scans, Kubernetes rollouts, GitHub deployments) settles its window when it is first
 run: any bound later than `now - INGEST_DELAY_SECONDS` is pulled back to that instant, in whole seconds, and the
 settled bounds are what the run records and what a re-run asks for. Data that arrives within the delay of its
-timestamp therefore cannot change a past answer. Raise the delay if your pipeline lags more than a minute. Two
-limits remain: a GitHub deployment whose status changes later (for example, in progress then failed) gives a
-different answer on re-run, and so does a backend that rewrites data it already served.
+timestamp therefore cannot change a past answer. Raise the delay if your pipeline lags more than a minute.
+
+Settling keeps late data out of a past window; it cannot stop what a window returns from changing at the source.
+These still diverge on re-run, and the re-check then blocks approval as it should:
+
+- a GitHub deployment whose status changed since (in progress, then failed);
+- a trace that started in the window and is still gaining spans, or a trace search that hit its limit and returns
+  a different set of traces;
+- `object_changes` after Kubernetes has garbage-collected an old ReplicaSet (`revisionHistoryLimit`);
+- tools with no window (`describe_object`, `list_metrics`), which report current state;
+- a backend that rewrites data it already served.
+
+A window that lies entirely within the delay (for example, the last 30 seconds) settles to zero length and returns
+no data; the bounds the run records show the settled window.
 
 ## Read-only, enforced in layers
 
