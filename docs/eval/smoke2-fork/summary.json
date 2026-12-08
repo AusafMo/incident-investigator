@@ -1,0 +1,99 @@
+{
+  "systems": {
+    "fork": {
+      "runs": 3,
+      "accuracy_mean": 0.333,
+      "accuracy_median_of_repeats": 0.333,
+      "accuracy_strict": 0.333,
+      "score_calibrated": 0.0,
+      "confident_wrong": 0.667,
+      "outcomes_v2": {
+        "FAIL": 1,
+        "MISMATCH": 1,
+        "PASS": 1
+      },
+      "crashes": 0,
+      "cap_bound": 0,
+      "outcomes": {
+        "FAIL": 1,
+        "MISMATCH": 1,
+        "PASS": 1
+      },
+      "chain_coverage": 0.667,
+      "grounding_precision": 1.0,
+      "key_evidence_recall": 1.0,
+      "tool_calls": 50.0,
+      "model_calls": 39.0,
+      "input_tokens": 614758.0,
+      "cached_tokens": 568533.333,
+      "output_tokens": 52578.667,
+      "latency_s": 296.533,
+      "failed_tasks": 0.0
+    }
+  },
+  "scenarios": {
+    "hx-02": {
+      "fork": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 691198.0,
+        "latency_s": 297.3
+      }
+    },
+    "hx-05": {
+      "fork": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "kyc-engine",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "checkout-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 687759.0,
+        "latency_s": 365.8
+      }
+    },
+    "hx-20": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "risk-store",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 623053.0,
+        "latency_s": 226.5
+      }
+    }
+  }
+}

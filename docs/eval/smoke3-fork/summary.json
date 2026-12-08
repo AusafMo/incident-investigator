@@ -1,0 +1,96 @@
+{
+  "systems": {
+    "fork": {
+      "runs": 3,
+      "accuracy_mean": 0.5,
+      "accuracy_median_of_repeats": 0.5,
+      "accuracy_strict": 0.333,
+      "score_calibrated": 0.333,
+      "confident_wrong": 0.333,
+      "outcomes_v2": {
+        "FAIL": 1,
+        "PASS": 1,
+        "UNDECIDED_RIGHT": 1
+      },
+      "crashes": 0,
+      "cap_bound": 0,
+      "outcomes": {
+        "FAIL": 1,
+        "PARTIAL": 1,
+        "PASS": 1
+      },
+      "chain_coverage": 0.0,
+      "grounding_precision": 1.0,
+      "key_evidence_recall": 1.0,
+      "tool_calls": 51.0,
+      "model_calls": 58.667,
+      "input_tokens": 1032505.0,
+      "cached_tokens": 952746.667,
+      "output_tokens": 64033.333,
+      "latency_s": 295.267,
+      "failed_tasks": 0.0
+    }
+  },
+  "scenarios": {
+    "hx-02": {
+      "fork": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 1021160.0,
+        "latency_s": 253.1
+      }
+    },
+    "hx-05": {
+      "fork": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "checkout-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1478402.0,
+        "latency_s": 447.7
+      }
+    },
+    "hx-20": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "risk-store",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 790053.0,
+        "latency_s": 185.0
+      }
+    }
+  }
+}
