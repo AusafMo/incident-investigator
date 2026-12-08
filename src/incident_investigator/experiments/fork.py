@@ -4,16 +4,17 @@ It asks whether splitting an investigation only loses because of the handoff. Th
 specialists start from a short brief; here each fork starts from the investigator's whole conversation, so nothing
 it has seen or reasoned is lost.
 
-    trigger    after the investigator labels evidence, once at least two hypotheses are active and none leads
-               clearly (the same probability and margin thresholds that gate a conclusion), the investigation forks
-               once.
+    trigger    as soon as a propose_hypothesis call leaves at least two hypotheses active (and none already leads
+               clearly by the thresholds that gate a conclusion), the investigation forks once, before the
+               investigator's next model call: every tool result of that turn is in, so the forks see the whole
+               conversation including the proposals.
     forks      k = min(3, active hypotheses) copies of the conversation so far, each told to prove or refute one
                hypothesis. They run concurrently, do not see each other, and write to the one shared ledger.
                Each fork has the investigator's exact instructions and tools, so its request shares the parent's
                prompt prefix (cache-friendly); it may not submit the report or ask for verification.
     budget     the caps are the run's caps, as for every system. Two thirds of the data queries left (after the
                critic's re-check reserve) are split evenly across the forks; the rest stay with the investigator.
-    merge      the forks' one-paragraph conclusions are appended to the tool result that triggered the fork; the
+    merge      the forks' one-paragraph conclusions are appended to the last tool result of that turn; the
                investigator reads the updated state and goes on to the same verifier and evidence re-check as
                single-verified.
 
@@ -23,13 +24,14 @@ If the trigger never fires, the run is the single-verified system's run.
 import asyncio
 from collections.abc import Awaitable, Callable
 
-from agent_framework import Agent, ChatContext, ChatMiddleware, FunctionInvocationContext, FunctionMiddleware, Message
+from agent_framework import (Agent, ChatContext, ChatMiddleware, Content, FunctionInvocationContext,
+                             FunctionMiddleware, Message)
 
 from incident_investigator.application import assessment
 from incident_investigator.application.agents.runtime import AgentRuntime, ClientFactory
 from incident_investigator.application.baseline import ROLE, _instructions, run_investigator
 from incident_investigator.experiments.hybrid import collaboration_tools
-from incident_investigator.application.middleware import ToolGuard, UsageTracker
+from incident_investigator.application.middleware import ToolGuard, UsageTracker, result_text
 from incident_investigator.application.recheck import RECHECK_QUERIES
 from incident_investigator.application.run_context import RunContext, current_agent
 from incident_investigator.application.tools import data_tools, state_tools
@@ -45,19 +47,8 @@ MAX_FORKS = 3
 FORK_SHARE = 2 / 3  # of the data queries left after the re-check reserve
 MIN_FORK_QUERIES = 3
 FORK_MAX_CALLS = 40  # all tool calls per fork, state tools included
-TRIGGER_TOOL = "label_evidence"
+TRIGGER_TOOL = "propose_hypothesis"
 PARENT_ONLY = frozenset({"submit_report", "verify", "delegate"})
-
-
-class HistoryTap(ChatMiddleware):
-    """Keeps the messages of the investigator's latest model call: the conversation a fork starts from."""
-
-    def __init__(self) -> None:
-        self.messages: list[Message] = []
-
-    async def process(self, context: ChatContext, call_next: Callable[[], Awaitable[None]]) -> None:
-        self.messages = list(context.messages)
-        await call_next()
 
 
 class ParentOnly(FunctionMiddleware):
@@ -100,26 +91,38 @@ def _instruction(row: dict, others: list[str], i: int, k: int, share: int) -> st
             f"UNCLEAR, the key evidence ids, and what is still untested.")
 
 
-def _text(result) -> str:
-    """A tool result as text: MAF hands function middleware a list of contents, tests may hand a plain string."""
-    if isinstance(result, str):
-        return result
-    if isinstance(result, list):
-        return "".join(getattr(c, "text", None) or "" for c in result)
-    return "" if result is None else str(result)
+def active_count(ctx: RunContext) -> int:
+    return sum(1 for r in assessment.scores_payload(ctx.state)["rows"] if r["status"] == "active")
 
 
-class Forker(FunctionMiddleware):
-    """On the investigator's agent: forks once, after a label_evidence call, when the trigger holds."""
+def append_to_last_tool_result(messages: list[Message], notes: str) -> bool:
+    """Appends `notes` to the latest tool result in the conversation, in place (the agent loop keeps the list)."""
+    for message in reversed(messages):
+        if message.role != "tool":
+            continue
+        for j in range(len(message.contents) - 1, -1, -1):
+            c = message.contents[j]
+            if c.type == "function_result":
+                message.contents[j] = Content.from_function_result(c.call_id, result=result_text(c.result) + notes)
+                return True
+        return False
+    return False
 
-    def __init__(self, ctx: RunContext, client_factory: ClientFactory, tap: HistoryTap, parent_tools: list) -> None:
-        self.ctx, self.client_factory, self.tap, self.parent_tools = ctx, client_factory, tap, parent_tools
-        self.done = False
 
-    async def process(self, context: FunctionInvocationContext, call_next: Callable[[], Awaitable[None]]) -> None:
+class Forker(ChatMiddleware):
+    """On the investigator's agent. Armed by `ForkTrigger`; forks once, before the next model call."""
+
+    def __init__(self, ctx: RunContext, client_factory: ClientFactory, parent_tools: list) -> None:
+        self.ctx, self.client_factory, self.parent_tools = ctx, client_factory, parent_tools
+        self.armed = self.done = False
+
+    async def process(self, context: ChatContext, call_next: Callable[[], Awaitable[None]]) -> None:
+        if self.armed and not self.done:
+            self.armed = False
+            await self.maybe_fork(context.messages)
         await call_next()
-        if self.done or context.function.name != TRIGGER_TOOL or not self.tap.messages:
-            return
+
+    async def maybe_fork(self, messages: list[Message]) -> None:
         targets = fork_targets(self.ctx)
         if not targets:
             return
@@ -127,12 +130,12 @@ class Forker(FunctionMiddleware):
         if share < MIN_FORK_QUERIES:
             return
         self.done = True
-        notes = await self.fork(targets, share)
-        context.result = _text(context.result) + notes
+        notes = await self.fork(list(messages), targets, share)
+        if not append_to_last_tool_result(messages, notes):
+            messages.append(Message(role="user", contents=[Content.from_text(notes.strip())]))
 
-    async def fork(self, targets: list[dict], share: int) -> str:
+    async def fork(self, history: list[Message], targets: list[dict], share: int) -> str:
         ctx, st = self.ctx, self.ctx.state
-        history = list(self.tap.messages)
         ids = [r["id"] for r in targets]
 
         async def one(i: int, row: dict) -> tuple[str, str]:
@@ -171,13 +174,26 @@ class Forker(FunctionMiddleware):
                 f"continue; ask for verification when the leader is ready.")
 
 
+class ForkTrigger(FunctionMiddleware):
+    """Arms the forker when a propose_hypothesis call leaves at least two hypotheses active."""
+
+    def __init__(self, forker: Forker) -> None:
+        self.forker = forker
+
+    async def process(self, context: FunctionInvocationContext, call_next: Callable[[], Awaitable[None]]) -> None:
+        await call_next()
+        if (not self.forker.done and context.function.name == TRIGGER_TOOL
+                and active_count(self.forker.ctx) >= 2):
+            self.forker.armed = True
+
+
 async def run_fork(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
     runtime = AgentRuntime(ctx, client_factory, ("critic",), default_options=request_options(ctx.settings))
     try:
         tools = collaboration_tools(ctx, runtime, delegation=False)
-        tap = HistoryTap()
-        forker = Forker(ctx, client_factory, tap, tools)
+        forker = Forker(ctx, client_factory, tools)
         return await run_investigator(ctx, client_factory, slack, name=NAME, extra_prompt=("verify",),
-                                      extra_tools=tools, self_approves=False, extra_middleware=[forker, tap])
+                                      extra_tools=tools, self_approves=False,
+                                      extra_middleware=[ForkTrigger(forker), forker])
     finally:
         await runtime.aclose()

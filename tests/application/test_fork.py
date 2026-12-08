@@ -1,4 +1,4 @@
-"""The fork system: forks once when no hypothesis leads, splits the remaining budget, merges conclusions."""
+"""The fork system: forks once when a second hypothesis is proposed, splits the remaining budget, merges conclusions."""
 
 from types import SimpleNamespace
 
@@ -45,6 +45,10 @@ def fork_responder(queries: int):
     return respond
 
 
+HISTORY = [Message(role="user", contents=[Content.from_text("Investigate INC-TEST.")]),
+           Message(role="tool", contents=[Content.from_function_result("c1", result="proposed H2")])]
+
+
 def forker(ctx, queries=2, clients=None):
     made = clients if clients is not None else []
 
@@ -53,19 +57,20 @@ def forker(ctx, queries=2, clients=None):
         made.append(client)
         return client
 
-    tap = fork.HistoryTap()
-    tap.messages = [Message(role="user", contents=[Content.from_text("Investigate INC-TEST.")])]
-    return fork.Forker(ctx, factory, tap, parent_tools=[]), made
+    return fork.Forker(ctx, factory, parent_tools=[]), made
 
 
-async def invoke(f, name="label_evidence"):
-    ctx = SimpleNamespace(function=SimpleNamespace(name=name), result="labelled")
+async def trigger(f, name="propose_hypothesis"):
+    """One tool call through the trigger, then the forker's turn before the next model call."""
+    ctx = SimpleNamespace(function=SimpleNamespace(name=name), result="ok")
 
     async def call_next():
         return None
 
-    await f.process(ctx, call_next)
-    return ctx.result
+    await fork.ForkTrigger(f).process(ctx, call_next)
+    messages = [Message(role=m.role, contents=list(m.contents)) for m in HISTORY]
+    await f.process(SimpleNamespace(messages=messages), call_next)
+    return messages[-1].contents[-1].result
 
 
 async def test_no_fork_when_a_leader_is_clear(tmp_path):
@@ -77,17 +82,17 @@ async def test_forks_once_per_active_hypothesis_and_merges_their_conclusions(tmp
     ctx = await ctx_with_open_race(tmp_path)
     assert [r["id"] for r in fork.fork_targets(ctx)] == ["H1", "H2"]
     f, clients = forker(ctx)
-    out = await invoke(f)
+    out = await trigger(f)
     await ctx.data.aclose()
-    assert len(clients) == 2 and f.done
+    assert len(clients) == 2 and f.done and out.startswith("proposed H2")
     assert "[Forked]" in out and "fork-H1: SUPPORTED" in out and "fork-H2: SUPPORTED" in out
     activated = [e for e in ctx.bus.events if e.type == EventType.AGENT_ACTIVATED]
     assert {e.agent for e in activated} == {"fork-H1", "fork-H2"}
-    # Each fork started from the parent's conversation and got its own instruction.
+    # Each fork started from the parent's whole conversation and got its own instruction.
     first = [c.requests[0] for c in clients]
-    assert all(r[0].text == "Investigate INC-TEST." and "FORK" in r[-1].text for r in first)
-    # Only once: a later label does not fork again.
-    assert await invoke(f) == "labelled" and len(clients) == 2
+    assert all(r[0].text == "Investigate INC-TEST." and r[1].role == "tool" and "FORK" in r[-1].text for r in first)
+    # Only once: a later proposal does not fork again.
+    assert await trigger(f) == "proposed H2" and len(clients) == 2
 
 
 async def test_fork_budget_is_split_and_respected(tmp_path):
@@ -96,7 +101,7 @@ async def test_fork_budget_is_split_and_respected(tmp_path):
     share = fork.fork_budget(ctx, 2)
     assert share == int((20 - RECHECK_QUERIES) * fork.FORK_SHARE) // 2
     f, _ = forker(ctx, queries=50)  # forks that would query forever
-    await invoke(f)
+    await trigger(f)
     await ctx.data.aclose()
     per_fork = {}
     for e in ctx.bus.events:
@@ -106,13 +111,13 @@ async def test_fork_budget_is_split_and_respected(tmp_path):
     assert ctx.state.usage.tool_calls <= caps.tool_calls - RECHECK_QUERIES
 
 
-async def test_only_label_evidence_triggers_and_low_budget_skips(tmp_path):
+async def test_only_a_proposal_triggers_and_low_budget_skips(tmp_path):
     ctx = await ctx_with_open_race(tmp_path)
     f, clients = forker(ctx)
-    assert await invoke(f, name="record_fact") == "labelled" and not clients
+    assert await trigger(f, name="label_evidence") == "proposed H2" and not clients and not f.armed
     ctx2 = await ctx_with_open_race(tmp_path / "b", caps=BudgetCaps(tool_calls=RECHECK_QUERIES + 2))
     f2, clients2 = forker(ctx2)
-    assert await invoke(f2) == "labelled" and not clients2 and not f2.done
+    assert await trigger(f2) == "proposed H2" and not clients2 and not f2.done
     await ctx.data.aclose()
     await ctx2.data.aclose()
 
@@ -130,31 +135,49 @@ async def test_forks_may_not_report_or_verify():
         assert not ran and "you are a fork" in ctx.result
 
 
-async def test_inside_an_agent_the_fork_notes_reach_the_investigator(tmp_path):
-    """Through a real agent loop (MAF hands middleware a list of contents, not a string)."""
+async def test_one_proposal_does_not_fork(tmp_path):
+    ctx = await make_ctx(tmp_path)
+    ctx.state.board.propose("Pool exhausted", "payments-api", FaultCategory.RESOURCE_EXHAUSTION, by="r", round=1)
+    f, clients = forker(ctx)
+    await trigger(f)
+    await ctx.data.aclose()
+    assert not clients and not f.done
+
+
+async def test_inside_an_agent_the_fork_fires_after_the_second_proposal_and_its_notes_stay(tmp_path):
+    """Through a real agent loop: two proposals in one turn (run concurrently by MAF), then the fork, before
+    the investigator's next model call; the notes stay in the conversation for later calls."""
     from agent_framework import Agent
 
     from incident_investigator.application.tools import state_tools
-    from incident_investigator.infrastructure.llm.scripted import last_tool_result
 
-    ctx = await ctx_with_open_race(tmp_path)
+    ctx = await make_ctx(tmp_path)
+    ctx.system = "fork"
     ctx.current_task["fork"] = "T1-fork-1"
-    seen = []
+    requests = []
 
     def parent(messages):
-        result = last_tool_result(messages)
-        if result is None:
-            return call("label_evidence", labels=[dict(evidence_id="ev:log-22222222", hypothesis_id="H1",
-                                                       relation="contradicts", directness="correlated", strength="weak",
-                                                       rationale="weak signal against")])
-        seen.append(result)
+        requests.append(list(messages))
+        if len(requests) == 1:
+            return (call("propose_hypothesis", statement="Pool exhausted under load", service="payments-api",
+                         category="resource_exhaustion", upstream_considered="payments-db looked healthy throughout")
+                    + call("propose_hypothesis", statement="Database slow after a deploy", service="payments-db",
+                           category="dependency_outage", upstream_considered="the network layer showed no errors"))
+        if len(requests) == 2:
+            return call("view_state")
         return say("done")
 
-    tap = fork.HistoryTap()
-    forker = fork.Forker(ctx, lambda role: scripted_client(lambda m: say("UNCLEAR: nothing found")), tap, [])
-    agent = Agent(scripted_client(parent), name="fork", tools=state_tools(ctx, "fork", {"label_evidence"}),
-                  middleware=[forker, tap])
+    forker = fork.Forker(ctx, lambda role: scripted_client(lambda m: say("UNCLEAR: nothing found")), [])
+    agent = Agent(scripted_client(parent), name="fork",
+                  tools=state_tools(ctx, "fork", {"propose_hypothesis", "view_state"}),
+                  middleware=[fork.ForkTrigger(forker), forker])
     await agent.run("go")
     await ctx.data.aclose()
-    assert forker.done and seen[0].startswith("labelled 1") and "[Forked]" in seen[0]
-    assert "fork-H1: UNCLEAR" in seen[0] and "fork-H2: UNCLEAR" in seen[0]
+    assert forker.done
+
+    def results(msgs):
+        return [str(c.result) for m in msgs for c in m.contents if c.type == "function_result"]
+
+    second, third = results(requests[1]), results(requests[2])
+    assert len(second) == 2 and "[Forked]" in second[-1] and "fork-H1: UNCLEAR" in second[-1]
+    assert "fork-H2: UNCLEAR" in second[-1] and "[Forked]" in third[1]
