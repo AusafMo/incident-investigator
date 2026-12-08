@@ -40,6 +40,7 @@ def check_missing(ctx: RunContext, items: list[str]) -> None:
     evidence that a tool could have fetched but nobody asked for."""
     aliases = {"topology": "get_topology", "baselines": "get_baselines"}  # connector op name -> tool name
     failed = {aliases.get(tool, tool) for tool, status in ctx.tool_outcomes if status != "OK"}
+    available = DATA_TOOLS - ctx.data.missing_tools()
     for item in items:
         source, _, detail = item.partition(":")
         source = source.strip()
@@ -47,7 +48,7 @@ def check_missing(ctx: RunContext, items: list[str]) -> None:
             raise GateError(f'Missing evidence must read "<source>: <what>", got {item[:80]!r}.')
         if source == NONE_AVAILABLE:
             continue
-        if source not in DATA_TOOLS:
+        if source not in available:
             raise GateError(f"Unknown source {source!r}: name a data tool or {NONE_AVAILABLE}.")
         if source not in failed:
             raise GateError(f"{source} never failed or returned empty in this run: query it instead of listing it "
@@ -68,6 +69,7 @@ def _ingest(ctx: RunContext, agent: str, result: ToolResult) -> str:
 
 def data_tools(ctx: RunContext, agent: str, categories: set[str]) -> list[Callable[..., Any]]:
     d = ctx.data
+    categories = set(categories) & d.categories()  # a source that is not configured offers no tools
     tools: list[Callable[..., Any]] = []
 
     if "observability/metrics" in categories:

@@ -10,7 +10,7 @@ Open contradictions go to the reconciler automatically; do not plan for them.
 
 Plan by round, from `view_state`:
 - No hypotheses yet (survey). Two requests, both with discriminates ["survey"]:
-  observability: "Run scan_metrics and scan_errors over the window with the impact start as pivot. Which
+  observability: "Run {{if scan_metrics}}scan_metrics{{end}}{{if scan_metrics,scan_errors}} and {{end}}{{if scan_errors}}scan_errors{{end}} over the window with the impact start as pivot. Which
   services' signals moved first and most? For the top movers give RED/USE against baseline and the minute the
   shift began. Name one comparable service that is NOT affected."
   change: "List every change in the last 72 hours on the affected services, their dependencies and the

@@ -1,5 +1,6 @@
 """The agent roles: what each may query, which state tools it may use, and its instructions."""
 
+import re
 from dataclasses import dataclass
 from importlib.resources import files
 
@@ -44,9 +45,21 @@ ROLES: dict[str, Role] = {r.name: r for r in (
 )}
 
 
-def instructions(role: str) -> str:
-    prompts = files("incident_investigator.application.prompts")
-    return (prompts / "_common.md").read_text() + "\n" + (prompts / f"{role}.md").read_text()
+_CONDITIONAL = re.compile(r"\{\{if ([a-z_,]+)\}\}(.*?)\{\{end\}\}", re.DOTALL)
+
+
+def render(text: str, unavailable: frozenset[str] = frozenset()) -> str:
+    """Resolve `{{if tool[,tool]}}...{{end}}` blocks: keep the text only if every named tool is available. With
+    every tool available the result is the prompt as written, so prompts (and recorded runs) are unchanged."""
+    return _CONDITIONAL.sub(lambda m: "" if set(m.group(1).split(",")) & unavailable else m.group(2), text)
+
+
+def prompt(name: str, unavailable: frozenset[str] = frozenset()) -> str:
+    return render((files("incident_investigator.application.prompts") / f"{name}.md").read_text(), unavailable)
+
+
+def instructions(role: str, unavailable: frozenset[str] = frozenset()) -> str:
+    return prompt("_common", unavailable) + "\n" + prompt(role, unavailable)
 
 
 SUBMIT_TOOL = {"orchestrator": "submit_plan", "observability": "submit_findings", "change": "submit_findings",

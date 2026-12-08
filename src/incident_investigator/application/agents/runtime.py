@@ -52,7 +52,7 @@ class AgentRuntime:
             agent = Agent(
                 client_factory(role),
                 name=name,
-                instructions=instructions(name),
+                instructions=instructions(name, ctx.data.missing_tools()),
                 tools=data_tools(ctx, name, set(role.data)) + state_tools(ctx, name, set(role.state)),
                 middleware=[guard, UsageTracker(ctx, name)],
                 default_options=dict(default_options or {}),

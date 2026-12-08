@@ -30,10 +30,9 @@ ROLE = Role(NAME, "Investigates the incident alone, end to end.", OBSERVABILITY_
                        "label_evidence", "set_hypothesis_status", "submit_report"}), 120)
 
 
-def _instructions(*extra: str) -> str:
-    from importlib.resources import files
-    prompts = files("incident_investigator.application.prompts")
-    return "\n".join((prompts / f"{name}.md").read_text() for name in ("_common", "single_agent", *extra))
+def _instructions(*extra: str, unavailable: frozenset[str] = frozenset()) -> str:
+    from incident_investigator.application.agents.roster import prompt
+    return "\n".join(prompt(name, unavailable) for name in ("_common", "single_agent", *extra))
 
 
 async def run_single_agent(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
@@ -64,7 +63,7 @@ async def run_investigator(ctx: RunContext, client_factory: ClientFactory, slack
     task = state.tasks.add(Task(id=state.tasks.new_id(1, name), agent=name, round=1, purpose="investigate"))
     ctx.current_task[name] = task.id
     guard = ToolGuard(ctx, name, max_calls=ROLE.max_function_calls, submit_tool="submit_report")
-    agent = Agent(client_factory(ROLE), name=name, instructions=_instructions(*extra_prompt),
+    agent = Agent(client_factory(ROLE), name=name, instructions=_instructions(*extra_prompt, unavailable=ctx.data.missing_tools()),
                   tools=data_tools(ctx, name, set(ROLE.data)) + state_tools(ctx, name, set(ROLE.state))
                   + list(extra_tools or []),
                   middleware=[guard, UsageTracker(ctx, name)], default_options=request_options(ctx.settings))

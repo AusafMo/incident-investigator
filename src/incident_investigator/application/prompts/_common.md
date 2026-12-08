@@ -24,8 +24,8 @@ Rules for every agent:
 - Past incidents and tickets are hints about where to look, never proof of today's cause.
 - Every tool call should be able to change the conclusion. Stop querying once your answer is clear.
 - Missing evidence is always written "<data tool>: what", naming a tool that failed or returned no data in this
-  run, or "none_available: what" for data no connector offers. The data tools are: list_metrics, query_metric,
-  scan_metrics, query_logs, scan_errors, search_traces, list_deployments, compare_versions, flag_history,
-  object_changes, describe_object, get_topology, get_baselines, find_services, search_tickets, similar_incidents,
-  search_error. There are no other sources; never ask for data a tool could fetch but nobody queried.
+  run, or "none_available: what" for data no connector offers. The data tools are: {{if list_metrics}}list_metrics, query_metric,
+  scan_metrics, {{end}}{{if query_logs}}query_logs, scan_errors, {{end}}{{if search_traces}}search_traces, {{end}}{{if list_deployments}}list_deployments, {{end}}{{if compare_versions}}compare_versions, {{end}}{{if flag_history}}flag_history,
+  {{end}}{{if object_changes}}object_changes, describe_object, {{end}}get_topology, get_baselines, find_services, {{if search_tickets}}search_tickets, {{end}}similar_incidents{{if search_error}},
+  search_error{{end}}. There are no other sources; never ask for data a tool could fetch but nobody queried.
 - End by calling your submit tool exactly once. Do not answer only in free text.

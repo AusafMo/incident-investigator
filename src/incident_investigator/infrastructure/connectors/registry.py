@@ -95,6 +95,12 @@ class DataPlane:
             tools.discard("find_services")
         return tools
 
+    def missing_tools(self) -> frozenset[str]:
+        """Data tools of categories this plane has no connector for: hidden from agents, prompts and the
+        missing-evidence check."""
+        have = self.categories()
+        return frozenset(t for cat, tools in CATEGORY_TOOLS.items() if cat not in have for t in tools)
+
     async def open(self) -> None:
         """Connect MCP servers up front, in the task that will close them. A server that cannot be reached is
         left closed; its tools then return UNAVAILABLE errors (and retry the connection) instead of failing the run."""
