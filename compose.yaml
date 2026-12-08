@@ -1,0 +1,21 @@
+# The investigator console. Quick start: cp .env.example .env, edit it, then `docker compose up -d`.
+# See docs/SELF_HOSTING.md. An optional observability stack for testing is provided separately under deploy/.
+services:
+  investigator:
+    build: .
+    image: incident-investigator:local
+    env_file:
+      - path: .env
+        required: false   # without it the console runs replay-only
+    ports:
+      # Loopback only by default. To expose it on the network, set CONSOLE_AUTH_TOKEN (or username and
+      # password) in .env first, then change this to "8765:8765" or put a TLS reverse proxy in front.
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - runs:/app/runs    # your investigations, reports and traces survive upgrades
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach a model server on the host (e.g. Ollama) on Linux too
+    restart: unless-stopped
+
+volumes:
+  runs:
