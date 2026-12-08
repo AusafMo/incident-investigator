@@ -1,0 +1,11 @@
+# Confirmed false positives (generic-api-key rule): each match is a service name followed by the
+# metric name latency_p99_ms in scenario generators and one recorded demo run, not a credential.
+97f7143603c7d6d0d5d19173771d836b91a89d6a:data/demo-runs/tuned-v2-sc-13-multi-agent-r1/report.json:generic-api-key:63
+97f7143603c7d6d0d5d19173771d836b91a89d6a:data/demo-runs/tuned-v2-sc-13-multi-agent-r1/events.jsonl:generic-api-key:76
+97f7143603c7d6d0d5d19173771d836b91a89d6a:data/demo-runs/tuned-v2-sc-13-multi-agent-r1/events.jsonl:generic-api-key:167
+8d5253fc868c7e90abd076228170d6b39bcf7706:scripts/scenarios/scored.py:generic-api-key:31
+8d5253fc868c7e90abd076228170d6b39bcf7706:scripts/scenarios/scored.py:generic-api-key:70
+8d5253fc868c7e90abd076228170d6b39bcf7706:scripts/scenarios/scored.py:generic-api-key:149
+8d5253fc868c7e90abd076228170d6b39bcf7706:scripts/scenarios/scored.py:generic-api-key:462
+02d137e89b740829289198e1aef88a7b443efdd2:scripts/scenarios/dev.py:generic-api-key:37
+02d137e89b740829289198e1aef88a7b443efdd2:scripts/scenarios/dev.py:generic-api-key:153
