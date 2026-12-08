@@ -250,7 +250,8 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
 
         async def go() -> None:
             try:
-                await investigate_live(incident, settings, run_id=run_id, bus=bus,
+                # The webhook has always run the multi-agent system (an experiment); kept as it was.
+                await investigate_live(incident, settings, system="multi-agent", run_id=run_id, bus=bus,
                                        meta_extra={"source": "alertmanager"})
             finally:
                 bus.close()
