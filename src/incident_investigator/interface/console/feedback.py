@@ -40,7 +40,7 @@ def make_router(settings: Settings, recorded_root: Path) -> APIRouter:
         run_dir, recorded = locate(run_id)
         finished = (run_dir / "report.json").exists()
         return {"run_id": run_id, "feedback": None if recorded else get_feedback(run_dir),
-                "accepts_feedback": finished and not recorded,
+                "accepts_feedback": finished and not recorded, "recorded": recorded, "finished": finished,
                 "reason": RECORDED if recorded else None if finished else "The run has not finished yet.",
                 "kb_enabled": settings.kb_dir is not None, "shadow": shadow(run_dir),
                 "categories": [c.value for c in FaultCategory]}

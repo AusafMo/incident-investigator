@@ -337,6 +337,16 @@ main { padding-block: 20px 28px; padding-left: max(20px, env(safe-area-inset-lef
 .todo .why { margin: 0; font-size: 14px; color: var(--muted); max-width: 72ch; }
 .todo .based { margin: 2px 0 0; font-size: 12px; color: var(--faint); }
 .report-foot { font: 400 12px var(--mono); color: var(--faint); padding-top: 14px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.fb { display: grid; gap: 12px; }
+.fb[hidden], .fb-form[hidden] { display: none; }
+.fb-row { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+.fb-q { font-size: 14px; font-weight: 600; }
+.fb-state { font-size: 13px; color: var(--muted); flex: 1 1 260px; }
+.fb-form { display: flex; align-items: flex-end; gap: 10px 12px; flex-wrap: wrap; }
+.fb-form input { font: 400 14px/1 var(--sans); color: var(--text); background: var(--panel); border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small); height: 36px; padding: 0 10px; width: 200px; max-width: 100%; }
+.fb-form input:hover { border-color: var(--muted); }
+.fb-form .fb-note { flex: 1 1 240px; } .fb-form .fb-note input { width: 100%; }
 @media (max-width: 1100px) { .report-cols { grid-template-columns: minmax(0, 1fr); } .col-side { padding-left: 0; border-left: 0; } }
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding-left: 14px; } .hero .ring { display: none; }

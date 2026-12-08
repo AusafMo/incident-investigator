@@ -84,7 +84,7 @@ function narrate(e) {
                      no_incident: `The critic concludes nothing is actually broken.` }[p.decision] || `The critic: ${p.decision}.`);
       break;
     }
-    case 'slack_posted': if (p.final) add('check', 'Posted the answer to the on-call channel.'); break;
+    case 'slack_posted': if (p.final) add('check', `Posted the answer to the ${fb.runId === state.runId && fb.info?.shadow ? 'review' : 'on-call'} channel.`); break;
     case 'report_ready': {
       const r = p.report, rc = r?.root_cause;
       add('step', r?.verdict === 'conclusive' && rc ? `Done: ${rc.category.replaceAll('_', ' ')} in ${rc.service}.`
@@ -394,9 +394,102 @@ function renderReport() {
     <div class="report-cols">
       <div class="col-main">${r.verdict !== 'conclusive' ? missing : ''}${causes}${chain}${actions}</div>
       <div class="col-side">${ledger}${assumed}${ruled}
-        ${slack ? `<section class="rep-block"><h3>Posted to on-call</h3><div class="slack"><span class="who">${iconSvg('slack', 14)} incident-bot</span>${esc(slack.text)}</div></section>` : ''}</div>
+        ${slack ? `<section class="rep-block"><h3>${fb.info?.shadow ? 'Posted to the review channel' : 'Posted to on-call'}</h3><div class="slack"><span class="who">${iconSvg('slack', 14)} incident-bot</span>${esc(slack.text)}</div></section>` : ''}</div>
     </div>
     <p class="report-foot">${u.tool_calls || 0} data queries · ${state.modelCalls || 0} model calls · ${fmt.secs(u.wall_seconds || 0)} · stopped because ${esc(r.termination_reason)}</p>`;
+  const node = feedbackNode();
+  if (node) $('report-body').insertBefore(node, $('report-body').querySelector('.report-foot'));
+}
+
+// --- feedback: was this answer right? One node per run, kept across re-renders so typed text survives -------------
+let fb = { runId: null, node: null, info: null, pick: null };
+const VERDICTS = [['correct', 'Correct'], ['partly', 'Partly'], ['wrong', 'Wrong']];
+
+function feedbackNode() {
+  if (!state.runId) return null;
+  if (fb.runId !== state.runId) {
+    const node = Object.assign(document.createElement('section'), { className: 'fb', hidden: true });
+    node.setAttribute('aria-label', 'Feedback on this answer');
+    node.addEventListener('click', onFeedbackClick);
+    node.addEventListener('submit', onFeedbackSubmit);
+    fb = { runId: state.runId, node, info: null, pick: null };
+    loadFeedback(fb, 0);
+  }
+  return fb.node;
+}
+
+async function loadFeedback(f, tries) {
+  try {
+    const res = await fetch(`/api/runs/${encodeURIComponent(f.runId)}/feedback`);
+    if (!res.ok) return;
+    f.info = await res.json();
+  } catch { return; }
+  if (fb !== f) return;
+  // A live run's report event arrives just before its report is saved: ask again shortly.
+  if (!f.info.finished && !f.info.recorded && tries < 10) setTimeout(() => loadFeedback(f, tries + 1), 1500);
+  drawFeedback(); schedule();
+}
+
+function feedbackStatus() {
+  const saved = fb.info?.feedback;
+  if (!saved) return '';
+  const ac = saved.actual_cause;
+  const what = { correct: 'correct', partly: 'partly right', wrong: 'wrong' }[saved.verdict];
+  return `Saved: ${what}${ac ? `, actually ${fmt.cat(ac.category)} in ${ac.service}` : ''}. ${saved.learning?.reason || ''}`;
+}
+
+function drawFeedback() {
+  const { node, info } = fb;
+  node.hidden = !info?.accepts_feedback;
+  if (node.hidden) return;
+  const pick = fb.pick || info.feedback?.verdict, ac = info.feedback?.actual_cause || {};
+  node.innerHTML = `
+    <div class="fb-row"><span class="fb-q">Was this right?</span>
+      <div class="segmented" role="radiogroup" aria-label="Was this answer right?">${VERDICTS.map(([v, label]) =>
+        `<button type="button" role="radio" data-verdict="${v}" aria-checked="${pick === v}">${label}</button>`).join('')}</div>
+      <span class="fb-state" role="status">${esc(feedbackStatus())}</span></div>
+    <form class="fb-form"${pick === 'partly' || pick === 'wrong' ? '' : ' hidden'}>
+      <label class="field"><span class="label">Actual service</span>
+        <input name="service" type="text" maxlength="200" autocomplete="off" value="${esc(ac.service || '')}"></label>
+      <label class="field"><span class="label">Category</span><select name="category"><option value="">Choose…</option>
+        ${info.categories.map(c => `<option value="${esc(c)}"${ac.category === c ? ' selected' : ''}>${esc(fmt.cat(c))}</option>`).join('')}</select></label>
+      <label class="field fb-note"><span class="label">Note</span>
+        <input name="note" type="text" maxlength="2000" autocomplete="off" value="${esc(ac.note || '')}"></label>
+      <button type="submit" class="primary">Save</button>
+    </form>`;
+}
+
+function onFeedbackClick(e) {
+  const b = e.target.closest('button[data-verdict]');
+  if (!b) return;
+  fb.pick = b.dataset.verdict;
+  for (const x of fb.node.querySelectorAll('[data-verdict]')) x.setAttribute('aria-checked', x === b);
+  const form = fb.node.querySelector('.fb-form');
+  form.hidden = fb.pick === 'correct';
+  if (fb.pick === 'correct') saveFeedback({ verdict: 'correct' });
+  else form.querySelector('input[name=service]').focus();
+}
+
+function onFeedbackSubmit(e) {
+  e.preventDefault();
+  const data = new FormData(e.target), service = data.get('service').trim(), category = data.get('category');
+  if (service && !category) { fb.node.querySelector('.fb-state').textContent = 'Choose a category for the actual cause.'; return; }
+  saveFeedback({ verdict: fb.pick, ...(service ? { actual_cause: { service, category, note: data.get('note').trim() } } : {}) });
+}
+
+async function saveFeedback(body) {
+  const f = fb, status = f.node.querySelector('.fb-state'), save = f.node.querySelector('.fb-form button');
+  status.textContent = 'Saving…'; save.disabled = true;
+  try {
+    const res = await fetch(`/api/runs/${encodeURIComponent(f.runId)}/feedback`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const out = await res.json();
+    if (!res.ok) throw new Error(typeof out.detail === 'string' ? out.detail : 'check the fields');
+    f.info.feedback = out.feedback;
+    status.textContent = feedbackStatus();
+  } catch (err) {
+    status.textContent = `Could not save: ${err.message}`;
+  } finally { save.disabled = false; }
 }
 
 // --- controls ----------------------------------------------------------------------------------------------------
