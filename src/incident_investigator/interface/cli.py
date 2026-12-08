@@ -58,6 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--systems", default="multi-agent,single-agent", help=f"Comma-separated: {', '.join(SYSTEMS)}")
     ev.add_argument("--repeats", type=int, default=1)
     ev.add_argument("--concurrency", type=int, default=4)
+    ev.add_argument("--shuffle-seed", help="Shuffle the jobs inside each repeat with this seed (default: fixed order)")
     _cap_args(ev)
     ev.add_argument("--mode", choices=["live", "record", "replay"], default="record",
                     help="record (default) stores LLM responses so the batch can be replayed offline")
@@ -70,6 +71,7 @@ def build_parser() -> argparse.ArgumentParser:
     itb.add_argument("--systems", default="multi-agent", help=f"Comma-separated: {', '.join(SYSTEMS)}")
     itb.add_argument("--repeats", type=int, default=1)
     itb.add_argument("--concurrency", type=int, default=2)
+    itb.add_argument("--shuffle-seed", help="Shuffle the jobs inside each repeat with this seed (default: fixed order)")
     _cap_args(itb)
 
     wk = sub.add_parser("worker", help="Process queued investigations; run several for multiple replicas.")
@@ -149,7 +151,7 @@ async def _eval(args) -> None:
                       wall_seconds=args.wall_seconds, web_searches=args.web_searches, extension=args.extension)
     print(f"caps: {caps.model_dump()} thinking={settings.llm_thinking} effort={settings.llm_reasoning_effort or 'provider default'}")
     await run_batch(args.batch, scenarios, systems, args.repeats, settings, concurrency=args.concurrency,
-                    caps=caps, on_done=progress)
+                    caps=caps, on_done=progress, shuffle_seed=args.shuffle_seed)
     print((Path("docs/eval") / args.batch / "results.md").read_text())
 
 
@@ -199,9 +201,12 @@ async def _itbench(args) -> None:
                 f.write(json.dumps(row) + "\n")
             print(f"  {run_id}: strict={row['strict']} service={row['service_hit']} {row.get('named_service', '')}")
 
-    # Interleaved like the scored batches: repeats outer, scenario, then system.
-    await asyncio.gather(*(one(n, system, r) for r in range(1, args.repeats + 1) for n in args.scenarios
-                           for system in systems))
+    # Interleaved like the scored batches: repeats outer, then scenario and system (shuffled with --shuffle-seed).
+    from incident_investigator.evaluation.runner import ordered
+
+    jobs = ordered([(n, system, r) for r in range(1, args.repeats + 1) for n in args.scenarios for system in systems],
+                   args.shuffle_seed)
+    await asyncio.gather(*(one(n, system, r) for n, system, r in jobs))
     lines = [f"# ITBench-Lite: {batch}", "", "| System | Strict | Service in fault entity | Category matches | "
              "Conclusive | Mean tokens |", "|---|---|---|---|---|---|"]
     for system in systems:

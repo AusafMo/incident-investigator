@@ -9,6 +9,7 @@ Recorded runs (LLM_MODE=record) can be replayed offline with LLM_MODE=replay and
 
 import asyncio
 import json
+import random
 import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -22,17 +23,33 @@ from incident_investigator.evaluation.grader import Grade, crash_grade, grade_ru
 SCENARIOS = Path("data/scenarios")
 
 
+def ordered(jobs: list[tuple], shuffle_seed: str | None) -> list[tuple]:
+    """Jobs as (scenario, system, repeat), repeats outermost. With a seed, the jobs inside each repeat are shuffled
+    reproducibly, so no system always starts first (and runs at the busiest moments) for every scenario. Without one,
+    the order is unchanged: scenario, then system, as round 1 ran."""
+    if shuffle_seed is None:
+        return jobs
+    out: list[tuple] = []
+    for r in sorted({j[2] for j in jobs}):
+        block = [j for j in jobs if j[2] == r]
+        random.Random(f"{shuffle_seed}:{r}").shuffle(block)
+        out += block
+    return out
+
+
 def scored_scenarios() -> list[str]:
     return sorted(p.name for p in SCENARIOS.iterdir() if p.name.startswith("sc-"))
 
 
 async def run_batch(batch: str, scenarios: list[str], systems: list[str], repeats: int, settings: Settings, *,
-                    concurrency: int = 4, caps: BudgetCaps | None = None, on_done=None) -> list[Grade]:
+                    concurrency: int = 4, caps: BudgetCaps | None = None, on_done=None,
+                    shuffle_seed: str | None = None) -> list[Grade]:
     out_dir = Path("docs/eval") / batch
     out_dir.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(concurrency)
     grades: list[Grade] = []
-    jobs = [(sc, system, r) for r in range(1, repeats + 1) for sc in scenarios for system in systems]
+    jobs = ordered([(sc, system, r) for r in range(1, repeats + 1) for sc in scenarios for system in systems],
+                   shuffle_seed)
 
     async def one(sc: str, system: str, r: int) -> None:
         async with sem:

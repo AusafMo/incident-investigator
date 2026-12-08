@@ -53,7 +53,7 @@ Skipped:
 
 ## Tests
 
-235 tests, offline, no API key: `uv run pytest -q`.
+238 tests, offline, no API key: `uv run pytest -q`.
 
 | File | Tests |
 |---|---|
@@ -73,6 +73,7 @@ Skipped:
 | `tests/domain/test_ledger.py` | 11 |
 | `tests/domain/test_state.py` | 5 |
 | `tests/evaluation/test_grader.py` | 8 |
+| `tests/evaluation/test_job_order.py` | 3 |
 | `tests/infrastructure/test_catalog.py` | 2 |
 | `tests/infrastructure/test_connectors.py` | 11 |
 | `tests/infrastructure/test_credentials.py` | 12 |
