@@ -98,9 +98,14 @@ async def test_a_custom_connector_backs_its_slot_in_a_live_run(tmp_path):
     assert {"tool": "search_tickets", "connector": "canned-tickets"}.items() <= called[0].items()
 
 
-def test_a_custom_connector_must_declare_its_slot_category():
+async def test_a_custom_connector_must_fit_a_known_slot_and_declare_its_category(tmp_path):
     with pytest.raises(ValueError, match="unknown slot"):
         connector_source("pager", CannedTickets)
+    settings = offline_settings(tmp_path).model_copy(update={"data_plane": "live"})
+    sdk = Investigator(settings=settings, sources=[connector_source("metrics", CannedTickets)],
+                       client_factory=lambda role: scripted_client(investigator_that_reports))
+    with pytest.raises(ValueError, match="the metrics slot needs 'observability/metrics'"):
+        await sdk.run(json.loads((ROOT / "data" / "scenarios" / "sc-01" / "incident.json").read_text()))
 
 
 def test_the_public_names_resolve():
