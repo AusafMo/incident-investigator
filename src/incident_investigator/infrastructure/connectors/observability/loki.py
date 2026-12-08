@@ -75,19 +75,26 @@ class LokiConnector(Connector):
                     counts.setdefault(svc, [0, 0])[after] += 1
                     if after:
                         sample.setdefault(svc, Counter())[template(msg)] += 1
-            if not counts:
-                return None
-            ranked = sorted(counts.items(), key=lambda kv: (-(kv[1][1] - kv[1][0]), -kv[1][1], kv[0]))
-            lines = [f"WARN/ERROR lines per service, before -> after {hhmm(p)}, largest increase first:"]
-            for svc, (b, a) in ranked[:limit]:
-                top = sample.get(svc, Counter()).most_common(1)
-                lines.append(f"  {svc}: {b} -> {a}" + (f"; most common after: {top[0][0][:140]}" if top else ""))
-            partial = bool(body.get("warnings"))
-            if partial:
-                lines.append("WARNING: " + "; ".join(body["warnings"]))
-            return self.evidence(query={"scan": "errors", "start": start, "end": end, "pivot": pivot},
-                                 summary="\n".join(lines),
-                                 records=[{"service": s, "before": c[0], "after": c[1]} for s, c in ranked[:limit]],
-                                 completeness=Completeness.PARTIAL if partial else Completeness.COMPLETE)
+            return self.error_scan_evidence(counts, sample, start=start, end=end, pivot=pivot, limit=limit,
+                                            warnings=body.get("warnings") or [])
 
         return await self.run("scan_errors", args, fetch)
+
+    def error_scan_evidence(self, counts: dict[str, list[int]], sample: dict[str, Counter], *, start: str, end: str,
+                            pivot: str, limit: int, warnings: list[str]) -> Evidence | None:
+        """Rank services by the increase in WARN/ERROR lines after the pivot; shared by every backend."""
+        if not counts:
+            return None
+        p = datetime.fromisoformat(pivot.replace("Z", "+00:00"))
+        ranked = sorted(counts.items(), key=lambda kv: (-(kv[1][1] - kv[1][0]), -kv[1][1], kv[0]))
+        lines = [f"WARN/ERROR lines per service, before -> after {hhmm(p)}, largest increase first:"]
+        for svc, (b, a) in ranked[:limit]:
+            top = sample.get(svc, Counter()).most_common(1)
+            lines.append(f"  {svc}: {b} -> {a}" + (f"; most common after: {top[0][0][:140]}" if top else ""))
+        partial = bool(warnings)
+        if partial:
+            lines.append("WARNING: " + "; ".join(warnings))
+        return self.evidence(query={"scan": "errors", "start": start, "end": end, "pivot": pivot},
+                             summary="\n".join(lines),
+                             records=[{"service": s, "before": c[0], "after": c[1]} for s, c in ranked[:limit]],
+                             completeness=Completeness.PARTIAL if partial else Completeness.COMPLETE)

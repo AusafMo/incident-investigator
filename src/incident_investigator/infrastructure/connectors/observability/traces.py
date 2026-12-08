@@ -23,20 +23,27 @@ class TracesConnector(Connector):
             spans = body.get("spans", [])
             if not spans:
                 return None
-            durations = sorted(s["duration_ms"] for s in spans)
-            p50, p99 = (quantiles(durations, n=100)[49], quantiles(durations, n=100)[98]) if len(durations) > 1 \
-                else (durations[0], durations[0])
-            errors = sum(1 for s in spans if s["status"] == "error")
-            ops = Counter(s["operation"] for s in spans).most_common(4)
-            attrs = Counter(f"{k}={v}" for s in spans for k, v in s.get("attributes", {}).items()).most_common(5)
-            lines = [f"{len(spans)} spans, {errors} errors, p50={p50:.0f}ms p99={p99:.0f}ms",
-                     "operations: " + ", ".join(f"{o} x{n}" for o, n in ops)]
-            if attrs:
-                lines.append("common attributes: " + ", ".join(f"{a} x{n}" for a, n in attrs))
-            coverage = float(body.get("coverage", 1.0))
-            if coverage < 1.0:
-                lines.append(f"WARNING: partial result, {int(coverage * 100)}% of spans returned")
-            return self.evidence(query=params, summary="\n".join(lines), records=spans[:30],
-                                 completeness=Completeness.PARTIAL if coverage < 1.0 else Completeness.COMPLETE)
+            return self.spans_evidence(spans, query=params, coverage=float(body.get("coverage", 1.0)))
 
         return await self.run("search_traces", args, fetch)
+
+    def spans_evidence(self, spans: list[dict], *, query: dict, coverage: float = 1.0,
+                       note: str | None = None) -> Evidence:
+        """Counts, errors, p50/p99, top operations and attributes over spans; shared by every backend."""
+        durations = sorted(s["duration_ms"] for s in spans)
+        p50, p99 = (quantiles(durations, n=100)[49], quantiles(durations, n=100)[98]) if len(durations) > 1 \
+            else (durations[0], durations[0])
+        errors = sum(1 for s in spans if s["status"] == "error")
+        ops = Counter(s["operation"] for s in spans).most_common(4)
+        attrs = Counter(f"{k}={v}" for s in spans for k, v in s.get("attributes", {}).items()).most_common(5)
+        lines = [f"{len(spans)} spans, {errors} errors, p50={p50:.0f}ms p99={p99:.0f}ms",
+                 "operations: " + ", ".join(f"{o} x{n}" for o, n in ops)]
+        if attrs:
+            lines.append("common attributes: " + ", ".join(f"{a} x{n}" for a, n in attrs))
+        if coverage < 1.0:
+            lines.append(f"WARNING: partial result, {int(coverage * 100)}% of spans returned")
+        if note:
+            lines.append(note)
+        partial = coverage < 1.0 or note is not None
+        return self.evidence(query=query, summary="\n".join(lines), records=spans[:30],
+                             completeness=Completeness.PARTIAL if partial else Completeness.COMPLETE)

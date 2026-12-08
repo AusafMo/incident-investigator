@@ -57,7 +57,7 @@ class Connector:
     kind: SourceKind = SourceKind.METRICS
     tags: tuple[str, ...] = ()
 
-    def __init__(self, http: httpx.AsyncClient, breakers: AsyncCircuitBreakerFactory, *,
+    def __init__(self, http: httpx.AsyncClient | None, breakers: AsyncCircuitBreakerFactory, *,
                  attempts: int = 3, on_event: EventHook = _no_events) -> None:
         self.http = http
         self.breakers = breakers
@@ -84,6 +84,11 @@ class Connector:
         return response
 
     async def _with_resilience(self, tool: str, method: str, path: str, **kwargs: Any) -> tuple[httpx.Response, int]:
+        return await self.resilient(tool, lambda: self._request(method, path, **kwargs))
+
+    async def resilient(self, tool: str, call: Callable[[], Awaitable[Any]]) -> tuple[Any, int]:
+        """Run one upstream call with retries on transient errors, behind this source's circuit breaker.
+        `call` raises `TransientError` or `PermanentError`; any transport (HTTP, MCP) fits."""
         attempts = 0
 
         async def before_sleep(state: RetryCallState) -> None:
@@ -103,7 +108,7 @@ class Connector:
                 attempts = attempt.retry_state.attempt_number
                 _attempts.set(attempts)
                 async with await self.breakers.get_breaker(self.kind.value):
-                    response = await self._request(method, path, **kwargs)
+                    response = await call()
         return response, attempts
 
     async def get_json(self, tool: str, path: str, params: dict[str, Any] | None = None) -> tuple[Any, int]:
