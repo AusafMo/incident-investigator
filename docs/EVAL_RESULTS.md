@@ -9,6 +9,9 @@
 before running, and run on 30 held-out worlds that no system had seen. Rounds 1 and 2 further down are the
 development history that led to it.
 
+The published numbers describe the code at the `eval-final` tag; the shipped critic now also re-runs the queries
+behind its key evidence before it may approve ([D-51](./DECISIONS.md)), which was not evaluated.
+
 ## Pre-registered sample run (held-out)
 
 **Protocol:** [EVAL_PROTOCOL.md](./EVAL_PROTOCOL.md).
