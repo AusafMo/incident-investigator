@@ -18,7 +18,14 @@ it has seen or reasoned is lost.
                investigator reads the updated state and goes on to the same verifier and evidence re-check as
                single-verified.
 
-If the trigger never fires, the run is the single-verified system's run.
+    checkpoint the investigator tends to gather almost its whole budget before proposing anything, which leaves no
+               budget to fork. So once a third of the data queries are spent with fewer than two hypotheses
+               active, one data tool result carries a note asking for the competing hypotheses now.
+
+The `fork-checkpoint` system is the control: the same investigator and the same checkpoint, without forking. Against
+single-verified it measures the checkpoint; against fork it measures the forking.
+
+If the trigger never fires, the run is the fork-checkpoint system's run.
 """
 
 import asyncio
@@ -34,7 +41,7 @@ from incident_investigator.experiments.hybrid import collaboration_tools
 from incident_investigator.application.middleware import ToolGuard, UsageTracker, result_text
 from incident_investigator.application.recheck import RECHECK_QUERIES
 from incident_investigator.application.run_context import RunContext, current_agent
-from incident_investigator.application.tools import data_tools, state_tools
+from incident_investigator.application.tools import DATA_TOOLS, data_tools, state_tools
 from incident_investigator.domain.confidence import MARGIN_THRESHOLD, P_THRESHOLD
 from incident_investigator.domain.events import EventType
 from incident_investigator.domain.graph import Task, TaskStatus
@@ -43,6 +50,11 @@ from incident_investigator.infrastructure.connectors.notify.slack import SlackNo
 from incident_investigator.infrastructure.llm.client import request_options
 
 NAME = "fork"
+CONTROL = "fork-checkpoint"
+CHECKPOINT_AT = 1 / 3  # of the run's data queries
+CHECKPOINT_NOTE = ("\n(Checkpoint: a third of this run's data queries are spent. Propose your competing root-cause "
+                   "hypotheses now with propose_hypothesis, at least two, before gathering more evidence; then test "
+                   "them.)")
 MAX_FORKS = 3
 FORK_SHARE = 2 / 3  # of the data queries left after the re-check reserve
 MIN_FORK_QUERIES = 3
@@ -187,13 +199,39 @@ class ForkTrigger(FunctionMiddleware):
             self.forker.armed = True
 
 
-async def run_fork(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
+class ProposeCheckpoint(FunctionMiddleware):
+    """Once a third of the data queries are spent with fewer than two hypotheses active, asks for them (once)."""
+
+    def __init__(self, ctx: RunContext) -> None:
+        self.ctx, self.done = ctx, False
+
+    async def process(self, context: FunctionInvocationContext, call_next: Callable[[], Awaitable[None]]) -> None:
+        await call_next()
+        st = self.ctx.state
+        if (self.done or context.function.name not in DATA_TOOLS or context.result is None
+                or st.usage.tool_calls < st.caps.tool_calls * CHECKPOINT_AT):
+            return
+        self.done = True
+        if active_count(self.ctx) < 2:
+            context.result = result_text(context.result) + CHECKPOINT_NOTE
+
+
+async def run_fork(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None, *,
+                   forking: bool = True) -> Report:
     runtime = AgentRuntime(ctx, client_factory, ("critic",), default_options=request_options(ctx.settings))
     try:
         tools = collaboration_tools(ctx, runtime, delegation=False)
-        forker = Forker(ctx, client_factory, tools)
-        return await run_investigator(ctx, client_factory, slack, name=NAME, extra_prompt=("verify",),
-                                      extra_tools=tools, self_approves=False,
-                                      extra_middleware=[ForkTrigger(forker), forker])
+        middleware: list = [ProposeCheckpoint(ctx)]
+        if forking:
+            forker = Forker(ctx, client_factory, tools)
+            middleware += [ForkTrigger(forker), forker]
+        return await run_investigator(ctx, client_factory, slack, name=NAME if forking else CONTROL,
+                                      extra_prompt=("verify",), extra_tools=tools, self_approves=False,
+                                      extra_middleware=middleware)
     finally:
         await runtime.aclose()
+
+
+async def run_fork_checkpoint(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
+    """The control: the fork system's investigator and checkpoint, without forking."""
+    return await run_fork(ctx, client_factory, slack, forking=False)

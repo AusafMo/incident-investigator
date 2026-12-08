@@ -6,8 +6,8 @@ single-verified (the default) and single-agent are core. multi-agent, hybrid and
 
 from typing import Literal
 
-SystemName = Literal["multi-agent", "single-agent", "single-verified", "hybrid", "fork"]
-SYSTEMS: tuple[str, ...] = ("multi-agent", "single-agent", "single-verified", "hybrid", "fork")
+SystemName = Literal["multi-agent", "single-agent", "single-verified", "hybrid", "fork", "fork-checkpoint"]
+SYSTEMS: tuple[str, ...] = ("multi-agent", "single-agent", "single-verified", "hybrid", "fork", "fork-checkpoint")
 
 
 def runner_for(system: str):
@@ -24,6 +24,9 @@ def runner_for(system: str):
     if system == "fork":
         from incident_investigator.experiments.fork import run_fork
         return run_fork
+    if system == "fork-checkpoint":
+        from incident_investigator.application.fork import run_fork_checkpoint
+        return run_fork_checkpoint
     if system == "multi-agent":
         from incident_investigator.experiments.orchestrator import run_multi_agent
         return run_multi_agent

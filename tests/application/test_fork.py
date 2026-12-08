@@ -181,3 +181,43 @@ async def test_inside_an_agent_the_fork_fires_after_the_second_proposal_and_its_
     second, third = results(requests[1]), results(requests[2])
     assert len(second) == 2 and "[Forked]" in second[-1] and "fork-H1: UNCLEAR" in second[-1]
     assert "fork-H2: UNCLEAR" in second[-1] and "[Forked]" in third[1]
+
+
+async def test_checkpoint_asks_once_for_hypotheses_after_a_third_of_the_queries(tmp_path):
+    ctx = await make_ctx(tmp_path, caps=BudgetCaps(tool_calls=30))
+    cp = fork.ProposeCheckpoint(ctx)
+
+    async def call_next():
+        return None
+
+    async def data_call(name="query_metric"):
+        c = SimpleNamespace(function=SimpleNamespace(name=name), result="rows")
+        await cp.process(c, call_next)
+        return c.result
+
+    ctx.state.usage.tool_calls = 9
+    assert await data_call() == "rows"  # under a third
+    ctx.state.usage.tool_calls = 10
+    assert await data_call(name="view_state") == "rows"  # not a data tool
+    assert await data_call() == "rows" + fork.CHECKPOINT_NOTE
+    assert await data_call() == "rows"  # once
+    await ctx.data.aclose()
+
+
+async def test_checkpoint_is_silent_when_hypotheses_are_already_competing(tmp_path):
+    ctx = await ctx_with_open_race(tmp_path, caps=BudgetCaps(tool_calls=30))
+    ctx.state.usage.tool_calls = 12
+    cp = fork.ProposeCheckpoint(ctx)
+    c = SimpleNamespace(function=SimpleNamespace(name="query_metric"), result="rows")
+
+    async def call_next():
+        return None
+
+    await cp.process(c, call_next)
+    await ctx.data.aclose()
+    assert c.result == "rows" and cp.done
+
+
+def test_the_control_system_is_registered():
+    from incident_investigator.application.systems import SYSTEMS, runner_for
+    assert "fork-checkpoint" in SYSTEMS and runner_for("fork-checkpoint") is fork.run_fork_checkpoint
