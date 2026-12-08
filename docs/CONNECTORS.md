@@ -233,5 +233,7 @@ its tools and fails every call), and `KUBECONFIG` to the same file for the inves
   log lines and an OTLP trace pushed by hand), and the Grafana permission check against a real Viewer
   (kept) and the permission list of an Admin token (which holds write actions, so it is refused). Tempo needs
   a few seconds after ingest before a trace is searchable.
+  A settled metric query re-run 35 seconds later against the live Prometheus returned the same evidence id;
+  the same query with its window still reaching the present did not.
 - **Not yet against a real cluster:** the Kubernetes connector and its permission check are verified only with
   the fake and the recorded tool list.
