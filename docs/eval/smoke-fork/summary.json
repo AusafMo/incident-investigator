@@ -1,0 +1,104 @@
+{
+  "systems": {
+    "fork": {
+      "runs": 1,
+      "accuracy_mean": 1.0,
+      "accuracy_median_of_repeats": 1.0,
+      "accuracy_strict": 1.0,
+      "score_calibrated": 1.0,
+      "confident_wrong": 0.0,
+      "outcomes_v2": {
+        "MATCH": 1
+      },
+      "crashes": 0,
+      "cap_bound": 0,
+      "outcomes": {
+        "MATCH": 1
+      },
+      "chain_coverage": 1.0,
+      "grounding_precision": 1.0,
+      "key_evidence_recall": 1.0,
+      "tool_calls": 51.0,
+      "model_calls": 31.0,
+      "input_tokens": 490412.0,
+      "cached_tokens": 444288.0,
+      "output_tokens": 35259.0,
+      "latency_s": 190.8,
+      "failed_tasks": 0.0
+    },
+    "single-verified": {
+      "runs": 1,
+      "accuracy_mean": 1.0,
+      "accuracy_median_of_repeats": 1.0,
+      "accuracy_strict": 1.0,
+      "score_calibrated": 1.0,
+      "confident_wrong": 0.0,
+      "outcomes_v2": {
+        "MATCH": 1
+      },
+      "crashes": 0,
+      "cap_bound": 0,
+      "outcomes": {
+        "MATCH": 1
+      },
+      "chain_coverage": 1.0,
+      "grounding_precision": 1.0,
+      "key_evidence_recall": 1.0,
+      "tool_calls": 37.0,
+      "model_calls": 31.0,
+      "input_tokens": 454926.0,
+      "cached_tokens": 414208.0,
+      "output_tokens": 18307.0,
+      "latency_s": 106.0,
+      "failed_tasks": 0.0
+    }
+  },
+  "scenarios": {
+    "hx-01": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "metering-api",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "metering-api",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 525671.0,
+        "latency_s": 190.8
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "metering-api",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "metering-api",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 473233.0,
+        "latency_s": 106.0
+      }
+    }
+  }
+}
