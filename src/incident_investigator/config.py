@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     # live: call the model. record: call and store. replay: store only, a miss is an error.
     llm_mode: LlmMode = "live"
     llm_cache_dir: Path = Path("runs/llm-cache")
+    # One cache directory per run (llm_cache_dir/<run_id>). Repeats of a scenario, and systems that share a first
+    # request, otherwise overwrite each other's recordings and only the last one replays. Evaluation batches set it.
+    llm_cache_per_run: bool = False
     # Provider reasoning switch, sent as a `thinking` request field. Not part of the OpenAI API, so unset by
     # default (nothing is sent); set it only for providers that accept it. "disabled" is the fastest.
     llm_thinking: Literal["enabled", "disabled", "auto"] | None = None

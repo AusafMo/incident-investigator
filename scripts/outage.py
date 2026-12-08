@@ -1,0 +1,58 @@
+"""Provider-outage check for one batch (docs/EVAL_PROTOCOL_R3.md §3, the void rule).
+
+    uv run python scripts/outage.py docs/eval/<batch> [--runs-dir runs/r3]
+
+A run counts as hit by the provider if it crashed, or if any agent failure it recorded (AGENT_FAILED events, or the
+failures list in state.json) names a model-client error. Tool failures (the simulated sources' own faults) do not
+count. The decision uses error logs only, never results, and treats every arm the same way. A batch is void when
+more than 5% of its runs were hit; it is then archived and re-run in full under a new batch name.
+"""
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+PROVIDER = re.compile(r"\b(APIError|APIConnectionError|APITimeoutError|APIStatusError|RateLimitError|"
+                      r"InternalServerError|ServiceResponseException|ServiceInvalidResponseError|"
+                      r"ChatClientException|ReadTimeout|ConnectTimeout|ConnectError|RemoteProtocolError|TimeoutError)\b")
+VOID_SHARE = 0.05
+
+
+def hit(run_dir: Path, row: dict) -> str | None:
+    if row.get("outcome") == "CRASH" or row.get("verdict") == "crash":
+        return "crash"
+    texts = []
+    if (events := run_dir / "events.jsonl").exists():
+        for line in events.read_text().splitlines():
+            if '"agent_failed"' in line:
+                texts.append(json.loads(line).get("error", "") or json.dumps(json.loads(line)))
+    if (state := run_dir / "state.json").exists():
+        texts += [f.get("error", "") for f in json.loads(state.read_text()).get("failures", [])]
+    for text in texts:
+        if m := PROVIDER.search(text or ""):
+            return m.group(1)
+    return None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("batch", type=Path)
+    parser.add_argument("--runs-dir", type=Path, default=Path("runs/r3"))
+    args = parser.parse_args()
+    rows = [json.loads(line) for line in (args.batch / "grades.jsonl").read_text().splitlines() if line.strip()]
+    hits = {r["run_id"]: why for r in rows if (why := hit(args.runs_dir / r["run_id"], r))}
+    by_arm = Counter(r["system"] for r in rows if r["run_id"] in hits)
+    share = len(hits) / max(len(rows), 1)
+    print(f"{args.batch.name}: {len(hits)}/{len(rows)} runs hit by the provider ({share:.1%}); by arm: {dict(by_arm)}")
+    for run_id, why in sorted(hits.items()):
+        print(f"  {run_id}: {why}")
+    void = share > VOID_SHARE
+    print("VOID: archive the batch and re-run it in full" if void else "ok")
+    return 1 if void else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

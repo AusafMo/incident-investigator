@@ -59,6 +59,9 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--repeats", type=int, default=1)
     ev.add_argument("--concurrency", type=int, default=4)
     ev.add_argument("--shuffle-seed", help="Shuffle the jobs inside each repeat with this seed (default: fixed order)")
+    ev.add_argument("--first-repeat", type=int, default=1, help="Number of the first repeat (to run one repeat per batch)")
+    ev.add_argument("--sealed", action="store_true", help="Refuse to start unless the run is sealed: no web search, "
+                    "no real Slack, no persistent knowledge base, record mode with one cache per run")
     _cap_args(ev)
     ev.add_argument("--mode", choices=["live", "record", "replay"], default="record",
                     help="record (default) stores LLM responses so the batch can be replayed offline")
@@ -72,6 +75,8 @@ def build_parser() -> argparse.ArgumentParser:
     itb.add_argument("--repeats", type=int, default=1)
     itb.add_argument("--concurrency", type=int, default=2)
     itb.add_argument("--shuffle-seed", help="Shuffle the jobs inside each repeat with this seed (default: fixed order)")
+    itb.add_argument("--first-repeat", type=int, default=1, help="Number of the first repeat (to run one repeat per batch)")
+    itb.add_argument("--sealed", action="store_true", help="As for eval")
     _cap_args(itb)
 
     wk = sub.add_parser("worker", help="Process queued investigations; run several for multiple replicas.")
@@ -132,10 +137,18 @@ async def _investigate(args) -> None:
     print(f"rounds={usage.rounds} tool_calls={usage.tool_calls} tokens={usage.tokens} wall={usage.wall_seconds:.0f}s")
 
 
+def _check_sealed(args, settings) -> None:
+    from incident_investigator.evaluation.runner import unsealed
+
+    if getattr(args, "sealed", False) and (problems := unsealed(settings)):
+        raise SystemExit("not sealed:\n  " + "\n  ".join(problems))
+
+
 async def _eval(args) -> None:
     from incident_investigator.evaluation.runner import run_batch, scored_scenarios
 
     settings = _settings(args)
+    _check_sealed(args, settings)
     scenarios = args.scenarios.split(",") if args.scenarios else scored_scenarios()
     systems = args.systems.split(",")
     total = len(scenarios) * len(systems) * args.repeats
@@ -151,7 +164,7 @@ async def _eval(args) -> None:
                       wall_seconds=args.wall_seconds, web_searches=args.web_searches, extension=args.extension)
     print(f"caps: {caps.model_dump()} thinking={settings.llm_thinking} effort={settings.llm_reasoning_effort or 'provider default'}")
     await run_batch(args.batch, scenarios, systems, args.repeats, settings, concurrency=args.concurrency,
-                    caps=caps, on_done=progress, shuffle_seed=args.shuffle_seed)
+                    caps=caps, on_done=progress, shuffle_seed=args.shuffle_seed, first_repeat=args.first_repeat)
     print((Path("docs/eval") / args.batch / "results.md").read_text())
 
 
@@ -173,6 +186,7 @@ async def _itbench(args) -> None:
         print("\n".join(lines))
         return
     settings, sem = Settings(), asyncio.Semaphore(args.concurrency)
+    _check_sealed(args, settings)
     systems, batch = args.systems.split(","), args.batch
     caps = BudgetCaps(rounds=args.rounds, tool_calls=args.tool_calls, tokens=args.tokens,
                       wall_seconds=args.wall_seconds, web_searches=args.web_searches, extension=args.extension)
@@ -204,7 +218,7 @@ async def _itbench(args) -> None:
     # Interleaved like the scored batches: repeats outer, then scenario and system (shuffled with --shuffle-seed).
     from incident_investigator.evaluation.runner import ordered
 
-    jobs = ordered([(n, system, r) for r in range(1, args.repeats + 1) for n in args.scenarios for system in systems],
+    jobs = ordered([(n, system, r) for r in range(args.first_repeat, args.first_repeat + args.repeats) for n in args.scenarios for system in systems],
                    args.shuffle_seed)
     await asyncio.gather(*(one(n, system, r) for n, system, r in jobs))
     lines = [f"# ITBench-Lite: {batch}", "", "| System | Strict | Service in fault entity | Category matches | "

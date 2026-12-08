@@ -82,6 +82,8 @@ async def investigate(
     if settings.kb_dir is not None and knowledge == "auto":
         check_writable_kb(settings.kb_dir, settings)  # never seed or write a KB inside data/ or a run's seeded copy
     run_id = run_id or f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{world.incident.id}-{system}"
+    if settings.llm_cache_per_run:
+        settings = settings.model_copy(update={"llm_cache_dir": settings.llm_cache_dir / run_id})
     store_out = RunStore(settings.runs_dir, run_id)
     checkpoint = store_out.load_checkpoint() if resume else None
     bus = bus or EventBus(run_id)
@@ -97,6 +99,9 @@ async def investigate(
                                    "model": settings.llm_model, "llm_thinking": settings.llm_thinking,
                                    "llm_reasoning_effort": settings.llm_reasoning_effort or "provider default",
                                    "caps": (caps or BudgetCaps()).model_dump(), "report_mode": route.mode,
+                                   "slack_real": route.token is not None, "web_search": settings.web_search_enabled,
+                                   "kb_persistent": settings.kb_dir is not None and knowledge == "auto",
+                                   "llm_cache_per_run": settings.llm_cache_per_run,
                                    **controls(), **(meta_extra or {})})
 
     upstreams = build_upstreams(world, timeout_delay=connector_timeout + 0.5)

@@ -37,18 +37,38 @@ def ordered(jobs: list[tuple], shuffle_seed: str | None) -> list[tuple]:
     return out
 
 
+def unsealed(settings: Settings) -> list[str]:
+    """Why a benchmark run would not be sealed: anything that reaches outside the run or differs between arms.
+    Empty means sealed. Checked on the parsed settings, because empty values in the environment are ignored."""
+    from incident_investigator.infrastructure.delivery import report_route
+
+    problems = []
+    if settings.web_search_enabled:
+        problems.append("web search is enabled (a web search key is set)")
+    if report_route(settings).token is not None or settings.slack_bot_token or settings.slack_channel_id:
+        problems.append("a Slack bot token or channel is set (reports could reach a real channel)")
+    if settings.kb_dir is not None:
+        problems.append("KB_DIR is set")
+    if settings.llm_mode != "record":
+        problems.append(f"LLM_MODE is {settings.llm_mode}, not record")
+    if not settings.llm_cache_per_run:
+        problems.append("LLM_CACHE_PER_RUN is off (repeats would overwrite each other's recordings)")
+    return problems
+
+
 def scored_scenarios() -> list[str]:
     return sorted(p.name for p in SCENARIOS.iterdir() if p.name.startswith("sc-"))
 
 
 async def run_batch(batch: str, scenarios: list[str], systems: list[str], repeats: int, settings: Settings, *,
                     concurrency: int = 4, caps: BudgetCaps | None = None, on_done=None,
-                    shuffle_seed: str | None = None) -> list[Grade]:
+                    shuffle_seed: str | None = None, first_repeat: int = 1) -> list[Grade]:
     out_dir = Path("docs/eval") / batch
     out_dir.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(concurrency)
     grades: list[Grade] = []
-    jobs = ordered([(sc, system, r) for r in range(1, repeats + 1) for sc in scenarios for system in systems],
+    jobs = ordered([(sc, system, r) for r in range(first_repeat, first_repeat + repeats) for sc in scenarios
+                    for system in systems],
                    shuffle_seed)
 
     async def one(sc: str, system: str, r: int) -> None:
