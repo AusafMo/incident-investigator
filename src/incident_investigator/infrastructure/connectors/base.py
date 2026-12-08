@@ -8,6 +8,7 @@ broken source degrades the investigation instead of crashing it.
 import json
 from contextvars import ContextVar
 from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -64,6 +65,30 @@ class Connector:
         self.attempts = attempts
         self.on_event = on_event
         self.cache: dict[str, ToolResult] = {}
+        # Live sources only (set by the live data plane): the wall clock and the ingestion delay used by settle().
+        self.clock: Callable[[], datetime] | None = None
+        self.ingest_delay = 60.0
+
+    def settle(self, *times: str) -> tuple[str, ...]:
+        """Window bounds clamped to the settled past: no later than now minus the ingestion delay, in whole seconds.
+
+        Called before a windowed call is recorded, so its tool_result event carries the resolved bounds. Running the
+        same args again (the critic's evidence re-check) then asks for a window that is already complete, gets the
+        same samples and lines, and so the same content-hashed evidence id. Without a clock (simulated worlds) the
+        bounds pass through unchanged. Unparseable values also pass through; the query reports them."""
+        if self.clock is None:
+            return times
+        limit = (self.clock().astimezone(UTC) - timedelta(seconds=self.ingest_delay)).replace(microsecond=0)
+        out = []
+        for value in times:
+            try:
+                ts = datetime.fromisoformat(value)
+            except (TypeError, ValueError):
+                out.append(value)
+                continue
+            ts = ts if ts.tzinfo else ts.replace(tzinfo=UTC)
+            out.append(iso(limit) if ts > limit else value)
+        return tuple(out)
 
     # --- HTTP ---------------------------------------------------------------------------------
     async def _request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:

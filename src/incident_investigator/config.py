@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     services_file: Path | None = None
     # Seconds allowed for one MCP tool call.
     mcp_timeout: float = 30.0
+    # Live sources: window bounds later than now minus this many seconds are pulled back to it, so data still
+    # arriving cannot change a recorded query's answer when the critic re-runs it.
+    ingest_delay_seconds: float = 60.0
 
     # Grafana MCP server (metrics, logs, traces). Either the URL of a running server (streamable HTTP) with its
     # caller token, or a command that starts it over stdio (read-only flags are added to the command).

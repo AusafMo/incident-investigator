@@ -34,6 +34,7 @@ All settings are environment variables (or `.env` entries).
 | `SIMULATED_VIA_MCP` | `false` | Simulated runs only: serve metrics, logs, traces and Kubernetes through in-process fakes of the two MCP servers, so the MCP code path runs end to end with no infrastructure. |
 | `SERVICES_FILE` | unset | Service catalogue, see [below](#service-catalogue). |
 | `MCP_TIMEOUT` | `30` | Seconds allowed for one MCP tool call. Calls are retried on transient errors behind a circuit breaker. |
+| `INGEST_DELAY_SECONDS` | `60` | Live sources: window bounds later than now minus this are pulled back to it, see [below](#re-runs-reproduce). |
 
 ### Grafana (metrics, logs, traces)
 
@@ -81,6 +82,18 @@ runbook, baselines, and the name each telemetry source uses for the service. Cop
 [`services.example.yaml`](../services.example.yaml). The catalogue feeds `get_system_context`, the service
 names agents see (source labels are mapped to catalogue names in every result), and the repos for GitHub.
 Without it the investigator still runs, using whatever service names the sources report.
+
+### Re-runs reproduce
+
+Before the verifier may approve a cause, the critic re-runs the queries behind the strongest evidence and
+requires the same content-hashed evidence id (decision D-51). Against a live source, a window that reaches the
+present would gain points and log lines between the two runs and never reproduce. So every windowed live query
+(metrics, logs, traces, both scans, Kubernetes rollouts, GitHub deployments) settles its window when it is first
+run: any bound later than `now - INGEST_DELAY_SECONDS` is pulled back to that instant, in whole seconds, and the
+settled bounds are what the run records and what a re-run asks for. Data that arrives within the delay of its
+timestamp therefore cannot change a past answer. Raise the delay if your pipeline lags more than a minute. Two
+limits remain: a GitHub deployment whose status changes later (for example, in progress then failed) gives a
+different answer on re-run, and so does a backend that rewrites data it already served.
 
 ## Read-only, enforced in layers
 

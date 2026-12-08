@@ -15,6 +15,8 @@ Read-only enforcement for each MCP server, in layers:
 """
 
 import shlex
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -97,7 +99,8 @@ def grafana_options(settings: Settings) -> GrafanaOptions:
 def build_live_data_plane(settings: Settings, *, catalog: Catalog, kb, work_dir: Path,
                           on_event: EventHook = _no_events, timeout: float = 10.0, attempts: int = 3,
                           breaker_threshold: int = 3, breaker_ttl: float = 30.0,
-                          github_transport: httpx.AsyncBaseTransport | None = None) -> DataPlane:
+                          github_transport: httpx.AsyncBaseTransport | None = None,
+                          clock: Callable[[], datetime] = lambda: datetime.now(UTC)) -> DataPlane:
     breakers = AsyncCircuitBreakerFactory(default_threshold=breaker_threshold, default_ttl=breaker_ttl)
     common = {"breakers": breakers, "attempts": attempts, "on_event": on_event}
     clients: list[httpx.AsyncClient] = []
@@ -132,6 +135,10 @@ def build_live_data_plane(settings: Settings, *, catalog: Catalog, kb, work_dir:
         plane.metrics = plane.metrics if "metrics" in wanted else None
         plane.logs = plane.logs if "logs" in wanted else None
         plane.traces = plane.traces if "traces" in wanted else None
+    # Windows reaching the present are settled to now - INGEST_DELAY_SECONDS before a call is recorded, so the
+    # critic's re-run of the same args returns the same data (Connector.settle).
+    for connector in plane.connectors():
+        connector.clock, connector.ingest_delay = clock, settings.ingest_delay_seconds
     return plane
 
 

@@ -115,6 +115,7 @@ class KubernetesMcpConnector(McpBacked, KubernetesConnector):
         return await self.run("describe_object", args, fetch)
 
     async def object_changes(self, start: str, end: str, kind: str | None = None) -> ToolResult:
+        start, end = self.settle(start, end)
         args = {"start": start, "end": end, "kind": kind}
 
         async def fetch() -> Evidence | None:

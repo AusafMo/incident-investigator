@@ -25,6 +25,7 @@ class GitHubDeploymentsConnector(Connector):
         self.repos = repos  # service -> "owner/repo"
 
     async def list_deployments(self, service: str, start: str, end: str) -> ToolResult:
+        start, end = self.settle(start, end)
         args = {"service": service, "start": start, "end": end}
 
         async def fetch() -> Evidence | None:

@@ -101,6 +101,7 @@ class GrafanaMetricsConnector(_GrafanaBase, PrometheusConnector):
         return labels
 
     async def query_metric(self, service: str, metric: str, start: str, end: str, step_seconds: int = 60) -> ToolResult:
+        start, end = self.settle(start, end)
         args = {"service": service, "metric": metric, "start": start, "end": end, "step_seconds": step_seconds}
 
         async def fetch() -> Evidence | None:
@@ -144,6 +145,7 @@ class GrafanaMetricsConnector(_GrafanaBase, PrometheusConnector):
 
     async def scan_metrics(self, start: str, end: str, pivot: str, limit: int = 12) -> ToolResult:
         """Two instant queries: each series' mean before and after the pivot, computed by Prometheus."""
+        start, end, pivot = self.settle(start, end, pivot)
         args = {"start": start, "end": end, "pivot": pivot}
 
         async def fetch() -> Evidence | None:
@@ -188,6 +190,7 @@ class GrafanaLogsConnector(_GrafanaBase, LokiConnector):
 
     async def query_logs(self, service: str, start: str, end: str, level: str | None = None,
                          contains: str | None = None, limit: int = 300) -> ToolResult:
+        start, end = self.settle(start, end)
         args = {"service": service, "start": start, "end": end, "level": level, "contains": contains, "limit": limit}
 
         async def fetch() -> Evidence | None:
@@ -217,6 +220,7 @@ class GrafanaLogsConnector(_GrafanaBase, LokiConnector):
     async def scan_errors(self, start: str, end: str, pivot: str, limit: int = 10) -> ToolResult:
         """Loki counts WARN/ERROR lines per service on each side of the pivot; then a sample of the newest lines
         of the top services gives each one's most common message."""
+        start, end, pivot = self.settle(start, end, pivot)
         args = {"start": start, "end": end, "pivot": pivot}
 
         async def fetch() -> Evidence | None:
@@ -271,6 +275,7 @@ class GrafanaTracesConnector(_GrafanaBase, TracesConnector):
 
     async def search_traces(self, service: str, start: str, end: str, status: str | None = None,
                             operation: str | None = None) -> ToolResult:
+        start, end = self.settle(start, end)
         args = {"service": service, "start": start, "end": end, "status": status, "operation": operation}
 
         async def fetch() -> Evidence | None:
