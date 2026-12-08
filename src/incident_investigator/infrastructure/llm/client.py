@@ -37,10 +37,14 @@ def build_chat_client(
     key = settings.llm_api_key.get_secret_value() if settings.llm_api_key else None
     if key is None and settings.llm_mode != "replay":
         raise LlmConfigError("LLM_API_KEY is not set. Add it to .env, or run with LLM_MODE=replay.")
+    if not settings.llm_model and settings.llm_mode != "replay":
+        raise LlmConfigError("LLM_MODEL is not set. Add the model id for your endpoint to .env.")
+    # Replay keys include the model id, so a cache only replays under the model it was recorded with.
+    model = settings.llm_model or "unset"
 
-    replay = RecordReplayMiddleware(settings.llm_cache_dir, settings.llm_mode, settings.llm_model)
+    replay = RecordReplayMiddleware(settings.llm_cache_dir, settings.llm_mode, model)
     client = OpenAIChatCompletionClient(
-        settings.llm_model,
+        model,
         api_key=key or "replay-only",
         base_url=settings.llm_base_url,
         middleware=[replay, DsmlRepair(), *extra_middleware],

@@ -232,12 +232,20 @@ def _up(args) -> None:
     env, example = Path(".env"), Path(".env.example")
     if not env.exists() and example.exists():
         text = example.read_text()
-        key = ""
+        key = base_url = model = ""
         if sys.stdin.isatty():
-            print("First run: an LLM key lets you start live investigations (any OpenAI-compatible endpoint; the")
-            print("defaults in .env.example target DeepSeek V4.1 Flash). Press Enter to skip and use replay-only mode.")
+            print("First run: an LLM key lets you start live investigations (any OpenAI-compatible endpoint).")
+            print("Press Enter to skip and use replay-only mode.")
             key = getpass.getpass("LLM_API_KEY: ").strip()
-        env.write_text(text.replace("LLM_API_KEY=your-llm-api-key", f"LLM_API_KEY={key}"))
+            if key:
+                base_url = input("LLM_BASE_URL [https://api.openai.com/v1]: ").strip()
+                model = input("LLM_MODEL (model id at that endpoint): ").strip()
+        text = text.replace("LLM_API_KEY=your-llm-api-key", f"LLM_API_KEY={key}")
+        if base_url:
+            text = text.replace("LLM_BASE_URL=\n", f"LLM_BASE_URL={base_url}\n", 1)
+        if model:
+            text = text.replace("LLM_MODEL=\n", f"LLM_MODEL={model}\n", 1)
+        env.write_text(text)
         print(f"Wrote .env{' with your key' if key else ' (replay-only; add LLM_API_KEY later to run live)'}.")
     port = args.port
     if not port:
@@ -247,8 +255,8 @@ def _up(args) -> None:
                     port = candidate
                     break
     settings = Settings()
-    live = settings.llm_api_key is not None and settings.llm_mode != "replay"
-    print(f"Mode: {'live investigations with ' + settings.llm_model if live else 'replay-only (recorded runs)'}")
+    live = settings.live_ready
+    print(f"Mode: {f'live investigations with {settings.llm_model}' if live else 'replay-only (recorded runs)'}")
     print("Architecture, results and the dataset are tabs in that page.")
     args.port = port
     _console(args)

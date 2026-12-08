@@ -13,18 +13,18 @@ LlmMode = Literal["live", "record", "replay"]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore", env_ignore_empty=True)
 
-    # Any OpenAI-compatible chat-completions endpoint.
-    llm_base_url: str = "https://ark.ap-southeast.bytepluses.com/api/v3"
+    # Any OpenAI-compatible chat-completions endpoint (OpenAI, a local Ollama or vLLM server, a gateway).
+    llm_base_url: str = "https://api.openai.com/v1"
     llm_api_key: SecretStr | None = None
-    llm_model: str = "deepseek-v4-1-flash-261017"
+    # Model id at that endpoint. Required for live and record runs; there is no default.
+    llm_model: str | None = None
     # live: call the model. record: call and store. replay: store only, a miss is an error.
     llm_mode: LlmMode = "live"
     llm_cache_dir: Path = Path("runs/llm-cache")
-    # Provider reasoning switch, sent as ModelArk's `thinking` field. "disabled" is the fastest
-    # (no reasoning tokens, about half the latency); unset uses the provider default.
-    llm_thinking: Literal["enabled", "disabled", "auto"] | None = "enabled"
-    # Reasoning depth when thinking is on, sent as `reasoning_effort` ("none" turns reasoning off). Unset uses
-    # the provider default, which is "high" for DeepSeek V4.1 Flash; every recorded batch so far ran that way.
+    # Provider reasoning switch, sent as a `thinking` request field. Not part of the OpenAI API, so unset by
+    # default (nothing is sent); set it only for providers that accept it. "disabled" is the fastest.
+    llm_thinking: Literal["enabled", "disabled", "auto"] | None = None
+    # Reasoning depth, sent as `reasoning_effort` ("none" turns reasoning off). Unset uses the provider default.
     llm_reasoning_effort: Literal["none", "low", "high", "max"] | None = None
 
     # Web search through the official Firecrawl MCP server. Empty key disables it.
@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     # Persistent knowledge base (JSON stub of a document store). Unset: each run gets a read-only knowledge
     # base seeded from its scenario's system context. Evaluation always uses the read-only mode.
     kb_dir: Path | None = None
+
+    @property
+    def live_ready(self) -> bool:
+        """Whether live investigations can start: a key and a model, and not replay-only."""
+        return self.llm_mode != "replay" and self.llm_api_key is not None and bool(self.llm_model)
 
     @property
     def web_search_enabled(self) -> bool:

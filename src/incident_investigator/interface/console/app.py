@@ -126,9 +126,9 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
     @app.get("/api/status")
     async def status() -> dict:
         """Whether live investigations can run (an LLM key is set), or the site is replay-only."""
-        live = settings.llm_mode != "replay" and settings.llm_api_key is not None
+        live = settings.live_ready
         return {"live": live, "model": settings.llm_model, "thinking": settings.llm_thinking,
-                "reason": None if live else "No LLM_API_KEY is set, so the site can replay recorded runs but not start new ones."}
+                "reason": None if live else "LLM_API_KEY or LLM_MODEL is not set, so the site can replay recorded runs but not start new ones."}
 
     @app.get("/api/scenarios")
     async def scenarios() -> list[dict]:
@@ -212,8 +212,8 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
     async def start(body: StartRun) -> dict:
         from incident_investigator.application.service import investigate
 
-        if settings.llm_api_key is None and settings.llm_mode != "replay":
-            raise HTTPException(400, "Live investigations need an LLM key: set LLM_API_KEY in .env, then restart.")
+        if not settings.live_ready and settings.llm_mode != "replay":
+            raise HTTPException(400, "Live investigations need an LLM key and model: set LLM_API_KEY and LLM_MODEL in .env, then restart.")
         scenario = scenario_dir(body.scenario)
         if scenario is None:
             raise HTTPException(404, f"unknown scenario {body.scenario}")
@@ -224,7 +224,9 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
 
         async def go() -> None:
             try:
-                run_settings = settings.model_copy(update={"llm_thinking": "disabled"}) if body.fast else settings
+                # Fast only flips a thinking switch the provider is already configured for.
+                fast = body.fast and settings.llm_thinking is not None
+                run_settings = settings.model_copy(update={"llm_thinking": "disabled"}) if fast else settings
                 await investigate(scenario, run_settings, system=body.system, caps=BudgetCaps(rounds=body.rounds),
                                   run_id=run_id, bus=bus, runner=runner_for(body.system))
             finally:
