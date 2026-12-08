@@ -111,6 +111,8 @@ LLM_MODEL=llama3.1
 Any other OpenAI-compatible server (vLLM, a gateway, a hosted provider) works the same way: its base URL, a key
 and a model id. Smaller local models may struggle with the multi-agent protocol's tool calls.
 
+Feedback on answers, shadow mode (`REPORT_MODE`, `SLACK_SHADOW_CHANNEL_ID`) and the daily review: see [FEEDBACK.md](FEEDBACK.md).
+
 ## Replay and live
 
 - **Replay-only** (no key or no model): the *Investigate* tab replays the recorded runs in `data/demo-runs/` and
