@@ -1,6 +1,6 @@
 # Evaluation protocol, round 3
 
-Status: DRAFT (not frozen, nothing has run)
+Status: FROZEN (round-3 code; nothing has run)
 
 Round 3 runs the full design that [EVAL_PROTOCOL.md](EVAL_PROTOCOL.md) §2.5 pre-registered and promised "whatever
 the sample shows", which was never run: only the 30 × 2 sample was. Since then the shipped code changed (critic
@@ -204,11 +204,13 @@ raised and what changed (0f6a841):
 Before freezing, a sealed smoke batch of A, V and C on two hx worlds is recorded and replayed offline; the result is
 written here.
 
-<!-- replay check -->
+Result (6a9aaef, `AGENT_MAX_SECONDS=3000`): 6 runs (A, V, C × hx-05, hx-12) recorded with `--sealed`, then replayed
+with `LLM_MODE=replay`: 0 replay misses; outcome, verdict, root cause, queries, cited evidence ids and key-evidence
+recall identical for all 6. H, M and F are not claimed to replay (row 16).
 
 ## Freeze record
 
-Beacon: drand quicknet round `0` (set before freezing).
+Beacon: drand quicknet round `34655776` (about 20 minutes after this commit).
 
 <!-- freeze record -->
 
