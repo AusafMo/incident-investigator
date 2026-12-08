@@ -1,0 +1,46 @@
+# Service catalogue for live investigations (SERVICES_FILE=services.yaml). Copy this file and describe your own
+# services. Everything except `name` is optional. See docs/CONNECTORS.md.
+#
+# labels: the value each telemetry source uses for this service, when it differs from `name`:
+#   metrics     the Prometheus label named by SERVICE_LABEL (default "service")
+#   logs        the Loki label named by SERVICE_LABEL
+#   traces      the Tempo attribute named by TRACE_SERVICE_ATTRIBUTE (default resource.service.name)
+#   kubernetes  the Deployment name
+# repo: owner/repo on GitHub; only services with a repo get deployment history and diffs.
+
+services:
+  - name: checkout
+    owner: payments-team
+    tier: 1
+    repo: example-org/checkout
+    namespace: shop
+    depends_on: [payments, inventory, postgres]
+    labels:
+      metrics: checkout-api
+      logs: checkout-api
+      kubernetes: checkout-api
+    slo: "99.9% of checkout requests succeed within 800 ms over 30 days"
+    runbook: https://runbooks.example.com/checkout
+    baselines:
+      error_rate: 0.002
+      p99_latency_ms: 450
+
+  - name: payments
+    owner: payments-team
+    tier: 1
+    repo: example-org/payments
+    namespace: shop
+    depends_on: [postgres]
+
+  - name: inventory
+    owner: catalog-team
+    tier: 2
+    namespace: shop
+    depends_on: [postgres]
+
+  - name: postgres
+    owner: platform-team
+    tier: 1
+    namespace: data
+    labels:
+      kubernetes: postgres-primary
