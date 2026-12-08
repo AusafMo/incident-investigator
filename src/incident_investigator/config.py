@@ -96,6 +96,9 @@ class Settings(BaseSettings):
     # Alertmanager webhook intake (POST /api/alertmanager). Unset token: the endpoint is disabled.
     alertmanager_token: SecretStr | None = None
     alertmanager_max_concurrent: int = 2
+    # A group already investigated within this many seconds is not investigated again. Longer than Alertmanager's
+    # default repeat_interval (4h), so a group that keeps firing is not re-investigated on every re-send.
+    alertmanager_dedupe_seconds: int = 4 * 3600 + 15 * 60
 
     runs_dir: Path = Path("runs")
     # Persistent knowledge base (JSON stub of a document store). Unset: each run gets a read-only knowledge

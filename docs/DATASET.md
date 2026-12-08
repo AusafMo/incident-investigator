@@ -53,33 +53,40 @@ Skipped:
 
 ## Tests
 
-133 tests, offline, no API key: `uv run pytest -q`.
+217 tests, offline, no API key: `uv run pytest -q`.
 
 | File | Tests |
 |---|---|
 | `tests/application/test_agents.py` | 5 |
 | `tests/application/test_hybrid.py` | 6 |
+| `tests/application/test_live_runs.py` | 2 |
 | `tests/application/test_orchestrator.py` | 7 |
 | `tests/application/test_recheck.py` | 8 |
 | `tests/application/test_recheck_reserve.py` | 4 |
 | `tests/application/test_review.py` | 4 |
+| `tests/application/test_source_gating.py` | 50 |
 | `tests/application/test_verifier.py` | 7 |
 | `tests/application/test_worker.py` | 2 |
 | `tests/domain/test_confidence.py` | 7 |
 | `tests/domain/test_ledger.py` | 11 |
 | `tests/domain/test_state.py` | 5 |
 | `tests/evaluation/test_grader.py` | 8 |
+| `tests/infrastructure/test_catalog.py` | 2 |
 | `tests/infrastructure/test_connectors.py` | 11 |
+| `tests/infrastructure/test_credentials.py` | 12 |
 | `tests/infrastructure/test_delivery.py` | 4 |
 | `tests/infrastructure/test_dsml.py` | 3 |
 | `tests/infrastructure/test_knowledge.py` | 5 |
 | `tests/infrastructure/test_llm_settings.py` | 1 |
+| `tests/infrastructure/test_mcp_parity.py` | 9 |
 | `tests/infrastructure/test_precise_tools.py` | 3 |
 | `tests/infrastructure/test_queue.py` | 3 |
+| `tests/infrastructure/test_settled_windows.py` | 4 |
 | `tests/integration/test_p0_a2a.py` | 2 |
 | `tests/integration/test_p0_replay.py` | 1 |
 | `tests/integration/test_p0_sse.py` | 1 |
 | `tests/integration/test_p0_telemetry.py` | 1 |
+| `tests/interface/test_alertmanager.py` | 5 |
 | `tests/interface/test_console.py` | 1 |
 | `tests/interface/test_console_auth.py` | 12 |
 | `tests/interface/test_feedback.py` | 11 |

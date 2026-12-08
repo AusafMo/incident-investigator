@@ -33,7 +33,6 @@ SEVERITY = {"critical": Severity.SEV2, "page": Severity.SEV2, "error": Severity.
             "info": Severity.SEV4}
 # One investigation per alert group for this long. Alertmanager re-sends a firing group every repeat_interval
 # (4h by default); a group still firing after this window starts a fresh investigation.
-DEDUPE_SECONDS = 3600
 RETRY_AFTER_SECONDS = 60
 
 
@@ -109,7 +108,7 @@ class Intake:
             return 200, {"status": "ignored", "reason": "nothing firing"}
         async with self.lock:
             now = self.clock()
-            self.seen = {k: v for k, v in self.seen.items() if now - v[0] < DEDUPE_SECONDS}
+            self.seen = {k: v for k, v in self.seen.items() if now - v[0] < self.settings.alertmanager_dedupe_seconds}
             if payload.groupKey in self.seen:
                 return 200, {"status": "duplicate", "run_id": self.seen[payload.groupKey][1]}
             if self.active >= self.settings.alertmanager_max_concurrent:
