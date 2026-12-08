@@ -27,6 +27,12 @@ class Settings(BaseSettings):
     # Reasoning depth, sent as `reasoning_effort` ("none" turns reasoning off). Unset uses the provider default.
     llm_reasoning_effort: Literal["none", "low", "high", "max"] | None = None
 
+    # Console access. Both unset: the console is open (fine on 127.0.0.1, unsafe on a public address).
+    # A token is accepted as `Authorization: Bearer <token>`, or as the password of HTTP basic auth.
+    console_auth_token: SecretStr | None = None
+    console_auth_username: str | None = None
+    console_auth_password: SecretStr | None = None
+
     # Web search through the official Firecrawl MCP server. Empty key disables it.
     firecrawl_api_key: SecretStr | None = None
     firecrawl_mcp_url: str = "https://mcp.firecrawl.dev/{api_key}/v2/mcp"

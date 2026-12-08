@@ -12,6 +12,8 @@ from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 
 SCENARIOS = Path("data/scenarios")
+HOST_HELP = ("Bind address (default 127.0.0.1). Use 0.0.0.0 in a container or to listen on every interface; "
+             "set CONSOLE_AUTH_TOKEN or CONSOLE_AUTH_USERNAME/PASSWORD first, as the console has no auth otherwise.")
 
 
 def scenario_path(name: str) -> Path:
@@ -74,10 +76,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     up = sub.add_parser("up", help="One command: create .env if needed, start the site and open it in the browser.")
     up.add_argument("--port", type=int, default=0, help="Port (default: the first free one from 8765)")
+    up.add_argument("--host", default="127.0.0.1", help=HOST_HELP)
     up.add_argument("--no-browser", action="store_true")
 
     con = sub.add_parser("console", help="Open the live investigation console in the browser.")
     con.add_argument("--port", type=int, default=8765)
+    con.add_argument("--host", default="127.0.0.1", help=HOST_HELP)
     con.add_argument("--no-browser", action="store_true")
     return parser
 
@@ -269,12 +273,18 @@ def _console(args) -> None:
     import uvicorn
 
     from incident_investigator.interface.console.app import build_app
+    from incident_investigator.interface.console.auth import auth_configured
 
-    url = f"http://127.0.0.1:{args.port}"
+    settings = Settings()
+    host = getattr(args, "host", "127.0.0.1")
+    url = f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{args.port}"
     print(f"Console at {url} (Ctrl+C to stop)")
+    if host not in ("127.0.0.1", "localhost", "::1") and not auth_configured(settings):
+        print(f"WARNING: listening on {host} with no console auth. Anyone who can reach this port can read runs "
+              "and start investigations on your LLM key. Set CONSOLE_AUTH_TOKEN (see docs/SELF_HOSTING.md).")
     if not args.no_browser:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
-    uvicorn.run(build_app(Settings()), host="127.0.0.1", port=args.port, log_level="warning")
+    uvicorn.run(build_app(settings), host=host, port=args.port, log_level="warning")
 
 
 def main(argv: list[str] | None = None) -> None:

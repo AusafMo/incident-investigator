@@ -21,6 +21,7 @@ from incident_investigator.application.systems import SystemName, runner_for
 from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.infrastructure.run_store import list_runs, read_events
+from incident_investigator.interface.console import auth
 
 SCENARIOS = Path("data/scenarios")
 ITBENCH = Path("data/itbench")
@@ -114,6 +115,7 @@ def scenario_dir(name: str) -> Path | None:
 def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0) -> FastAPI:
     settings = settings or Settings()
     app = FastAPI(title="Incident investigation console")
+    auth.install(app, settings)  # optional; off unless CONSOLE_AUTH_* is set
     live: dict[str, EventBus] = {}
     tasks: dict[str, asyncio.Task] = {}
 
