@@ -79,6 +79,16 @@ def build_parser() -> argparse.ArgumentParser:
     up.add_argument("--host", default="127.0.0.1", help=HOST_HELP)
     up.add_argument("--no-browser", action="store_true")
 
+    rv = sub.add_parser("review", help="Summarise recent runs: verdicts, feedback, failing sources, cost.")
+    rv.add_argument("--since", default="24h", help="Window, e.g. 90m, 24h, 7d (default 24h)")
+    rv.add_argument("--post", action="store_true",
+                    help="Also post it to Slack: SLACK_SHADOW_CHANNEL_ID if set, else SLACK_CHANNEL_ID")
+
+    fb = sub.add_parser("feedback", help="Human feedback on runs.")
+    fb_sub = fb.add_subparsers(dest="feedback_command", required=True)
+    fx = fb_sub.add_parser("export", help="Write corrected runs as candidate evaluation cases for a person to review.")
+    fx.add_argument("--out", required=True, help="Review folder (refused under data/; nothing is added to the eval set)")
+
     con = sub.add_parser("console", help="Open the live investigation console in the browser.")
     con.add_argument("--port", type=int, default=8765)
     con.add_argument("--host", default="127.0.0.1", help=HOST_HELP)
@@ -221,6 +231,31 @@ async def _worker(args) -> None:
     print(f"{worker}: processed {done} runs")
 
 
+def _review(args) -> None:
+    from incident_investigator.application.review import run_review
+
+    try:
+        text, posted = run_review(Settings(), args.since, post=args.post)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
+    print(text, end="")
+    if posted:
+        print(f"\n{posted}")
+
+
+def _feedback(args) -> None:
+    from incident_investigator.application.feedback import ProtectedPathError, export_corrections
+
+    try:
+        cases = export_corrections(Settings().runs_dir, Path(args.out))
+    except ProtectedPathError as exc:
+        raise SystemExit(str(exc)) from None
+    for case in cases:
+        print(f"wrote {case}")
+    print(f"{len(cases)} corrected run(s) exported as candidates. Review each one, build its scenario world, and only "
+          "then copy it into the evaluation set by hand.")
+
+
 def _tracing(settings: Settings) -> None:
     from incident_investigator.infrastructure.telemetry import setup_tracing
 
@@ -308,6 +343,10 @@ def main(argv: list[str] | None = None) -> None:
         _enqueue(args)
     elif args.command == "worker":
         asyncio.run(_worker(args))
+    elif args.command == "review":
+        _review(args)
+    elif args.command == "feedback":
+        _feedback(args)
     elif args.command == "console":
         _console(args)
     elif args.command == "up":
