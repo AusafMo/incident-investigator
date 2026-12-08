@@ -244,14 +244,14 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
         """Start a live investigation of an alert-built incident (the Alertmanager webhook)."""
         from incident_investigator.application.service import investigate_live
 
-        run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{incident.id}-multi-agent"
+        run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{incident.id}-single-verified"
         bus = EventBus(run_id)
         live[run_id] = bus
 
         async def go() -> None:
             try:
-                # The webhook has always run the multi-agent system (an experiment); kept as it was.
-                await investigate_live(incident, settings, system="multi-agent", run_id=run_id, bus=bus,
+                # Alerts get the shipped default (single investigator + critic), which needs no experiments extra.
+                await investigate_live(incident, settings, system="single-verified", run_id=run_id, bus=bus,
                                        meta_extra={"source": "alertmanager"})
             finally:
                 bus.close()

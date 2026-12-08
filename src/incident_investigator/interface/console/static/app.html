@@ -995,6 +995,12 @@ never queried the fault component because no tool could find it.</p>
 <td>Found while building the fork experiment: with no running count, investigators spent 36–57 of 60 queries before proposing any theory.</td>
 <td>Changes the behaviour that was benchmarked: every published run, in every system, ran without these hints (equally, so comparisons between systems stand). The re-run measures the fixed behaviour; recorded LLM caches miss from the first data-tool result onward.</td>
 </tr>
+<tr>
+<td>D-53</td>
+<td>Core and experiments split. The default install is the single investigator and the critic with its evidence re-check, called in process; the multi-agent team, the hybrid, the fork and the A2A host and runtime live in <code>incident_investigator.experiments</code> behind the <code>experiments</code> extra. A small SDK (<code>Investigator</code>, sources, <code>Connector</code>) wraps the service. Every entry point without an explicit system, including the Alertmanager webhook, runs <code>single-verified</code>.</td>
+<td>The published results showed no collaboration arm beating one investigator with a critic, at 1.2–2.7× the model calls; the product ships the cheaper, simpler design and keeps the others measurable.</td>
+<td>Proven behaviour-preserving: 182 model requests in scripted runs of all five systems, and their reports and events, are byte-identical before and after (<code>tests/application/test_behaviour_parity.py</code>). OpenTelemetry span counts for the verifier differ (no A2A hop). The webhook used to run multi-agent; it now runs the default.</td>
+</tr>
 </tbody>
 </table></details></section><section class="view pane" id="results" hidden><div class="results-embed">
   <section class="lede">
@@ -2289,7 +2295,7 @@ answers:</p>
 <li>Optional: put an LLM API key in <code>.env</code> (made for you on first run)</li>
 <li><code>uv run investigator up</code></li></ol>
 <ul><li>With a key: run live investigations</li><li>Without one: everything else, plus recorded replays</li>
-<li>Tests: <code>uv run pytest -q</code> (offline)</li></ul></section><p class="stamp pane">Doc tabs built 2026-12-08 20:31 UTC from commit e023203.</p><!-- hub:panes:end -->
+<li>Tests: <code>uv run pytest -q</code> (offline)</li></ul></section><p class="stamp pane">Doc tabs built 2026-12-08 20:36 UTC from commit 527efe2.</p><!-- hub:panes:end -->
 
 <footer class="foot">
   <span>Agents built on Microsoft Agent Framework. Every claim must cite data a tool actually returned.</span>
