@@ -1,0 +1,130 @@
+"""The fork system: forks once when no hypothesis leads, splits the remaining budget, merges conclusions."""
+
+from types import SimpleNamespace
+
+from agent_framework import Content, Message
+
+from incident_investigator.application import fork
+from incident_investigator.application.recheck import RECHECK_QUERIES
+from incident_investigator.domain.budget import BudgetCaps
+from incident_investigator.domain.events import EventType
+from incident_investigator.domain.hypotheses import Directness, EvidenceLabel, Relation, Strength
+from incident_investigator.domain.taxonomy import FaultCategory
+from incident_investigator.infrastructure.llm.scripted import call, say
+from tests.application.harness import make_ctx, scripted_client
+from tests.application.test_verifier import ctx_with_strong_leader
+from tests.domain.factories import evidence
+from tests.worlds import at
+
+WINDOW = {"start": at(0), "end": at(40)}
+
+
+async def ctx_with_open_race(tmp_path, caps=None):
+    """Two active hypotheses with one weak supporting label each: nobody leads clearly."""
+    ctx = await make_ctx(tmp_path, caps=caps)
+    ctx.system = "fork"
+    st = ctx.state
+    for eid in ("ev:met-11111111", "ev:log-22222222"):
+        st.ledger.register_evidence(evidence(eid))
+    h1 = st.board.propose("Pool exhausted", "payments-api", FaultCategory.RESOURCE_EXHAUSTION, by="r", round=1)
+    h2 = st.board.propose("Slow queries", "payments-db", FaultCategory.DEPENDENCY_OUTAGE, by="r", round=1)
+    for eid, h in (("ev:met-11111111", h1.id), ("ev:log-22222222", h2.id)):
+        st.board.label(EvidenceLabel(evidence_id=eid, hypothesis_id=h, relation=Relation.SUPPORTS,
+                                     directness=Directness.CORRELATED, strength=Strength.WEAK, rationale="t",
+                                     labelled_by="r", round=1), set(st.ledger.evidence))
+    return ctx
+
+
+def fork_responder(queries: int):
+    """A fork that runs `queries` metric queries, then answers in text."""
+    def respond(messages):
+        done = sum(1 for m in messages[-(2 * queries + 2):] for c in m.contents if c.type == "function_result")
+        if done < queries:
+            return call("query_metric", service="payments-api", metric="db_pool_in_use", **WINDOW)
+        return say("SUPPORTED: pool pinned at cap; see the evidence above.")
+    return respond
+
+
+def forker(ctx, queries=2, clients=None):
+    made = clients if clients is not None else []
+
+    def factory(role):
+        client = scripted_client(fork_responder(queries))
+        made.append(client)
+        return client
+
+    tap = fork.HistoryTap()
+    tap.messages = [Message(role="user", contents=[Content.from_text("Investigate INC-TEST.")])]
+    return fork.Forker(ctx, factory, tap, parent_tools=[]), made
+
+
+async def invoke(f, name="label_evidence"):
+    ctx = SimpleNamespace(function=SimpleNamespace(name=name), result="labelled")
+
+    async def call_next():
+        return None
+
+    await f.process(ctx, call_next)
+    return ctx.result
+
+
+async def test_no_fork_when_a_leader_is_clear(tmp_path):
+    ctx = await ctx_with_strong_leader(tmp_path)
+    assert fork.fork_targets(ctx) == []
+
+
+async def test_forks_once_per_active_hypothesis_and_merges_their_conclusions(tmp_path):
+    ctx = await ctx_with_open_race(tmp_path)
+    assert [r["id"] for r in fork.fork_targets(ctx)] == ["H1", "H2"]
+    f, clients = forker(ctx)
+    out = await invoke(f)
+    await ctx.data.aclose()
+    assert len(clients) == 2 and f.done
+    assert "[Forked]" in out and "fork-H1: SUPPORTED" in out and "fork-H2: SUPPORTED" in out
+    activated = [e for e in ctx.bus.events if e.type == EventType.AGENT_ACTIVATED]
+    assert {e.agent for e in activated} == {"fork-H1", "fork-H2"}
+    # Each fork started from the parent's conversation and got its own instruction.
+    first = [c.requests[0] for c in clients]
+    assert all(r[0].text == "Investigate INC-TEST." and "FORK" in r[-1].text for r in first)
+    # Only once: a later label does not fork again.
+    assert await invoke(f) == "labelled" and len(clients) == 2
+
+
+async def test_fork_budget_is_split_and_respected(tmp_path):
+    caps = BudgetCaps(tool_calls=20)
+    ctx = await ctx_with_open_race(tmp_path, caps=caps)
+    share = fork.fork_budget(ctx, 2)
+    assert share == int((20 - RECHECK_QUERIES) * fork.FORK_SHARE) // 2
+    f, _ = forker(ctx, queries=50)  # forks that would query forever
+    await invoke(f)
+    await ctx.data.aclose()
+    per_fork = {}
+    for e in ctx.bus.events:
+        if e.type == EventType.TOOL_CALLED and e.agent and e.agent.startswith("fork-"):
+            per_fork[e.agent] = per_fork.get(e.agent, 0) + 1
+    assert per_fork and all(n <= share for n in per_fork.values())
+    assert ctx.state.usage.tool_calls <= caps.tool_calls - RECHECK_QUERIES
+
+
+async def test_only_label_evidence_triggers_and_low_budget_skips(tmp_path):
+    ctx = await ctx_with_open_race(tmp_path)
+    f, clients = forker(ctx)
+    assert await invoke(f, name="record_fact") == "labelled" and not clients
+    ctx2 = await ctx_with_open_race(tmp_path / "b", caps=BudgetCaps(tool_calls=RECHECK_QUERIES + 2))
+    f2, clients2 = forker(ctx2)
+    assert await invoke(f2) == "labelled" and not clients2 and not f2.done
+    await ctx.data.aclose()
+    await ctx2.data.aclose()
+
+
+async def test_forks_may_not_report_or_verify():
+    guard = fork.ParentOnly()
+    for name in ("submit_report", "verify"):
+        ctx = SimpleNamespace(function=SimpleNamespace(name=name), result=None)
+        ran = []
+
+        async def call_next():
+            ran.append(1)
+
+        await guard.process(ctx, call_next)
+        assert not ran and "you are a fork" in ctx.result

@@ -2,8 +2,8 @@
 
 from typing import Literal
 
-SystemName = Literal["multi-agent", "single-agent", "single-verified", "hybrid"]
-SYSTEMS: tuple[str, ...] = ("multi-agent", "single-agent", "single-verified", "hybrid")
+SystemName = Literal["multi-agent", "single-agent", "single-verified", "hybrid", "fork"]
+SYSTEMS: tuple[str, ...] = ("multi-agent", "single-agent", "single-verified", "hybrid", "fork")
 
 
 def runner_for(system: str):
@@ -17,6 +17,9 @@ def runner_for(system: str):
     if system == "single-verified":
         from incident_investigator.application.hybrid import run_single_verified
         return run_single_verified
+    if system == "fork":
+        from incident_investigator.application.fork import run_fork
+        return run_fork
     if system == "multi-agent":
         from incident_investigator.application.service import run_multi_agent
         return run_multi_agent

@@ -41,7 +41,7 @@ async def run_single_agent(ctx: RunContext, client_factory: ClientFactory, slack
 
 async def run_investigator(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None, *,
                            name: str = NAME, extra_tools: list | None = None, extra_prompt: tuple[str, ...] = (),
-                           self_approves: bool = True) -> Report:
+                           self_approves: bool = True, extra_middleware: list | None = None) -> Report:
     """One agent holding the whole investigation. The baseline uses it as is; the hybrid adds delegation and
     verification tools and lets only the verifier approve (`self_approves=False`)."""
     state, bus = ctx.state, ctx.bus
@@ -66,7 +66,8 @@ async def run_investigator(ctx: RunContext, client_factory: ClientFactory, slack
     agent = Agent(client_factory(ROLE), name=name, instructions=_instructions(*extra_prompt, unavailable=ctx.data.missing_tools()),
                   tools=data_tools(ctx, name, set(ROLE.data)) + state_tools(ctx, name, set(ROLE.state))
                   + list(extra_tools or []),
-                  middleware=[guard, UsageTracker(ctx, name)], default_options=request_options(ctx.settings))
+                  middleware=[guard, UsageTracker(ctx, name), *(extra_middleware or [])],
+                  default_options=request_options(ctx.settings))
     prompt = (f"Investigate incident {inc.id}: {inc.title}. {inc.description} "
               f"Mode: {inc.mode}. Use view_state to start.")
     bus.emit(EventType.AGENT_ACTIVATED, agent=name, task_id=task.id)
