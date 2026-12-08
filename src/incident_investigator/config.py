@@ -47,6 +47,11 @@ class Settings(BaseSettings):
     # base seeded from its scenario's system context. Evaluation always uses the read-only mode.
     kb_dir: Path | None = None
 
+    # Where reports are posted. on_call: SLACK_CHANNEL_ID. shadow: SLACK_SHADOW_CHANNEL_ID, a private review channel,
+    # while an operator builds trust in the answers. Shadow mode never falls back to the on-call channel.
+    report_mode: Literal["on_call", "shadow"] = "on_call"
+    slack_shadow_channel_id: str | None = None
+
     @property
     def live_ready(self) -> bool:
         """Whether live investigations can start: a key and a model, and not replay-only."""

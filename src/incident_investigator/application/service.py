@@ -17,6 +17,7 @@ from incident_investigator.domain.graph import InvestigationState
 from incident_investigator.domain.report import Report
 from incident_investigator.infrastructure.connectors.notify.slack import SlackNotifier
 from incident_investigator.infrastructure.connectors.registry import build_data_plane
+from incident_investigator.infrastructure.delivery import report_route
 from incident_investigator.infrastructure.knowledge.base import KnowledgeBase
 from incident_investigator.infrastructure.knowledge.store import JsonStore
 from incident_investigator.infrastructure.llm.client import build_chat_client, request_options
@@ -90,13 +91,15 @@ async def investigate(
     if checkpoint is not None:
         bus.start_seq = store_out.event_count()
     bus.sinks.append(store_out.write_event)
+    route = report_route(settings)
     if checkpoint is None:
         store_out.write_json("meta.json", {"run_id": run_id, "incident_id": world.incident.id, "system": system,
                                    "scenario": scenario_dir.name, "title": world.incident.title,
                                    "started_at": datetime.now(UTC).isoformat(), "llm_mode": settings.llm_mode,
                                    "model": settings.llm_model, "llm_thinking": settings.llm_thinking,
                                    "llm_reasoning_effort": settings.llm_reasoning_effort or "provider default",
-                                   "caps": (caps or BudgetCaps()).model_dump(), **controls(), **(meta_extra or {})})
+                                   "caps": (caps or BudgetCaps()).model_dump(), "report_mode": route.mode,
+                                   **controls(), **(meta_extra or {})})
 
     upstreams = build_upstreams(world, timeout_delay=connector_timeout + 0.5)
 
@@ -129,11 +132,11 @@ async def investigate(
     client_factory = client_factory or default_client_factory(settings)
 
     async with contextlib.AsyncExitStack() as stack:
-        if settings.slack_bot_token and settings.slack_channel_id:
-            slack = SlackNotifier(token=settings.slack_bot_token.get_secret_value(), channel=settings.slack_channel_id)
+        if route.real:  # on-call channel, or the review channel in shadow mode
+            slack = SlackNotifier(token=route.token, channel=route.channel)
         else:
             url = await stack.enter_async_context(serve_locally(upstreams.apps["slack"]))
-            slack = SlackNotifier(token="xoxb-synthetic", channel="C-INCIDENTS", base_url=f"{url}/api/")
+            slack = SlackNotifier(token="xoxb-synthetic", channel=route.channel, base_url=f"{url}/api/")
         try:
             report = await runner(ctx, client_factory, slack)
         finally:
