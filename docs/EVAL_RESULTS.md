@@ -200,8 +200,10 @@ sc-07, sc-11), and they tie on 8.
 - **Tuned one way, evaluated another.** Prompts were tuned on 3 development scenarios with thinking disabled; this
   batch ran with thinking enabled, by request. Thinking changed the critic's behaviour (finding 3).
 - **This batch is not exactly replayable.** It was recorded before tool calls were made sequential (D-35), so
-  replaying it diverges partway through some runs. The replay mechanism itself is proven on a fresh recording
-  (`docs/eval/replay-proof/`: all 18 report fields reproduced with no API key).
+  replaying it diverges partway through some runs. The replay mechanism was proven on a fresh recording when it
+  was made (`docs/eval/replay-proof/`: all 18 report fields reproduced with no API key). That recording no longer
+  replays: in December 2026 the first model request misses the cache even when run at the commit that recorded it,
+  so something outside the repo (an environment or dependency difference) changed the request key. Not yet fixed.
 - **No LLM judge.** Grading is deterministic on structured reports. Free-text quality (summaries, actions) is not scored.
 
 ### What would move the numbers (acted on in round 2)

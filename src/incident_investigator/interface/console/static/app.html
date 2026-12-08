@@ -830,7 +830,7 @@ was decided, why, and what it costs. Newest last.</p>
 <td>D-35</td>
 <td>A turn's tool calls run sequentially, in the order the model issued them (<code>allow_concurrent_invocation=False</code>). Replay also accepts any ordering of a turn's trailing tool results.</td>
 <td>Found while proving replay: MAF ran a turn's tool calls concurrently, so state writes, <code>view_state</code> output and even hypothesis ids depended on timing. The <code>main</code> batch was recorded before this fix and replays only partway.</td>
-<td>Slower turns when the model issues several data calls at once. A fresh record/replay of sc-01 now reproduces all 18 report fields exactly with no API key (<code>docs/eval/replay-proof/</code>).</td>
+<td>Slower turns when the model issues several data calls at once. A fresh record/replay of sc-01 reproduced all 18 report fields exactly with no API key when it was made (<code>docs/eval/replay-proof/</code>); since December 2026 that recording misses the cache on its first request, even at its own commit.</td>
 </tr>
 <tr>
 <td>D-36</td>
@@ -1467,8 +1467,10 @@ sc-07, sc-11), and they tie on 8.</p>
 <li><strong>Tuned one way, evaluated another.</strong> Prompts were tuned on 3 development scenarios with thinking disabled; this
   batch ran with thinking enabled, by request. Thinking changed the critic's behaviour (finding 3).</li>
 <li><strong>This batch is not exactly replayable.</strong> It was recorded before tool calls were made sequential (D-35), so
-  replaying it diverges partway through some runs. The replay mechanism itself is proven on a fresh recording
-  (<code>docs/eval/replay-proof/</code>: all 18 report fields reproduced with no API key).</li>
+  replaying it diverges partway through some runs. The replay mechanism was proven on a fresh recording when it
+  was made (<code>docs/eval/replay-proof/</code>: all 18 report fields reproduced with no API key). That recording no longer
+  replays: in December 2026 the first model request misses the cache even when run at the commit that recorded it,
+  so something outside the repo (an environment or dependency difference) changed the request key. Not yet fixed.</li>
 <li><strong>No LLM judge.</strong> Grading is deterministic on structured reports. Free-text quality (summaries, actions) is not scored.</li>
 </ul>
 <h3>What would move the numbers (acted on in round 2)</h3>
@@ -2222,13 +2224,13 @@ answers:</p>
 <p>Skipped:
 - 11: Scenario 11 not found</p></details>
 <h2>Tests</h2>
-<ul><li>89 tests, offline, no API key: <code>uv run pytest -q</code></li></ul>
-<details class="more"><summary>Tests per file</summary><table><tr><th>File</th><th>Tests</th></tr><tr><td><code>tests/application/test_agents.py</code></td><td>5</td></tr><tr><td><code>tests/application/test_hybrid.py</code></td><td>6</td></tr><tr><td><code>tests/application/test_orchestrator.py</code></td><td>7</td></tr><tr><td><code>tests/application/test_verifier.py</code></td><td>7</td></tr><tr><td><code>tests/application/test_worker.py</code></td><td>2</td></tr><tr><td><code>tests/domain/test_confidence.py</code></td><td>7</td></tr><tr><td><code>tests/domain/test_ledger.py</code></td><td>11</td></tr><tr><td><code>tests/domain/test_state.py</code></td><td>5</td></tr><tr><td><code>tests/evaluation/test_grader.py</code></td><td>8</td></tr><tr><td><code>tests/infrastructure/test_connectors.py</code></td><td>11</td></tr><tr><td><code>tests/infrastructure/test_dsml.py</code></td><td>3</td></tr><tr><td><code>tests/infrastructure/test_knowledge.py</code></td><td>5</td></tr><tr><td><code>tests/infrastructure/test_precise_tools.py</code></td><td>3</td></tr><tr><td><code>tests/infrastructure/test_queue.py</code></td><td>3</td></tr><tr><td><code>tests/integration/test_p0_a2a.py</code></td><td>2</td></tr><tr><td><code>tests/integration/test_p0_replay.py</code></td><td>1</td></tr><tr><td><code>tests/integration/test_p0_sse.py</code></td><td>1</td></tr><tr><td><code>tests/integration/test_p0_telemetry.py</code></td><td>1</td></tr><tr><td><code>tests/interface/test_console.py</code></td><td>1</td></tr></table></details></section><section class="view pane" id="run" hidden><h2>Run it</h2>
+<ul><li>102 tests, offline, no API key: <code>uv run pytest -q</code></li></ul>
+<details class="more"><summary>Tests per file</summary><table><tr><th>File</th><th>Tests</th></tr><tr><td><code>tests/application/test_agents.py</code></td><td>5</td></tr><tr><td><code>tests/application/test_hybrid.py</code></td><td>6</td></tr><tr><td><code>tests/application/test_orchestrator.py</code></td><td>7</td></tr><tr><td><code>tests/application/test_verifier.py</code></td><td>7</td></tr><tr><td><code>tests/application/test_worker.py</code></td><td>2</td></tr><tr><td><code>tests/domain/test_confidence.py</code></td><td>7</td></tr><tr><td><code>tests/domain/test_ledger.py</code></td><td>11</td></tr><tr><td><code>tests/domain/test_state.py</code></td><td>5</td></tr><tr><td><code>tests/evaluation/test_grader.py</code></td><td>8</td></tr><tr><td><code>tests/infrastructure/test_connectors.py</code></td><td>11</td></tr><tr><td><code>tests/infrastructure/test_dsml.py</code></td><td>3</td></tr><tr><td><code>tests/infrastructure/test_knowledge.py</code></td><td>5</td></tr><tr><td><code>tests/infrastructure/test_llm_settings.py</code></td><td>1</td></tr><tr><td><code>tests/infrastructure/test_precise_tools.py</code></td><td>3</td></tr><tr><td><code>tests/infrastructure/test_queue.py</code></td><td>3</td></tr><tr><td><code>tests/integration/test_p0_a2a.py</code></td><td>2</td></tr><tr><td><code>tests/integration/test_p0_replay.py</code></td><td>1</td></tr><tr><td><code>tests/integration/test_p0_sse.py</code></td><td>1</td></tr><tr><td><code>tests/integration/test_p0_telemetry.py</code></td><td>1</td></tr><tr><td><code>tests/interface/test_console.py</code></td><td>1</td></tr><tr><td><code>tests/interface/test_console_auth.py</code></td><td>12</td></tr></table></details></section><section class="view pane" id="run" hidden><h2>Run it</h2>
 <ol><li>Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a></li>
 <li>Optional: put an LLM API key in <code>.env</code> (made for you on first run)</li>
 <li><code>uv run investigator up</code></li></ol>
 <ul><li>With a key: run live investigations</li><li>Without one: everything else, plus recorded replays</li>
-<li>Tests: <code>uv run pytest -q</code> (offline)</li></ul></section><p class="stamp pane">Doc tabs built 2026-12-08 18:42 UTC from commit 5e9db82.</p><!-- hub:panes:end -->
+<li>Tests: <code>uv run pytest -q</code> (offline)</li></ul></section><p class="stamp pane">Doc tabs built 2026-12-08 18:54 UTC from commit 54c886f.</p><!-- hub:panes:end -->
 
 <footer class="foot">
   <span>Agents built on Microsoft Agent Framework. Every claim must cite data a tool actually returned.</span>

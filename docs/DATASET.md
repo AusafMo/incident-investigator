@@ -53,7 +53,7 @@ Skipped:
 
 ## Tests
 
-89 tests, offline, no API key: `uv run pytest -q`.
+102 tests, offline, no API key: `uv run pytest -q`.
 
 | File | Tests |
 |---|---|
@@ -69,6 +69,7 @@ Skipped:
 | `tests/infrastructure/test_connectors.py` | 11 |
 | `tests/infrastructure/test_dsml.py` | 3 |
 | `tests/infrastructure/test_knowledge.py` | 5 |
+| `tests/infrastructure/test_llm_settings.py` | 1 |
 | `tests/infrastructure/test_precise_tools.py` | 3 |
 | `tests/infrastructure/test_queue.py` | 3 |
 | `tests/integration/test_p0_a2a.py` | 2 |
@@ -76,3 +77,4 @@ Skipped:
 | `tests/integration/test_p0_sse.py` | 1 |
 | `tests/integration/test_p0_telemetry.py` | 1 |
 | `tests/interface/test_console.py` | 1 |
+| `tests/interface/test_console_auth.py` | 12 |
