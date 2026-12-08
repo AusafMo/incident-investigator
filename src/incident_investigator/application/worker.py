@@ -37,10 +37,10 @@ async def process_one(queue: JsonFileQueue, settings: Settings, worker: str, *, 
     lost = asyncio.Event()
     keeper = asyncio.create_task(_keep_lease(queue, job["job_id"], worker, lease, lost))
     try:
-        result = await investigate(Path(p["scenario"]), settings, system=p.get("system", "multi-agent"),
+        result = await investigate(Path(p["scenario"]), settings, system=p.get("system", "single-verified"),
                                    run_id=p["run_id"], caps=BudgetCaps(**p.get("caps", {})), resume=resume,
                                    worker=worker, client_factory=client_factory,
-                                   runner=runner_for(p.get("system", "multi-agent")))
+                                   runner=runner_for(p.get("system", "single-verified")))
     except Exception as exc:
         queue.fail(job["job_id"], worker, f"{type(exc).__name__}: {exc}")
         raise

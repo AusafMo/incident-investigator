@@ -11,6 +11,7 @@ from agent_framework import (
     MiddlewareTermination,
 )
 
+from incident_investigator.application.recheck import AGENT as RECHECK_AGENT, RECHECK_QUERIES
 from incident_investigator.application.run_context import RunContext, current_agent
 from incident_investigator.application.tools import DATA_TOOLS
 from incident_investigator.domain.events import EventType
@@ -36,6 +37,9 @@ class ToolGuard(FunctionMiddleware):
         self.refusals: Counter[tuple[str, str]] = Counter()
         self.task_calls: Counter[str] = Counter()
         self.task_budget: dict[str, int] = {}
+        # Systems with a critic re-run the leader's top evidence before approval (D-51). Hold those queries back
+        # from the investigating agents so a run that spends its budget can still be verified.
+        self.reserve = RECHECK_QUERIES if ctx.system != "single-agent" and agent != RECHECK_AGENT else 0
 
     async def process(self, context: FunctionInvocationContext, call_next: Callable[[], Awaitable[None]]) -> None:
         name = context.function.name
@@ -47,15 +51,19 @@ class ToolGuard(FunctionMiddleware):
                 self.ctx.tick_wall()
                 spent = self.ctx.state.usage.exceeded(self.ctx.state.caps)
                 over_task = self.task_calls[task] >= self.task_budget.get(task, 10**6)
-                if spent or over_task:
-                    why = f"run budget exhausted ({spent})" if spent else "this task's tool budget is used up"
+                reserved = (not spent and self.reserve
+                            and self.ctx.state.usage.tool_calls >= self.ctx.state.caps.tool_calls - self.reserve)
+                if spent or over_task or reserved:
+                    why = (f"run budget exhausted ({spent})" if spent else
+                           "the last queries are reserved for the critic's re-check" if reserved else
+                           "this task's tool budget is used up")
                     context.result = f"Not run: {why}. Record what you have and submit your findings now."
                     return
                 self.task_calls[task] += 1
             try:
                 await call_next()
                 if name in DATA_TOOLS and isinstance(context.result, str):
-                    run_left = self.ctx.state.caps.tool_calls - self.ctx.state.usage.tool_calls
+                    run_left = self.ctx.state.caps.tool_calls - self.ctx.state.usage.tool_calls - self.reserve
                     context.result += f"\n({max(run_left, 0)} data queries left in this run.)"
                 left = self.max_calls - self.all_calls[task]
                 if self.submit_tool and name != self.submit_tool and left <= 3 and isinstance(context.result, str):
