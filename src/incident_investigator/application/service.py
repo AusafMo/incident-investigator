@@ -56,7 +56,8 @@ class RunResult:
 
 def default_client_factory(settings: Settings) -> ClientFactory:
     def make(role):
-        client, _ = build_chat_client(settings, max_function_calls=role.max_function_calls, max_seconds=300)
+        client, _ = build_chat_client(settings, max_function_calls=role.max_function_calls,
+                                      max_seconds=settings.agent_max_seconds)
         return client
     return make
 

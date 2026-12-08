@@ -31,3 +31,11 @@ def test_one_repeat_per_batch_keeps_its_own_shuffle():
 
 def test_mcp_simulation_is_refused():
     assert any("SIMULATED_VIA_MCP" in p for p in unsealed(sealed_settings(simulated_via_mcp=True)))
+
+
+def test_a_per_agent_time_limit_below_the_run_cap_is_refused():
+    from incident_investigator.domain.budget import BudgetCaps
+
+    caps = BudgetCaps(wall_seconds=3000)
+    assert any("AGENT_MAX_SECONDS" in p for p in unsealed(sealed_settings(), caps))
+    assert unsealed(sealed_settings(agent_max_seconds=3000), caps) == []

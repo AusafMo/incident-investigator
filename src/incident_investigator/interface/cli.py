@@ -140,7 +140,8 @@ async def _investigate(args) -> None:
 def _check_sealed(args, settings) -> None:
     from incident_investigator.evaluation.runner import unsealed
 
-    if getattr(args, "sealed", False) and (problems := unsealed(settings)):
+    caps = BudgetCaps(wall_seconds=args.wall_seconds) if getattr(args, "wall_seconds", None) else None
+    if getattr(args, "sealed", False) and (problems := unsealed(settings, caps)):
         raise SystemExit("not sealed:\n  " + "\n  ".join(problems))
 
 

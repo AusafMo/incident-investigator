@@ -56,9 +56,9 @@ class AgentRuntime:
     SUBMIT_TOOL: ClassVar[dict[str, str]] = CORE_SUBMIT_TOOL
 
     def __init__(self, ctx: RunContext, client_factory: ClientFactory, roles: Iterable[str] | None = None, *,
-                 timeout: float = 300.0, default_options: dict[str, Any] | None = None) -> None:
+                 timeout: float | None = None, default_options: dict[str, Any] | None = None) -> None:
         self.ctx = ctx
-        self.timeout = timeout
+        self.timeout = timeout if timeout is not None else ctx.settings.agent_max_seconds
         self.agents: dict[str, Agent] = {}
         self.guards: dict[str, ToolGuard] = {}
         self.locks: dict[str, asyncio.Lock] = {}

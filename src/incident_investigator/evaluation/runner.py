@@ -37,7 +37,7 @@ def ordered(jobs: list[tuple], shuffle_seed: str | None) -> list[tuple]:
     return out
 
 
-def unsealed(settings: Settings) -> list[str]:
+def unsealed(settings: Settings, caps: BudgetCaps | None = None) -> list[str]:
     """Why a benchmark run would not be sealed: anything that reaches outside the run or differs between arms.
     Empty means sealed. Checked on the parsed settings, because empty values in the environment are ignored."""
     from incident_investigator.infrastructure.delivery import report_route
@@ -49,6 +49,9 @@ def unsealed(settings: Settings) -> list[str]:
         problems.append("a Slack bot token or channel is set (reports could reach a real channel)")
     if settings.simulated_via_mcp:
         problems.append("SIMULATED_VIA_MCP is on (round 3 runs the native connectors)")
+    if caps is not None and settings.agent_max_seconds < caps.wall_seconds:
+        problems.append(f"AGENT_MAX_SECONDS={settings.agent_max_seconds:g} is below the run wall cap "
+                        f"({caps.wall_seconds}s): systems that split work across agents would get more time")
     if settings.kb_dir is not None:
         problems.append("KB_DIR is set")
     if settings.llm_mode != "record":

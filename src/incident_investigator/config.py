@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     # One cache directory per run (llm_cache_dir/<run_id>). Repeats of a scenario, and systems that share a first
     # request, otherwise overwrite each other's recordings and only the last one replays. Evaluation batches set it.
     llm_cache_per_run: bool = False
+    # Wall-time limit for one agent invocation (its tool loop, or one delegated task). Separate from the run's wall
+    # cap: a system that splits work across agents gets this limit per agent, so the evaluation raises it to the
+    # run cap to leave the run cap as the only time limit for every system.
+    agent_max_seconds: float = 300.0
     # Provider reasoning switch, sent as a `thinking` request field. Not part of the OpenAI API, so unset by
     # default (nothing is sent); set it only for providers that accept it. "disabled" is the fastest.
     llm_thinking: Literal["enabled", "disabled", "auto"] | None = None

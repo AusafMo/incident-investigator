@@ -40,7 +40,7 @@ ARMS = "single-agent,single-verified,hybrid,multi-agent,fork,fork-checkpoint"
 CAPS = "--rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0"
 # Non-empty values only: empty ones are ignored by the settings loader, so leaks are refused by --sealed instead.
 ENV = ("LLM_MODEL=deepseek-v4-1-flash-261017 LLM_MODE=record LLM_THINKING=enabled LLM_REASONING_EFFORT=high "
-       "WEB_SEARCHES_PER_RUN=0 LLM_CACHE_PER_RUN=true LLM_CACHE_DIR=runs/llm-cache-r3 RUNS_DIR=runs/r3")
+       "WEB_SEARCHES_PER_RUN=0 AGENT_MAX_SECONDS=3000 LLM_CACHE_PER_RUN=true LLM_CACHE_DIR=runs/llm-cache-r3 RUNS_DIR=runs/r3")
 
 
 def run(*cmd: str) -> str:
