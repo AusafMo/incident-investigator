@@ -14,7 +14,7 @@ NOW = datetime(2026, 12, 1, 12, tzinfo=UTC)
 
 
 def run(root, run_id, *, hours_ago, verdict="conclusive", feedback=None, results=(), finished=True, mode="on_call",
-        faults=True):
+        faults=True, batch=None):
     d = root / run_id
     d.mkdir(parents=True)
     events = [("tool_called", {"tool": "scan_metrics", "connector": "prometheus"})]
@@ -26,7 +26,8 @@ def run(root, run_id, *, hours_ago, verdict="conclusive", feedback=None, results
     (d / "events.jsonl").write_text("".join(json.dumps({"run_id": run_id, "seq": i, "type": t, "payload": p,
                                                         "at": NOW.isoformat()}) + "\n" for i, (t, p) in enumerate(events)))
     (d / "meta.json").write_text(json.dumps({"title": f"title {run_id}", "system": "multi-agent", "report_mode": mode,
-                                             "started_at": (NOW - timedelta(hours=hours_ago)).isoformat()}))
+                                             "started_at": (NOW - timedelta(hours=hours_ago)).isoformat(),
+                                             **({"batch": batch} if batch else {})}))
     if finished:
         rc = {"service": "api", "category": "bad_deploy", "causal_chain": ["x"]} if verdict == "conclusive" else None
         (d / "report.json").write_text(json.dumps({"verdict": verdict, "root_cause": rc}))
@@ -41,13 +42,15 @@ def test_review_counts_flags_and_costs(tmp_path):
     run(root, "b", hours_ago=5, verdict="inconclusive", results=["NO_DATA", "ERROR"])
     run(root, "c", hours_ago=1, finished=False)
     run(root, "old", hours_ago=48, verdict="inconclusive", results=["ERROR"] * 5)
+    run(root, "eval-1", hours_ago=3, verdict="inconclusive", results=["ERROR"] * 5, batch="nightly")
     review = collect(root, parse_since("24h"), now=NOW)
     text = to_markdown(review)
     assert [r["run_id"] for r in review.runs] == ["a", "b", "c"]
     assert "**Runs:** 3 (2 finished, 1 unfinished, 1 in shadow mode)" in text
     assert "conclusive 1, inconclusive 1, no_incident 0" in text and "wrong 1, none 1" in text
     assert "said bad deploy in api; wrong, actually resource exhaustion in db (disk full)" in text
-    assert "- `b` title b" in text and "old" not in text
+    assert "- `b` title b" in text and "old" not in text and "eval-1" not in text
+    assert "1 evaluation batch runs in this window are not included." in text
     prom = review.sources["prometheus"]
     assert (prom.calls, prom.no_data, prom.errors, prom.retries, prom.circuit_opens) == (5, 3, 1, 3, 3) and prom.flagged
     assert "- prometheus: 5 calls in 2 runs" in text

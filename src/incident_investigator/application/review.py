@@ -65,6 +65,7 @@ class Review:
     output_tokens: int = 0
     tool_calls: int = 0
     wall_seconds: float = 0.0
+    evaluation_runs: int = 0  # batch runs (eval, ITBench) in the window, left out: they are tests, not incidents
 
 
 def _started(meta: dict) -> datetime | None:
@@ -84,6 +85,9 @@ def collect(runs_dir: Path, since: timedelta, *, now: datetime | None = None) ->
         meta = json.loads((run_dir / "meta.json").read_text())
         started = _started(meta)
         if started is None or started < now - since:
+            continue
+        if meta.get("batch"):
+            review.evaluation_runs += 1
             continue
         report = json.loads((run_dir / "report.json").read_text()) if (run_dir / "report.json").exists() else None
         run = {"run_id": run_dir.name, "title": meta.get("title", ""), "system": meta.get("system", ""),
@@ -134,13 +138,15 @@ def to_markdown(review: Review) -> str:
     feedback = Counter((r["feedback"] or {}).get("verdict", "none") for r in finished)
     shadow = sum(r["report_mode"] == "shadow" for r in runs)
     lines = [f"**Investigator review: last {_span(review.since)}** (to {review.until:%Y-%m-%d %H:%M} UTC)", ""]
+    skipped = (f"{review.evaluation_runs} evaluation batch runs in this window are not included." if review.evaluation_runs
+               else "")
     if not runs:
-        return "\n".join(lines + ["No runs in this window."]) + "\n"
+        return "\n".join(lines + ["No runs in this window.", *([skipped] if skipped else [])]) + "\n"
     lines += [f"**Runs:** {len(runs)} ({len(finished)} finished, {len(runs) - len(finished)} unfinished"
               f"{f', {shadow} in shadow mode' if shadow else ''})",
               "**Verdicts:** " + ", ".join(f"{k} {verdicts.get(k, 0)}" for k in ("conclusive", "inconclusive", "no_incident")),
               "**Human feedback:** " + ", ".join(f"{k} {feedback.get(k, 0)}" for k in ("correct", "partly", "wrong", "none")),
-              ""]
+              *([skipped] if skipped else []), ""]
     disputed = [r for r in finished if (r["feedback"] or {}).get("verdict") in ("wrong", "partly")]
     lines.append(f"**Marked wrong or partly right ({len(disputed)})**")
     for r in disputed:
