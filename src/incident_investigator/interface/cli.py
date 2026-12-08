@@ -41,8 +41,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command")
 
-    inv = sub.add_parser("investigate", help="Investigate one scenario and write a report under runs/.")
-    inv.add_argument("scenario", help="Scenario name under data/scenarios, or a path")
+    inv = sub.add_parser("investigate", help="Investigate one scenario (or, with --live, one alert) and write a "
+                                             "report under runs/.")
+    inv.add_argument("scenario", nargs="?", help="Scenario name under data/scenarios, or a path")
+    inv.add_argument("--live", action="store_true",
+                     help="Investigate --alert against the live sources configured in .env (docs/CONNECTORS.md)")
+    inv.add_argument("--alert", help="With --live: an incident JSON file, or an Alertmanager webhook payload")
     inv.add_argument("--system", choices=list(SYSTEMS), default="single-verified")
     inv.add_argument("--mode", choices=["live", "record", "replay"], help="Override LLM_MODE")
     inv.add_argument("--rounds", type=int, default=3, help="Round cap (multi-agent)")
@@ -106,8 +110,17 @@ async def _investigate(args) -> None:
 
     settings = _settings(args)
     caps = BudgetCaps(rounds=args.rounds, tool_calls=args.tool_calls)
-    result = await investigate(scenario_path(args.scenario), settings, system=args.system, caps=caps,
-                               runner=runner_for(args.system))
+    if args.live:
+        from incident_investigator.sdk import Investigator
+
+        if not args.alert or args.scenario:
+            raise SystemExit("--live investigates an alert: pass --alert FILE and no scenario.")
+        result = await Investigator(settings=settings, system=args.system, caps=caps).run(Path(args.alert))
+    elif not args.scenario or args.alert:
+        raise SystemExit("Pass a scenario, or --live --alert FILE.")
+    else:
+        result = await investigate(scenario_path(args.scenario), settings, system=args.system, caps=caps,
+                                   runner=runner_for(args.system))
     r, usage = result.report, result.ctx.state.usage
     print(f"{r.incident_id}: {r.verdict.upper()}  ({result.run_dir})")
     if r.root_cause:
