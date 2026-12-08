@@ -20,7 +20,8 @@ class FeedbackIn(BaseModel):
     verdict: FeedbackVerdict
     # The cause as the human knows it. Only meaningful with "wrong" or "partly".
     actual_cause: ActualCause | None = None
-    by: str | None = Field(default=None, max_length=100)
+    # A name or an email for the record. Kept out of what the model sees; restricted so it cannot carry prose.
+    by: str | None = Field(default=None, max_length=64, pattern=r"^[\w .@+-]*$")
 
 
 class Learning(BaseModel):

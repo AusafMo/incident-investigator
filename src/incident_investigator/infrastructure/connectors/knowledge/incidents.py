@@ -51,8 +51,9 @@ class KnowledgeHistoryConnector(Connector):
             if not items and not lessons:
                 return None
             lines = [describe_investigation(d) for d in items]
-            lines += [f"lesson for {l['service']} (from {l['incident_id']}): {l['lesson']}" for l in lessons]
-            records = [{k: v for k, v in d.items() if not k.startswith("_")} for d in items + lessons]
+            lines += [f"unconfirmed lesson for {l['service']} (from an earlier run on {l['incident_id']}): {l['lesson']}"
+                      for l in lessons]
+            records = [{k: v for k, v in d.items() if not k.startswith("_") and k != "confirmed_by"} for d in items + lessons]
             return self.evidence(query=args, summary="\n".join(lines), records=records)
 
         return await self.run("similar_incidents", args, fetch)

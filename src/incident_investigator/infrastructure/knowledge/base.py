@@ -137,7 +137,7 @@ def _now() -> str:
 def describe_investigation(doc: dict[str, Any]) -> str:
     rc = doc.get("root_cause") or {}
     cause = rc.get("text") or "unknown"
-    tag = {"known_cause": "confirmed", "open": "unresolved", "historical": "postmortem",
+    tag = {"known_cause": "concluded by an earlier run, not checked by a human", "open": "unresolved", "historical": "postmortem",
            "human_confirmed": "confirmed by a human", "human_corrected": "corrected by a human",
            "disputed": "marked wrong by a human"}.get(doc.get("status"), "")
     return (f"{doc.get('incident_id')} ({str(doc.get('date', ''))[:10]}, {', '.join(doc.get('services', []))}, {tag}) "
