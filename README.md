@@ -48,6 +48,12 @@ What's inside:
 - **A pre-registered evaluation** on 30 held-out incidents, designed and reviewed by a second AI model (see [About the review](docs/EVAL_RESULTS.md))
   ([EVAL_RESULTS.md](docs/EVAL_RESULTS.md)).
 
+## Self-hosting
+
+`docker compose up -d` runs the console from the included `Dockerfile` and `compose.yaml`. Docker setup, optional
+access control (required before exposing it beyond localhost) and every setting:
+[docs/SELF_HOSTING.md](docs/SELF_HOSTING.md).
+
 ## Use
 
 ```bash
