@@ -137,6 +137,11 @@ async def test_conclusive_in_one_round(tmp_path):
     assert phases[:4] == ["hypothesize", "hypothesize", "execute", "score"] and phases[-1] == "done"
     slack = json.loads((result.run_dir / "slack.json").read_text())
     assert len(slack) == 3 and "Root cause found" in slack[-1]["text"]
+    # The critic approved only after the leader's key evidence was queried again and reproduced.
+    to_critic = [e.payload["intent"] for e in result.ctx.bus.events
+                 if e.type == EventType.A2A_MESSAGE and e.payload.get("to") == "critic"]
+    assert "every item reproduced" in to_critic[-1]["note"]
+    assert any(e.type == EventType.TOOL_CALLED and e.agent == "critic" for e in result.ctx.bus.events)
     for name in ("events.jsonl", "report.json", "report.md", "state.json", "meta.json"):
         assert (result.run_dir / name).exists()
 

@@ -11,7 +11,7 @@ owns phases, the task DAG, parallel dispatch, budgets, termination and recovery.
 import asyncio
 from typing import Any
 
-from incident_investigator.application import assessment
+from incident_investigator.application import assessment, recheck
 from incident_investigator.application.agents.runtime import AgentFailure, AgentRuntime
 from incident_investigator.application.intent import (
     Approve,
@@ -59,6 +59,7 @@ class Orchestrator:
         if self.resume_from is not None:
             raw = self.resume_from.get("challenge")
             self.challenge = Challenge.model_validate(raw) if raw else None
+            self.ctx.evidence_calls.update(self.resume_from.get("evidence_calls") or {})
             self.ctx.bus.emit(EventType.RUN_RESUMED, agent=ME, round=self.state.round + 1,
                               worker=self.resume_from.get("worker"), system=self.ctx.system,
                               caps=self.state.caps.model_dump())
@@ -217,7 +218,11 @@ class Orchestrator:
                                            round=self.state.round, ranked=ranked,
                                            untested_competitors=payload["untested"], note="computed ranking")
         task = self._task("critic", "review the ranking")
-        msg = msg.model_copy(update={"recipient": "critic", "task_id": task.id, "round": self.state.round})
+        # Re-run the queries behind the leader's strongest evidence first; the critic is given the outcome.
+        rc = await recheck.prepare(self.ctx, ranked[0])
+        note = f"{msg.note}. {rc.describe()}" if rc and msg.note else (rc.describe() if rc else msg.note)
+        msg = msg.model_copy(update={"recipient": "critic", "task_id": task.id, "round": self.state.round,
+                                     "note": note})
         verdict = await self._send(msg, task)
         if isinstance(verdict, Approve):
             self.state.critic_approved = verdict.target != "no_incident"
@@ -308,6 +313,7 @@ class Orchestrator:
         self.ctx.tick_wall()
         self.checkpoint({"state": self.state.snapshot(),
                          "challenge": self.challenge.model_dump(mode="json") if self.challenge else None,
+                         "evidence_calls": recheck.recorded_calls(self.ctx),
                          "events": self.ctx.bus.start_seq + len(self.ctx.bus.events)})
         self.ctx.bus.emit(EventType.CHECKPOINT_SAVED, agent=ME, next_round=self.state.round + 1)
 

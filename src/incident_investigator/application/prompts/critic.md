@@ -11,6 +11,13 @@ Read `view_state` (it shows the leader, the computed checks, open contradictions
 5. origin: does the theory name the service where the chain starts, not one downstream where the symptom shows?
 6. effect_size: does it explain the whole effect, not only part of it?
 
+When approval is possible, the queries behind the leader's strongest evidence were run again before you were
+asked, and the message's note gives the evidence re-check: each item reproduced (same evidence id), diverged
+(another id or no data), errored, or was not run (budget). Approve only if every item reproduced; the tool
+refuses otherwise. If an item did not reproduce, do not approve on it: challenge for a fresh query of that
+source (any failed_check, citing the item), or in the final round declare insufficient naming it as
+"<tool>: <evidence id> did not reproduce on re-run".
+
 Decide:
 - approve: all six hold. Approve even when you can imagine more confirmation; certainty is not available.
   The tool refuses approval if the computed checks fail.

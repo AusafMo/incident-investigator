@@ -70,6 +70,11 @@ class RunContext:
     tool_outcomes: list[tuple[str, str]] = field(default_factory=list)
     round_start_leader: tuple[str | None, float] = (None, 0.0)
     extension_used: bool = False
+    # Evidence re-check (application/recheck.py): the latest result per hypothesis, outcomes already known per
+    # evidence id, and evidence id -> recorded data-tool call restored from a checkpoint.
+    rechecks: dict[str, Any] = field(default_factory=dict)
+    recheck_memo: dict[str, Any] = field(default_factory=dict)
+    evidence_calls: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     @property
     def extension_available(self) -> bool:

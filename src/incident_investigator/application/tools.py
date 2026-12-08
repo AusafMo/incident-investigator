@@ -384,15 +384,19 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
         """Finish your task. Verify the leading hypothesis: approve it when the checks hold; challenge only on one
         failed check, with evidence and one test; conclude no_incident if nothing is broken; or declare the evidence
         insufficient (ends the investigation as inconclusive). Call once, last."""
+        from incident_investigator.application import recheck  # local: recheck imports this module
+
         common = dict(sender=agent, recipient="orchestrator", incident_id=st.incident.id, round=max(st.round, 1))
         final_round = st.round >= st.caps.rounds and not ctx.extension_available
+        # Key evidence that did not reproduce on re-run (or could not be re-run) leaves the verifier a way out.
+        recheck_failed = recheck.failed(ctx, target)
         if decision == "insufficient":
             if not missing:
                 raise GateError("List the missing evidence that would decide it.")
             check_missing(ctx, missing)
             computed = assessment.check(st).checks
-            if final_round and all(v for k, v in computed.items() if k != "critic_approved") and \
-                    (failed_check not in ("rival", "origin") or not evidence_ids):
+            if final_round and all(v for k, v in computed.items() if k != "critic_approved") and not recheck_failed \
+                    and (failed_check not in ("rival", "origin") or not evidence_ids):
                 raise GateError("The computed checks pass. Approve, or name a rival/origin failed_check with evidence.")
             msg = _validated(Refuse, performative="FAILURE", reason="evidence insufficient to conclude",
                              partial="; ".join(missing), **common)
@@ -408,7 +412,7 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
             if failed_check is None or not evidence_ids:
                 raise GateError("A challenge must name the failed check and cite the evidence showing it fails.")
             lg._check_evidence(evidence_ids, usable_only=False)
-            if gate_passes and failed_check not in ("rival", "origin"):
+            if gate_passes and failed_check not in ("rival", "origin") and not recheck_failed:
                 raise GateError("The computed checks pass. Approve, unless you can name a rival hypothesis or a "
                                 "different origin service that the evidence supports (failed_check rival/origin).")
             asked = {q.strip().lower() for q in ctx.challenge_questions}
@@ -434,6 +438,9 @@ def state_tools(ctx: RunContext, agent: str, allowed: set[str]) -> list[Callable
             failing = [k for k, v in checks.items() if not v]
             if failing:
                 raise GateError(f"Cannot approve: these checks fail: {', '.join(failing)}. Challenge instead.")
+            if (blocked := recheck.approval_block(ctx, target)):
+                raise GateError(f"Cannot approve: {blocked} Challenge for a fresh query of that source, or declare "
+                                f"the evidence insufficient naming it.")
             msg = _validated(Approve, target=target, checks=checks, **common)
         else:
             if ask is None:

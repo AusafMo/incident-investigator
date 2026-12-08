@@ -15,7 +15,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from incident_investigator.application import assessment
+from incident_investigator.application import assessment, recheck
 from incident_investigator.application.agents.runtime import AgentRuntime, ClientFactory
 from incident_investigator.application.baseline import run_investigator
 from incident_investigator.application.intent import (
@@ -86,16 +86,26 @@ def collaboration_tools(ctx: RunContext, runtime: AgentRuntime, *, delegation: b
         verifications += 1
         st.round = st.usage.rounds = verifications  # the verifier sees "round N of 3" and must decide in the last
         t = task("critic", "verify the leader")
+        # Re-run the queries behind the leader's strongest evidence first; the verifier is given the outcome.
+        rc = await recheck.prepare(ctx, ranked[0])
+        note = "investigator's ranking" + (f". {rc.describe()}" if rc else "")
         msg = ProposeHypotheses(sender=NAME, recipient="critic", incident_id=st.incident.id, round=st.round,
-                                ranked=ranked, untested_competitors=payload["untested"], note="investigator's ranking",
+                                ranked=ranked, untested_competitors=payload["untested"], note=note,
                                 leader=ranked[0], task_id=t.id)
         verdict, _ = await runtime.ask(msg, t.id)
         st.tasks.update(t.id, TaskStatus.DONE if verdict is not None else TaskStatus.FAILED)
+        reply = _verdict_text(verdict)
+        if rc is not None and not rc.passed:
+            reply += (f"\n{rc.describe()} Label the fresh evidence its re-run returned (if any) in place of the item "
+                      f"that did not reproduce, or report inconclusive naming it.")
+        return reply
+
+    def _verdict_text(verdict) -> str:
         if isinstance(verdict, Approve) and verdict.target == "no_incident":
             return f"Verifier: nothing is broken ({verdict.checks.get('reason', '')}). Report verdict no_incident."
         if isinstance(verdict, Approve):
             st.critic_approved = True
-            return f"Verifier APPROVED {verdict.target}. Report verdict conclusive."
+            return f"Verifier APPROVED {verdict.target} (its key evidence reproduced on re-run). Report verdict conclusive."
         if isinstance(verdict, Challenge):
             return (f"Verifier CHALLENGED {verdict.target}: {verdict.gap}\nTest: {verdict.question}\n"
                     f"Refutes if: {verdict.refutes_if}\nRun that test (or delegate it to {verdict.recipient}), "
