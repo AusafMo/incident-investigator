@@ -12,8 +12,7 @@ import asyncio
 from typing import Any
 
 from incident_investigator.application import assessment, recheck
-from incident_investigator.application.a2a_runtime import A2ARuntime
-from incident_investigator.application.agents.runtime import AgentFailure
+from incident_investigator.application.agents.runtime import AgentFailure, ClientFactory
 from incident_investigator.application.intent import (
     Approve,
     Budget,
@@ -33,6 +32,8 @@ from incident_investigator.domain.incident import Mode
 from incident_investigator.domain.ledger import ResolutionStatus
 from incident_investigator.domain.report import Report
 from incident_investigator.infrastructure.connectors.notify.slack import SlackNotifier
+from incident_investigator.experiments.runtime import A2ARuntime
+from incident_investigator.infrastructure.llm.client import request_options
 
 ME = "orchestrator"
 # A planned request never gets fewer data queries than this: a survey plus one zoom-in needs about four.
@@ -364,3 +365,12 @@ def _short(submission: Any) -> str:
     if isinstance(submission, dict):
         return str(submission.get("verdict", ""))
     return str(submission)[:200]
+
+
+async def run_multi_agent(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
+    runtime = A2ARuntime(ctx, client_factory, default_options=request_options(ctx.settings))
+    try:
+        return await Orchestrator(ctx, runtime, slack=slack, checkpoint=ctx.checkpoint,
+                                  resume_from=ctx.resume_from).run()
+    finally:
+        await runtime.aclose()

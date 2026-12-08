@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from incident_investigator.application.agents.roster import ROLES, instructions, prompt, render
+from incident_investigator.experiments.roster import ROLES, instructions, prompt, render
 from incident_investigator.application.baseline import _instructions
 from incident_investigator.application.tools import DATA_TOOLS, check_missing, data_tools
 from incident_investigator.domain.ledger import GateError

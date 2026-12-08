@@ -1,4 +1,4 @@
-"""Composition root for one investigation: world, data plane, agents, Slack, run log, orchestrator."""
+"""Composition root for one investigation: world or live sources, data plane, agents, Slack, run log."""
 
 import contextlib
 from collections.abc import Callable
@@ -7,12 +7,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from incident_investigator.application.a2a_runtime import A2ARuntime
 from incident_investigator.application.agents.runtime import ClientFactory
 from incident_investigator.application.feedback import check_writable_kb
-from incident_investigator.application.orchestrator import Orchestrator
 from incident_investigator.application.render import to_markdown
 from incident_investigator.application.run_context import EventBus, RunContext
+from incident_investigator.application.systems import runner_for
 from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.domain.graph import InvestigationState
@@ -25,7 +24,7 @@ from incident_investigator.infrastructure.connectors.registry import build_data_
 from incident_investigator.infrastructure.delivery import report_route
 from incident_investigator.infrastructure.knowledge.base import KnowledgeBase
 from incident_investigator.infrastructure.knowledge.store import JsonStore
-from incident_investigator.infrastructure.llm.client import build_chat_client, request_options
+from incident_investigator.infrastructure.llm.client import build_chat_client
 from incident_investigator.infrastructure.run_store import RunStore
 from incident_investigator.simulation.local_server import serve_locally
 from incident_investigator.simulation.upstreams import asgi_transports, build_upstreams, repo_map
@@ -43,7 +42,7 @@ def controls() -> dict:
     return {"git_sha": git("rev-parse", "HEAD"), "git_dirty": bool(git("status", "--porcelain", "--untracked-files=no"))}
 
 
-# Bound to a run context; returns the report. The multi-agent system and the baseline both fit.
+# Bound to a run context; returns the report. Every system's runner fits (application.systems.runner_for).
 SystemRunner = Callable[[RunContext, ClientFactory, SlackNotifier | None], Any]
 
 
@@ -62,21 +61,12 @@ def default_client_factory(settings: Settings) -> ClientFactory:
     return make
 
 
-async def run_multi_agent(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
-    runtime = A2ARuntime(ctx, client_factory, default_options=request_options(ctx.settings))
-    try:
-        return await Orchestrator(ctx, runtime, slack=slack, checkpoint=ctx.checkpoint,
-                                  resume_from=ctx.resume_from).run()
-    finally:
-        await runtime.aclose()
-
-
 async def investigate(
     scenario_dir: Path,
     settings: Settings,
     *,
-    system: str = "multi-agent",
-    runner: SystemRunner = run_multi_agent,
+    system: str = "single-verified",
+    runner: SystemRunner | None = None,
     client_factory: ClientFactory | None = None,
     caps: BudgetCaps | None = None,
     run_id: str | None = None,
@@ -87,6 +77,7 @@ async def investigate(
     worker: str | None = None,
     meta_extra: dict | None = None,
 ) -> RunResult:
+    runner = runner or runner_for(system)
     world = World.load(scenario_dir)
     if settings.kb_dir is not None and knowledge == "auto":
         check_writable_kb(settings.kb_dir, settings)  # never seed or write a KB inside data/ or a run's seeded copy
@@ -175,8 +166,8 @@ async def investigate_live(
     incident: Incident,
     settings: Settings,
     *,
-    system: str = "multi-agent",
-    runner: SystemRunner = run_multi_agent,
+    system: str = "single-verified",
+    runner: SystemRunner | None = None,
     client_factory: ClientFactory | None = None,
     caps: BudgetCaps | None = None,
     run_id: str | None = None,
@@ -189,6 +180,7 @@ async def investigate_live(
     and each credential checked for write power before its tools are offered (docs/CONNECTORS.md)."""
     from incident_investigator.infrastructure.connectors.credentials import enforce_read_only
 
+    runner = runner or runner_for(system)
     catalog = catalog if catalog is not None else load_catalog(settings)
     run_id = run_id or f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{incident.id}-{system}"
     store_out = RunStore(settings.runs_dir, run_id)

@@ -15,7 +15,6 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from incident_investigator.application.a2a_runtime import A2ARuntime
 from incident_investigator.application.agents.runtime import AgentRuntime, ClientFactory
 from incident_investigator.application.baseline import run_investigator
 from incident_investigator.application.intent import Budget, Inform, RequestEvidence
@@ -24,6 +23,7 @@ from incident_investigator.application.verification import MAX_VERIFICATIONS, ve
 from incident_investigator.domain.graph import Task, TaskStatus
 from incident_investigator.domain.ledger import GateError
 from incident_investigator.domain.report import Report
+from incident_investigator.experiments.runtime import A2ARuntime
 from incident_investigator.infrastructure.connectors.notify.slack import SlackNotifier
 from incident_investigator.infrastructure.llm.client import request_options
 

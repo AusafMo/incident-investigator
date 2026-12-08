@@ -41,7 +41,7 @@ def test_review_route_prefers_the_review_channel():
 
 async def test_shadow_run_posts_only_to_the_review_channel(tmp_path):
     s = offline_settings(tmp_path).model_copy(update={"report_mode": "shadow"})
-    result = await investigate(write_world(tmp_path / "w"), s, client_factory=factory(multi_routes()),
+    result = await investigate(write_world(tmp_path / "w"), s, system="multi-agent", client_factory=factory(multi_routes()),
                                connector_timeout=0.05, knowledge="ephemeral")
     messages = json.loads((result.run_dir / "slack.json").read_text())
     assert messages and {m["channel"] for m in messages} == {SYNTHETIC_REVIEW}

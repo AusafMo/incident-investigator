@@ -2,7 +2,7 @@
 
 import pytest
 
-from incident_investigator.application.hybrid import MAX_VERIFICATIONS, collaboration_tools
+from incident_investigator.experiments.hybrid import MAX_VERIFICATIONS, collaboration_tools
 from incident_investigator.application.intent import Approve, Challenge, Inform, Refuse
 from incident_investigator.domain.ledger import GateError
 from tests.application.test_verifier import ctx_with_strong_leader

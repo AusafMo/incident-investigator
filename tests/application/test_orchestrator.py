@@ -126,7 +126,7 @@ def multi_routes(critic=APPROVE, observe=OBSERVE, change=CHANGE, reporter=REPORT
 
 async def test_conclusive_in_one_round(tmp_path):
     settings = offline_settings(tmp_path)
-    result = await investigate(write_world(tmp_path / "w"), settings, client_factory=factory(multi_routes()),
+    result = await investigate(write_world(tmp_path / "w"), settings, system="multi-agent", client_factory=factory(multi_routes()),
                                connector_timeout=0.05)
     r = result.report
     assert r.verdict == Verdict.CONCLUSIVE
@@ -147,7 +147,7 @@ async def test_conclusive_in_one_round(tmp_path):
 
 
 async def test_parallel_dispatch_overlaps(tmp_path):
-    result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path),
+    result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), system="multi-agent",
                                client_factory=factory(multi_routes()), connector_timeout=0.05)
     seq = [(e.type, e.agent) for e in result.ctx.bus.events]
     starts = [i for i, (t, a) in enumerate(seq) if t == EventType.AGENT_ACTIVATED and a in ("observability", "change")]
@@ -170,7 +170,7 @@ async def test_critic_challenge_drives_a_second_round(tmp_path):
         return PLAN(messages)
 
     routes = multi_routes(critic=critic, plan=plan)
-    result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), client_factory=factory(routes),
+    result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), system="multi-agent", client_factory=factory(routes),
                                connector_timeout=0.05)
     assert result.ctx.state.round == 2
     round_two = [p for p in plans if "Plan round 2" in p]
@@ -193,7 +193,7 @@ async def test_tool_failures_and_round_cap_give_an_honest_inconclusive(tmp_path)
     routes = multi_routes(critic=critic, observe=failing_observe, reporter=report)
     routes["reasoning"] = by_question({"initial hypotheses": PROPOSE, "label every piece": weak_label})
     world = write_world(tmp_path / "w", faults=[{"source": "metrics", "kind": "timeout"}])
-    result = await investigate(world, offline_settings(tmp_path), client_factory=factory(routes),
+    result = await investigate(world, offline_settings(tmp_path), system="multi-agent", client_factory=factory(routes),
                                caps=BudgetCaps(rounds=2), connector_timeout=0.05)
     r = result.report
     assert r.verdict == Verdict.INCONCLUSIVE and r.root_cause is None
@@ -207,7 +207,7 @@ async def test_crashing_agent_still_ends_in_a_report(tmp_path):
         raise RuntimeError("model unavailable")
 
     routes = multi_routes(change=crash)
-    result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), client_factory=factory(routes),
+    result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), system="multi-agent", client_factory=factory(routes),
                                caps=BudgetCaps(rounds=1), connector_timeout=0.05)
     assert result.report is not None
     assert any("change" in f["what"] for f in result.ctx.state.failures)
@@ -218,7 +218,7 @@ async def test_conclusive_claim_is_downgraded_when_checks_fail(tmp_path):
     # The reporter claims "conclusive" but the critic never approved: the builder enforces inconclusive.
     critic = challenge("Is it really the config?", ask="change")
     routes = multi_routes(critic=critic)
-    result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), client_factory=factory(routes),
+    result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), system="multi-agent", client_factory=factory(routes),
                                caps=BudgetCaps(rounds=1), connector_timeout=0.05)
     assert result.report.verdict == Verdict.INCONCLUSIVE
 
@@ -230,7 +230,7 @@ async def test_critic_can_conclude_no_incident(tmp_path):
     report = scripted(lambda m: call("submit_report", summary="Expected load; no action.", verdict="no_incident"))
     routes = multi_routes(critic=no_incident, reporter=report)
     routes["reasoning"] = by_question({"initial hypotheses": PROPOSE, "label every piece": weak})
-    result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), client_factory=factory(routes),
+    result = await investigate(write_world(tmp_path / "w"), offline_settings(tmp_path), system="multi-agent", client_factory=factory(routes),
                                connector_timeout=0.05)
     assert result.ctx.state.round == 1
     assert result.report.verdict == Verdict.NO_INCIDENT and result.report.termination_reason == "critic concluded no incident"

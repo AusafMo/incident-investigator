@@ -4,7 +4,7 @@ import asyncio
 
 from agent_framework import Agent
 
-from incident_investigator.application.a2a_host import build_agent_app, build_agent_card, connect_in_process, intent_message
+from incident_investigator.experiments.a2a_host import build_agent_app, build_agent_card, connect_in_process, intent_message
 from incident_investigator.application.intent import Budget, RequestEvidence
 from incident_investigator.infrastructure.llm.replay import RecordReplayMiddleware
 from incident_investigator.infrastructure.llm.scripted import ScriptedChatClient, call, last_tool_result, say

@@ -23,7 +23,7 @@ MARKER = "zzfeedbackmarker"
 
 async def finished_run(tmp_path, settings):
     """A real offline run (scripted agents) that names config_change on payments-api."""
-    result = await investigate(write_world(tmp_path / "w"), settings, client_factory=factory(multi_routes()),
+    result = await investigate(write_world(tmp_path / "w"), settings, system="multi-agent", client_factory=factory(multi_routes()),
                                connector_timeout=0.05, knowledge="ephemeral")
     return result.run_id
 
@@ -126,7 +126,7 @@ async def test_evaluation_runs_never_see_feedback_written_knowledge(tmp_path):
         "service": "payments-db", "category": "resource_exhaustion", "note": f"{MARKER} pool exhaustion"}}), settings)
     assert await JsonStore(tmp_path / "kb").find_one(INVESTIGATIONS, {"status": "human_corrected"})
 
-    result = await investigate(write_world(tmp_path / "w2"), settings, connector_timeout=0.05, knowledge="ephemeral",
+    result = await investigate(write_world(tmp_path / "w2"), settings, system="multi-agent", connector_timeout=0.05, knowledge="ephemeral",
                                client_factory=factory(multi_routes(reporter=REPORT_WITH_LESSON)))
     kb = result.ctx.data.history.kb
     assert kb.store.root.resolve() != (tmp_path / "kb").resolve() and kb.store.read_only
@@ -135,7 +135,7 @@ async def test_evaluation_runs_never_see_feedback_written_knowledge(tmp_path):
     assert not any(MARKER in json.dumps(d) for d in await kb.similar(f"{MARKER} pool exhaustion", service="payments-api"))
 
     # A normal (persistent) run, by contrast, does recall it.
-    live = await investigate(write_world(tmp_path / "w3"), settings, connector_timeout=0.05,
+    live = await investigate(write_world(tmp_path / "w3"), settings, system="multi-agent", connector_timeout=0.05,
                              client_factory=factory(multi_routes(reporter=REPORT_WITH_LESSON)))
     recalled = await live.ctx.data.history.kb.similar(f"{MARKER} pool exhaustion", service="payments-api")
     assert any(d.get("status") == "human_corrected" for d in recalled)
@@ -163,7 +163,7 @@ async def test_runs_refuse_a_knowledge_base_inside_evaluation_data(tmp_path):
     settings = offline_settings(tmp_path).model_copy(update={"kb_dir": guarded})
     try:
         with pytest.raises(ProtectedPathError):
-            await investigate(write_world(tmp_path / "w"), settings, client_factory=factory(multi_routes()),
+            await investigate(write_world(tmp_path / "w"), settings, system="multi-agent", client_factory=factory(multi_routes()),
                               connector_timeout=0.05)
         assert not guarded.exists() and not settings.runs_dir.exists()
     finally:

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from agent_framework import Content, Message
 
-from incident_investigator.application import fork
+from incident_investigator.experiments import fork
 from incident_investigator.application.recheck import RECHECK_QUERIES
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.domain.events import EventType

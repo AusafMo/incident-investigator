@@ -2,7 +2,7 @@
 
 import pytest
 
-from incident_investigator.application.a2a_runtime import A2ARuntime
+from incident_investigator.experiments.runtime import A2ARuntime
 from incident_investigator.application.agents.runtime import AgentFailure
 from incident_investigator.application.intent import Budget, Inform, RequestEvidence
 from incident_investigator.domain.budget import BudgetCaps

@@ -5,7 +5,7 @@ in-process runtime; retries, the nudge and the events are the same code.
 
 from agent_framework import Agent
 
-from incident_investigator.application.a2a_host import (
+from incident_investigator.experiments.a2a_host import (
     AgentEndpoint,
     build_agent_app,
     build_agent_card,
@@ -13,9 +13,10 @@ from incident_investigator.application.a2a_host import (
     intent_message,
     task_outcome,
 )
-from incident_investigator.application.agents.roster import ROLES, SUBMIT_TOOL, Role
+from incident_investigator.application.agents.roster import Role
 from incident_investigator.application.agents.runtime import AgentFailure, AgentRuntime, ClientFactory
 from incident_investigator.application.intent import Intent
+from incident_investigator.experiments.roster import ROLES, SUBMIT_TOOL
 
 __all__ = ["A2ARuntime", "AgentFailure", "ClientFactory"]
 

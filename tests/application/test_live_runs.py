@@ -23,7 +23,7 @@ SECRETS = {"llm_api_key": "sk-test-llm-key-0001", "grafana_mcp_token": "mcp-call
 
 async def test_simulated_run_through_the_mcp_fakes(tmp_path):
     settings = offline_settings(tmp_path).model_copy(update={"simulated_via_mcp": True})
-    result = await investigate(write_world(tmp_path / "w"), settings, client_factory=factory(multi_routes()),
+    result = await investigate(write_world(tmp_path / "w"), settings, system="multi-agent", client_factory=factory(multi_routes()),
                                connector_timeout=0.05)
     assert result.report.verdict == Verdict.CONCLUSIVE
     connectors = {e.payload.get("connector") for e in result.ctx.bus.events if e.type == "tool_called"}
@@ -62,7 +62,7 @@ async def test_live_run_uses_configured_sources_and_never_writes_secrets(tmp_pat
                    catalog=catalog)
         return plane
 
-    result = await investigate_live(world.incident, settings, client_factory=factory(multi_routes()),
+    result = await investigate_live(world.incident, settings, system="multi-agent", client_factory=factory(multi_routes()),
                                     catalog=catalog, plane_factory=plane_factory)
     assert result.report.verdict == Verdict.CONCLUSIVE
     plane = result.ctx.data

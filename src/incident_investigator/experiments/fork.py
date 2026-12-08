@@ -28,7 +28,7 @@ from agent_framework import Agent, ChatContext, ChatMiddleware, FunctionInvocati
 from incident_investigator.application import assessment
 from incident_investigator.application.agents.runtime import AgentRuntime, ClientFactory
 from incident_investigator.application.baseline import ROLE, _instructions, run_investigator
-from incident_investigator.application.hybrid import collaboration_tools
+from incident_investigator.experiments.hybrid import collaboration_tools
 from incident_investigator.application.middleware import ToolGuard, UsageTracker
 from incident_investigator.application.recheck import RECHECK_QUERIES
 from incident_investigator.application.run_context import RunContext, current_agent

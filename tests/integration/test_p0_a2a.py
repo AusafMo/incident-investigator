@@ -2,7 +2,7 @@
 
 from agent_framework import Agent
 
-from incident_investigator.application.a2a_host import (
+from incident_investigator.experiments.a2a_host import (
     build_agent_app,
     build_agent_card,
     connect_in_process,

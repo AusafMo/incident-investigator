@@ -56,7 +56,7 @@ REPORT_WITH_LESSON = scripted(lambda m: call(
 async def test_runs_write_back_and_later_runs_recall_them(tmp_path):
     settings = offline_settings(tmp_path).model_copy(update={"kb_dir": tmp_path / "kb"})
     routes = multi_routes(reporter=REPORT_WITH_LESSON)
-    result = await investigate(write_world(tmp_path / "w"), settings, client_factory=factory(routes),
+    result = await investigate(write_world(tmp_path / "w"), settings, system="multi-agent", client_factory=factory(routes),
                                connector_timeout=0.05)
     store = JsonStore(tmp_path / "kb")
     saved = await store.find_one(INVESTIGATIONS, {"_id": "INC-TEST"})
@@ -69,6 +69,6 @@ async def test_runs_write_back_and_later_runs_recall_them(tmp_path):
 
 async def test_evaluation_runs_never_write_to_the_knowledge_base(tmp_path):
     settings = offline_settings(tmp_path).model_copy(update={"kb_dir": tmp_path / "kb"})
-    await investigate(write_world(tmp_path / "w"), settings, client_factory=factory(multi_routes(reporter=REPORT_WITH_LESSON)),
+    await investigate(write_world(tmp_path / "w"), settings, system="multi-agent", client_factory=factory(multi_routes(reporter=REPORT_WITH_LESSON)),
                       connector_timeout=0.05, knowledge="ephemeral")
     assert not (tmp_path / "kb" / "investigations.json").exists()

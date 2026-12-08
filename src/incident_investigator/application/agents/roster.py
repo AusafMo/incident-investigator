@@ -1,4 +1,9 @@
-"""The agent roles: what each may query, which state tools it may use, and its instructions."""
+"""Agent roles: what each may query, which state tools it may use, and its instructions.
+
+The core systems build one role agent of their own, the verifier (critic). The single investigator's role is in
+baseline.py; the experimental multi-agent team's roles are in incident_investigator.experiments.roster. Every
+role's prompt is in application/prompts.
+"""
 
 import re
 from dataclasses import dataclass
@@ -8,8 +13,6 @@ OBSERVABILITY_DATA = frozenset({"observability/metrics", "observability/logs", "
                                 "knowledge/context", "external/web"})
 CHANGE_DATA = frozenset({"change/deploys", "change/config", "change/flags", "knowledge/context",
                          "knowledge/incidents", "work/issues", "infrastructure/kubernetes"})
-FINDINGS_TOOLS = frozenset({"view_state", "read_evidence", "record_fact", "record_assumption", "flag_contradiction",
-                            "add_open_question", "submit_findings"})
 
 
 @dataclass(frozen=True)
@@ -22,27 +25,12 @@ class Role:
     max_function_calls: int
 
 
-ROLES: dict[str, Role] = {r.name: r for r in (
-    Role("orchestrator", "Plans each round and writes the requests specialists work on.",
-         frozenset({"knowledge/context"}), frozenset({"view_state", "submit_plan"}), 8),
-    Role("observability", "Investigates logs, metrics and traces against baselines.",
-         OBSERVABILITY_DATA, FINDINGS_TOOLS, 24),
-    Role("change", "Examines deployments, config changes, feature flags and service dependencies.",
-         CHANGE_DATA, FINDINGS_TOOLS, 24),
-    Role("reconciler", "Works out why seemingly irreconcilable evidence disagrees.",
-         OBSERVABILITY_DATA | CHANGE_DATA,
-         frozenset({"view_state", "read_evidence", "record_fact", "flag_contradiction", "resolve_contradiction",
-                    "add_open_question",
-                    "submit_findings"}), 20),
-    Role("reasoning", "Develops and compares competing root-cause hypotheses.",
-         frozenset(), frozenset({"view_state", "read_evidence", "propose_hypothesis", "label_evidence", "set_hypothesis_status",
-                                 "record_inference", "record_assumption", "flag_contradiction", "submit_ranking"}), 30),
-    Role("critic", "Verifies the leading theory and decides whether the investigation may stop.",
-         frozenset(), frozenset({"view_state", "read_evidence", "add_open_question", "submit_verdict"}), 12),
-    Role("reporter", "Writes the final report and remediation recommendations.",
-         frozenset(), frozenset({"view_state", "read_evidence", "record_fact", "record_inference", "record_assumption",
-                                 "submit_report"}), 24),
-)}
+CRITIC = Role("critic", "Verifies the leading theory and decides whether the investigation may stop.",
+              frozenset(), frozenset({"view_state", "read_evidence", "add_open_question", "submit_verdict"}), 12)
+
+# The roles the core systems build, and the tool each must end its task with.
+CORE_ROLES: dict[str, Role] = {CRITIC.name: CRITIC}
+CORE_SUBMIT_TOOL = {"critic": "submit_verdict"}
 
 
 _CONDITIONAL = re.compile(r"\{\{if ([a-z_,]+)\}\}(.*?)\{\{end\}\}", re.DOTALL)
@@ -60,12 +48,3 @@ def prompt(name: str, unavailable: frozenset[str] = frozenset()) -> str:
 
 def instructions(role: str, unavailable: frozenset[str] = frozenset()) -> str:
     return prompt("_common", unavailable) + "\n" + prompt(role, unavailable)
-
-
-SUBMIT_TOOL = {"orchestrator": "submit_plan", "observability": "submit_findings", "change": "submit_findings",
-               "reconciler": "submit_findings", "reasoning": "submit_ranking", "critic": "submit_verdict",
-               "reporter": "submit_report"}
-
-# The roles the core systems build: the verifier only.
-CORE_ROLES: dict[str, Role] = {"critic": ROLES["critic"]}
-CORE_SUBMIT_TOOL = {"critic": SUBMIT_TOOL["critic"]}
