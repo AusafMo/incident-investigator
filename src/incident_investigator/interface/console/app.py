@@ -22,7 +22,6 @@ from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.infrastructure.run_store import list_runs, read_events
 from incident_investigator.interface.console import auth
-from incident_investigator.interface.console.feedback import make_router as make_feedback_router
 
 SCENARIOS = Path("data/scenarios")
 ITBENCH = Path("data/itbench")
@@ -121,7 +120,8 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
     tasks: dict[str, asyncio.Task] = {}
 
     app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
-    app.include_router(make_feedback_router(settings, DEMO_RUNS))  # GET/POST /api/runs/{id}/feedback
+    from incident_investigator.interface.console.feedback import make_router as feedback_router
+    app.include_router(feedback_router(settings, DEMO_RUNS))  # GET/POST /api/runs/{id}/feedback
 
     @app.get("/", response_class=HTMLResponse)
     async def index() -> str:
