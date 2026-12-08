@@ -177,7 +177,8 @@ def floors(rows: list[dict]) -> tuple[dict, list[str]]:
             entities = json.loads((OUT / "answers" / f"{sc}.entities.json").read_text())
             category, _ = fault_category((OUT / "answers" / f"{sc}.yaml").read_text())
             return "flagd" in entities and "feature_flag" in CATEGORY_MAP.get(category, set())
-        result = {"name the first alerting service": sum(bool(r.get("alert_service_floor")) for r in by_sc.values()) / n,
+        floor = {r["scenario"]: bool(r["alert_service_floor"]) for r in rows if "alert_service_floor" in r}  # not crashes
+        result = {"name the first alerting service": sum(floor.get(sc, False) for sc in by_sc) / n,
                   "always 'flagd, feature_flag, conclusive'": sum(flagd(sc) for sc in by_sc) / n}
     else:
         verdicts = [r["expected_verdict"] for r in by_sc.values()]
@@ -189,7 +190,16 @@ def floors(rows: list[dict]) -> tuple[dict, list[str]]:
 
 
 def default_rule(fresh: dict, itb: dict) -> tuple[bool, list[str]]:
-    """EVAL_PROTOCOL_R3 §1: fork-checkpoint replaces single-verified only if every condition holds."""
+    """EVAL_PROTOCOL_R3 §1: fork-checkpoint replaces single-verified only if every condition holds. A missing input
+    keeps the default."""
+    try:
+        return _default_rule(fresh, itb)
+    except (KeyError, TypeError, IndexError) as exc:
+        return False, ["# Default-change rule (EVAL_PROTOCOL_R3 §1)", "", f"- FAIL: input missing ({exc!r})", "",
+                       "**Decision: keep single-verified.**"]
+
+
+def _default_rule(fresh: dict, itb: dict) -> tuple[bool, list[str]]:
     cv = fresh["metrics"]["score_strict"][f"{C} - {V}"]
     conclusive = fresh["subsets"][f"conclusive truths: {C} - {V}"]["estimate"]
     itb_new = itb["subsets"][f"new ITBench scenarios: {C} - {V}"]["estimate"]

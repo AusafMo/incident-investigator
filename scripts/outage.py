@@ -15,9 +15,15 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from incident_investigator.application.tools import DATA_TOOLS
+
+# Model-client errors only. Not bare TimeoutError (the runtime's own per-task limit) and not httpx connection errors
+# (the simulated sources and ITBench logs mention those); "Error code: NNN" is how a status error reads once
+# only its message survives.
 PROVIDER = re.compile(r"\b(APIError|APIConnectionError|APITimeoutError|APIStatusError|RateLimitError|"
-                      r"InternalServerError|ServiceResponseException|ServiceInvalidResponseError|"
-                      r"ChatClientException|ReadTimeout|ConnectTimeout|ConnectError|RemoteProtocolError|TimeoutError)\b")
+                      r"InternalServerError|BadRequestError|AuthenticationError|PermissionDeniedError|"
+                      r"ServiceResponseException|ServiceInvalidResponseError|ChatClientException)\b|"
+                      r"Error code: (?:429|5\d\d)\b")
 VOID_SHARE = 0.05
 
 
@@ -28,12 +34,17 @@ def hit(run_dir: Path, row: dict) -> str | None:
     if (events := run_dir / "events.jsonl").exists():
         for line in events.read_text().splitlines():
             if '"agent_failed"' in line:
-                texts.append(json.loads(line).get("error", "") or json.dumps(json.loads(line)))
+                event = json.loads(line)
+                if event.get("type") == "agent_failed":
+                    error = (event.get("payload") or {}).get("error", "")
+                    if not error.startswith("ended without"):  # the nudge quotes the model's own text
+                        texts.append(error)
     if (state := run_dir / "state.json").exists():
-        texts += [f.get("error", "") for f in json.loads(state.read_text()).get("failures", [])]
+        texts += [f.get("error", "") for f in json.loads(state.read_text()).get("failures", [])
+                  if f.get("what") not in DATA_TOOLS]  # a source's own failure is not the provider's
     for text in texts:
         if m := PROVIDER.search(text or ""):
-            return m.group(1)
+            return m.group(0)
     return None
 
 

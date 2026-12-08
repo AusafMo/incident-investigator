@@ -2,6 +2,8 @@
 
     uv run python scripts/freeze_r3.py            # freeze: tag, wait for the beacon, generate, validate, record
     uv run python scripts/freeze_r3.py --dry-run  # everything except the tag, with a stand-in beacon value
+    uv run python scripts/freeze_r3.py --verify   # before launch: regenerate the worlds from the recorded seeds and
+                                                  # check every world and answer sheet against the manifest
 
 Steps, in order; it stops on the first failure:
     1. the working tree is clean, the protocol says `Status: FROZEN` and names a drand quicknet round that has not
@@ -90,11 +92,43 @@ def generate(prefix: str, seed: str) -> tuple[str, list[str]]:
     sys.exit(f"{prefix}: ten validation failures; stop and amend the protocol")
 
 
+def manifest_lines() -> list[str]:
+    truth = ROOT / "data" / "ground_truth"
+    sheets = [truth / f"{sid}.json" for p in ("hy", "hz", "hx") for sid in ids(p)]
+    answers = ROOT / "data" / "itbench" / "answers"
+    sheets += [answers / f"itb-{n:03d}.{ext}" for n in ITB for ext in ("yaml", "entities.json")]
+    lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sheets]
+    worlds = ROOT / "data" / "scenarios"
+    return lines + [f"{tree_hash(worlds / sid)}  {sid}/" for p in ("hy", "hz", "hx") for sid in ids(p)]
+
+
+def verify(text: str) -> None:
+    """Regenerate hy and hz from the seeds the record says were used, then compare everything with the manifest."""
+    for prefix in ("hy", "hz"):
+        m = re.search(rf"^- {prefix} generated with seed `([0-9a-f]{{40}})`", text, re.M)
+        if not m:
+            sys.exit(f"no recorded seed for {prefix}: freeze first")
+        run("uv", "run", "python", "scripts/scenarios/heldout.py", "--seed", m.group(1), "--prefix", prefix)
+    hx = ROOT / "data" / "scenarios" / "hx-01"
+    if not hx.exists():
+        sys.exit("hx worlds missing: generate them with the round-1 seed (EVAL_PROTOCOL.md) or copy them in")
+    manifest = (ROOT / "data" / "ground_truth" / "MANIFEST.sha256").read_text().splitlines()
+    got = manifest_lines()
+    bad = sorted(set(manifest) ^ set(got))
+    if bad:
+        sys.exit("manifest mismatch:\n  " + "\n  ".join(bad[:20]))
+    print(f"worlds and answer sheets match the manifest ({len(got)} entries)")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dry-run", action="store_true", help="No tag, a stand-in beacon value; nothing is recorded")
+    parser.add_argument("--verify", action="store_true", help="Check the run location against the manifest")
     args = parser.parse_args()
     text = PROTOCOL.read_text()
+    if args.verify:
+        verify(text)
+        return
     m = re.search(r"drand quicknet round `(\d+)`", text)
     if not m:
         sys.exit("the protocol must name the drand quicknet round")
@@ -130,17 +164,11 @@ def main() -> None:
     seed_hy, log_hy = generate("hy", s1)
     seed_hz, log_hz = generate("hz", s2)
 
-    truth = ROOT / "data" / "ground_truth"
-    sheets = [truth / f"{sid}.json" for p in ("hy", "hz", "hx") for sid in ids(p)]
-    answers = ROOT / "data" / "itbench" / "answers"
-    sheets += [answers / f"itb-{n:03d}.{ext}" for n in ITB for ext in ("yaml", "entities.json")]
-    lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sheets]
-    worlds = ROOT / "data" / "scenarios"
-    lines += [f"{tree_hash(worlds / sid)}  {sid}/" for p in ("hy", "hz", "hx") for sid in ids(p)]
+    lines = manifest_lines()
     if args.dry_run:
         print(f"dry run: S1 {s1}, S2 {s2}; {len(lines)} manifest lines; nothing recorded")
         return
-    manifest = truth / "MANIFEST.sha256"
+    manifest = ROOT / "data" / "ground_truth" / "MANIFEST.sha256"
     manifest.write_text("\n".join(lines) + "\n")
     digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
 
@@ -154,16 +182,20 @@ def main() -> None:
     commands.append(f"{ENV} uv run investigator eval --batch r3-hx-1 --scenarios {','.join(ids('hx'))} {hx_common}")
     block = (
         "Run at the commit that records this freeze (`git diff --stat eval-r3-code HEAD` lists only this protocol and\n"
-        "the manifest), from a worktree whose `.env` holds only `LLM_BASE_URL` and `LLM_API_KEY`. After each batch,\n"
-        "`uv run python scripts/outage.py <batch dir>`; a void batch is renamed `<batch>-void` and re-run with the same\n"
-        "line under the batch name `<batch>b`.\n\n```bash\n" + "\n".join(commands) + "\n```\n\nAnalysis:\n\n```bash\n"
+        "the manifest), from a worktree whose `.env` holds only `LLM_BASE_URL` and `LLM_API_KEY`, after\n"
+        "`uv run python scripts/freeze_r3.py --verify` passes there. After each batch,\n"
+        "`uv run python scripts/outage.py <batch dir>`. A void batch is renamed `<batch>-void` and re-run with the same\n"
+        "line under the batch name `<batch>b` (a second void: `<batch>c`, and so on; every void is kept and reported).\n"
+        "The analysis takes, for each repeat, the last non-void batch of that repeat.\n\n"
+        "```bash\n" + "\n".join(commands) + "\n```\n\nAnalysis (with `b`/`c` names substituted for any void batch):\n\n```bash\n"
         "uv run python scripts/analyze_final.py docs/eval/r3-fresh-{1,2,3} --round 3 --out docs/eval/r3-fresh-analysis.md\n"
         "uv run python scripts/analyze_final.py docs/itbench/r3-itb-{1,2,3} --round 3 --out docs/itbench/r3-itb-analysis.md\n"
         "uv run python scripts/analyze_final.py docs/eval/r3-hx-1 --round 3 --out docs/eval/r3-hx-analysis.md\n"
         "uv run python scripts/analyze_final.py --default-rule docs/eval/r3-fresh-analysis.json "
         "docs/itbench/r3-itb-analysis.json\n```\n")
     record = (f"- Beacon: drand quicknet round `{round_}`, randomness `{randomness}`\n"
-              f"- `eval-r3-code` = `{head}`\n- S1 = `{seed_hy}`\n- S2 = `{seed_hz}`\n"
+              f"- `eval-r3-code` = `{head}`\n- S1 = `{s1}` (also the shuffle seed)\n- S2 = `{s2}`\n"
+              f"- hy generated with seed `{seed_hy}`\n- hz generated with seed `{seed_hz}`\n"
               f"- Answer-sheet and world manifest: `{digest}` ({len(lines)} entries)\n"
               f"- Generation attempts:\n" + "".join(f"  - {line}\n" for line in log_hy + log_hz))
     for old, new in (("<!-- freeze record -->", record), ("To be written at freeze.", block)):
@@ -171,7 +203,7 @@ def main() -> None:
             sys.exit(f"placeholder missing from the protocol: {old}")
         text = text.replace(old, new)
     PROTOCOL.write_text(text)
-    print(f"frozen {head[:12]}; S1 {seed_hy[:12]}; S2 {seed_hz[:12]}; manifest {digest[:12]}")
+    print(f"frozen {head[:12]}; S1 {s1[:12]}; S2 {s2[:12]}; manifest {digest[:12]}")
     print("next: review the diff, commit the manifest and protocol, then launch")
 
 

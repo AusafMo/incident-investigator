@@ -47,6 +47,8 @@ def unsealed(settings: Settings) -> list[str]:
         problems.append("web search is enabled (a web search key is set)")
     if report_route(settings).token is not None or settings.slack_bot_token or settings.slack_channel_id:
         problems.append("a Slack bot token or channel is set (reports could reach a real channel)")
+    if settings.simulated_via_mcp:
+        problems.append("SIMULATED_VIA_MCP is on (round 3 runs the native connectors)")
     if settings.kb_dir is not None:
         problems.append("KB_DIR is set")
     if settings.llm_mode != "record":

@@ -94,8 +94,8 @@ class AgentRuntime:
         agent = self.agents[name]
         try:
             response = await agent.run(message, session=agent.create_session())
-        except Exception as exc:  # as the A2A executor does: the task fails with the error's text
-            return FAILED, str(exc), ""
+        except Exception as exc:  # as the A2A executor does: the task fails with the error's text (and its type)
+            return FAILED, f"{type(exc).__name__}: {exc}", ""
         return COMPLETED, "", response.text
 
     async def ask(self, intent: Intent, task_id: str) -> tuple[Any, str]:

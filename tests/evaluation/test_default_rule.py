@@ -23,3 +23,10 @@ def test_all_conditions_met_changes_the_default():
 def test_each_condition_alone_keeps_single_verified():
     for kw in ({"est": 0.04}, {"lo": 0.0}, {"conclusive": -0.06}, {"itb": -0.06}, {"tokens": 1.16}):
         assert not af.default_rule(*results(**kw))[0], kw
+
+
+def test_missing_input_keeps_single_verified():
+    fresh, itb = results()
+    del itb["subsets"][f"new ITBench scenarios: {C} - {V}"]
+    ok, lines = af.default_rule(fresh, itb)
+    assert not ok and "keep single-verified" in lines[-1]

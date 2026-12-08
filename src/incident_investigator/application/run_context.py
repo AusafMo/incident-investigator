@@ -75,6 +75,9 @@ class RunContext:
     rechecks: dict[str, Any] = field(default_factory=dict)
     recheck_memo: dict[str, Any] = field(default_factory=dict)
     evidence_calls: dict[str, dict[str, Any]] = field(default_factory=dict)
+    # Data queries admitted but not finished yet. Budget checks count them, so parallel calls near the cap cannot
+    # all pass on the same count (and spend the critic's reserved re-check queries).
+    queries_in_flight: int = 0
 
     @property
     def extension_available(self) -> bool:

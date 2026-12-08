@@ -55,13 +55,15 @@ class ToolGuard(FunctionMiddleware):
         task = self.ctx.task_for(self.agent)
         self.all_calls[task] += 1
         token = current_agent.set(self.agent)
+        admitted = False
         try:
             if name in DATA_TOOLS:
                 self.ctx.tick_wall()
-                spent = self.ctx.state.usage.exceeded(self.ctx.state.caps)
+                caps = self.ctx.state.caps
+                used = self.ctx.state.usage.tool_calls + self.ctx.queries_in_flight
+                spent = self.ctx.state.usage.exceeded(caps) or ("tool_calls" if used >= caps.tool_calls else None)
                 over_task = self.task_calls[task] >= self.task_budget.get(task, 10**6)
-                reserved = (not spent and self.reserve
-                            and self.ctx.state.usage.tool_calls >= self.ctx.state.caps.tool_calls - self.reserve)
+                reserved = not spent and self.reserve and used >= caps.tool_calls - self.reserve
                 if spent or over_task or reserved:
                     why = (f"run budget exhausted ({spent})" if spent else
                            "the last queries are reserved for the critic's re-check" if reserved else
@@ -71,7 +73,9 @@ class ToolGuard(FunctionMiddleware):
                 self.task_calls[task] += 1
                 # Taken before the call runs: parallel calls finish in any order, and a count read afterwards would
                 # make the transcript (and so recorded runs) depend on that order.
-                run_left = self.ctx.state.caps.tool_calls - self.ctx.state.usage.tool_calls - 1 - self.reserve
+                run_left = caps.tool_calls - used - 1 - self.reserve
+                self.ctx.queries_in_flight += 1
+                admitted = True
             try:
                 await call_next()
                 if name in DATA_TOOLS and context.result is not None:
@@ -93,6 +97,8 @@ class ToolGuard(FunctionMiddleware):
                     return
                 raise
         finally:
+            if admitted:
+                self.ctx.queries_in_flight -= 1
             current_agent.reset(token)
 
 

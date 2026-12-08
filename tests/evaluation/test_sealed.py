@@ -27,3 +27,7 @@ def test_one_repeat_per_batch_keeps_its_own_shuffle():
     full = ordered(jobs, "seed")
     alone = ordered([j for j in jobs if j[2] == 2], "seed")
     assert alone == [j for j in full if j[2] == 2]
+
+
+def test_mcp_simulation_is_refused():
+    assert any("SIMULATED_VIA_MCP" in p for p in unsealed(sealed_settings(simulated_via_mcp=True)))
