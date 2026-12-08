@@ -61,7 +61,8 @@ def sha(text: str) -> str:
 
 def beacon(round_: int, relay: str) -> str | None:
     try:
-        with urllib.request.urlopen(f"{relay}/{CHAIN}/public/{round_}", timeout=15) as r:
+        request = urllib.request.Request(f"{relay}/{CHAIN}/public/{round_}", headers={"User-Agent": "freeze-r3"})
+        with urllib.request.urlopen(request, timeout=15) as r:  # cloudflare refuses urllib's default agent
             data = json.load(r)
         return data["randomness"] if data.get("round") == round_ else None
     except Exception:

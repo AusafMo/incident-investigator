@@ -212,7 +212,8 @@ recall identical for all 6. H, M and F are not claimed to replay (row 16).
 
 - **A1. Beacon read (freeze tooling only, before any world was generated).** `freeze_r3.py` tagged
   `eval-r3-code` = 8cfb8f4, waited for round 34655776, and stopped because one of its two relays
-  (drand.cloudflare.com) did not answer while the other (api.drand.sh) returned the round. The tag can be created
+  (drand.cloudflare.com) refused the request (HTTP 403 to Python's default user agent; curl was served) while the
+  other (api.drand.sh) returned the round. The script now sends a generic user agent. The tag can be created
   only once, so a `--resume` mode was added: it uses the existing tag and requires four relays (api, api2, api3 and
   cloudflare) to return the same value; all four did. No world had been generated and the seed rule is unchanged.
   The run code is unchanged: `git diff --stat eval-r3-code HEAD` lists only this protocol, the manifest and
