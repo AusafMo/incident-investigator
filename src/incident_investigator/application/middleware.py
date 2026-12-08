@@ -20,6 +20,15 @@ from incident_investigator.domain.ledger import GateError
 GATE_RETRIES = 2
 
 
+def result_text(result) -> str:
+    """A tool result as text. MAF hands function middleware a list of contents; tests may hand a plain string."""
+    if isinstance(result, str):
+        return result
+    if isinstance(result, list):
+        return "".join(getattr(c, "text", None) or "" for c in result)
+    return "" if result is None else str(result)
+
+
 class ToolGuard(FunctionMiddleware):
     """Per-agent guard around every tool call.
 
@@ -62,12 +71,12 @@ class ToolGuard(FunctionMiddleware):
                 self.task_calls[task] += 1
             try:
                 await call_next()
-                if name in DATA_TOOLS and isinstance(context.result, str):
+                if name in DATA_TOOLS and context.result is not None:
                     run_left = self.ctx.state.caps.tool_calls - self.ctx.state.usage.tool_calls - self.reserve
-                    context.result += f"\n({max(run_left, 0)} data queries left in this run.)"
+                    context.result = result_text(context.result) + f"\n({max(run_left, 0)} data queries left in this run.)"
                 left = self.max_calls - self.all_calls[task]
-                if self.submit_tool and name != self.submit_tool and left <= 3 and isinstance(context.result, str):
-                    context.result += (f"\n(Note: {max(left, 0)} tool calls left in this task. "
+                if self.submit_tool and name != self.submit_tool and left <= 3 and context.result is not None:
+                    context.result = result_text(context.result) + (f"\n(Note: {max(left, 0)} tool calls left in this task. "
                                        f"Finish now with {self.submit_tool}.)")
             except GateError as exc:
                 self.refusals[(task, name)] += 1
