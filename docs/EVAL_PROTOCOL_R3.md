@@ -83,7 +83,8 @@ difference is near zero. "Helps" needs an estimate ≥ δ = 0.15, so a true diff
 ±0.066 / ±0.087 from the lenient-score SD that round 1 had already retracted, A7.3.)
 
 **Identical for every arm:** model `deepseek-v4-1-flash-261017` and endpoint, `LLM_THINKING=enabled`,
-`LLM_REASONING_EFFORT=high`, caps (3 rounds, 60 data queries, 4M tokens, 3000 s), ephemeral read-only knowledge base,
+`LLM_REASONING_EFFORT=high`, caps (3 rounds, 60 data queries, 4M tokens, 3000 s, and no shorter per-agent time
+limit: `AGENT_MAX_SECONDS=3000`, see row 15), ephemeral read-only knowledge base,
 local synthetic Slack, no web search, record mode with one cache directory per run. Every launch line passes
 `--sealed`, which refuses to start if a web-search key, a Slack token or channel, or `KB_DIR` is set, or if the mode
 or per-run cache is wrong. It checks the parsed settings, because empty values in the environment are ignored (round
@@ -168,6 +169,8 @@ audited the draft at eac61ea. Its findings and what was done:
 | 12 | A's prompt asks it to be decisive ("inconclusive only when…"); V's verify prompt has no such line, which shifts verdict calibration on non-conclusive truths | Disclosed, not changed: A is round 1's baseline and changing it breaks comparability. The split by expected verdict shows the effect. |
 | 13 | Fired/not-fired split is post-treatment; the "only adds F and C" claim was inaccurate (M−H → M−V); record mode overwrote cache entries across repeats, so earlier batches cannot be replayed | Accepted. Split labelled descriptive; contrast change stated (§1); one cache directory per run (`LLM_CACHE_PER_RUN`), which also explains why the earlier replay proof failed. A replay of a recorded round-3 smoke batch is checked before launch (row 14). |
 | 14 | (Found by the author in that smoke test, not by the reviewer.) Even with one cache per run, a recorded run missed on replay at its fourth request: the "N data queries left" hint (D-52) was computed after each tool call finished, so parallel calls in one turn got numbers that depended on completion order | Fixed before freeze (daf6044): the count is taken when the call starts. With the number masked, every system's scripted requests are byte-identical before and after, so only the hint's count changed; it applies to every arm the same way. Forks run in parallel against one shared budget, so `fork` runs can still differ on replay; that arm's recordings are kept but not claimed to replay. A second smoke test still missed on every arm: the knowledge base stamps each service record with the time it was synced, and topology evidence hashed that stamp into its id, so every run's ids differed. Fixed (843e794): the stamp is left out of the records; a test fails on the old code. Evidence ids do not affect scoring, only replay and cross-run comparison of cited ids. |
+| 15 | (Found by the author while diffing that smoke test's replay misses.) Besides the run's 3000 s wall cap, every agent invocation had its own 300 s limit (the framework's tool-loop duration and the runtime's per-task timeout). A single investigator (A, V, C) does all its work in one invocation, while H and M split work across agents that each get 300 s, so under provider load the single-investigator arms were more likely to be cut short by time. In earlier batches about half of single investigators were active for more than 280 s. | Fixed for round 3 (6a9aaef): the limit is a setting, `AGENT_MAX_SECONDS`, still 300 s by default for the product, set to 3000 s for round 3 so the run's wall cap is the only time limit for every arm; `--sealed` refuses a value below the run cap. Round 1 and the preliminary runs had the 300 s limit. |
+| 16 | Remaining replay limits, stated rather than fixed | A source's circuit breaker recovers on a timer, and H, M and F run agents in parallel against one shared budget, so their transcripts depend on timing. Exact replay is claimed only where a check confirms it (§ Replay check below); every run's recordings are kept either way. |
 
 ### Second pass
 
@@ -195,6 +198,13 @@ raised and what changed (0f6a841):
 - **Seed residual (finding 7).** The tag is local, so an author could delete it and freeze again with a later round.
   Publishing the FROZEN commit and tag before round R would close this; the repository has no public remote yet, so
   instead every freeze attempt is kept in this file's git history and the tag is created once.
+
+### Replay check
+
+Before freezing, a sealed smoke batch of A, V and C on two hx worlds is recorded and replayed offline; the result is
+written here.
+
+<!-- replay check -->
 
 ## Freeze record
 
