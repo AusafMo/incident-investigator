@@ -12,7 +12,8 @@ import asyncio
 from typing import Any
 
 from incident_investigator.application import assessment, recheck
-from incident_investigator.application.agents.runtime import AgentFailure, AgentRuntime
+from incident_investigator.application.a2a_runtime import A2ARuntime
+from incident_investigator.application.agents.runtime import AgentFailure
 from incident_investigator.application.intent import (
     Approve,
     Budget,
@@ -39,7 +40,7 @@ MIN_SPECIALIST_CALLS = 4
 
 
 class Orchestrator:
-    def __init__(self, ctx: RunContext, runtime: AgentRuntime, *, slack: SlackNotifier | None = None,
+    def __init__(self, ctx: RunContext, runtime: A2ARuntime, *, slack: SlackNotifier | None = None,
                  checkpoint=None, resume_from: dict[str, Any] | None = None) -> None:
         self.ctx = ctx
         self.rt = runtime

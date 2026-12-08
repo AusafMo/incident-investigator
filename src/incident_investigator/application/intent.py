@@ -125,6 +125,10 @@ def dump_intent(intent: Intent) -> bytes:
     return intent.model_dump_json(exclude_defaults=False).encode()
 
 
+def intent_json(intent: Intent) -> dict:
+    return json.loads(dump_intent(intent))
+
+
 def render_intent(intent: Intent) -> str:
     """The prompt the receiving agent sees. Same fields, laid out for a model to read."""
     lines = [f"{intent.performative} from {intent.sender} (incident {intent.incident_id}, round {intent.round})"]

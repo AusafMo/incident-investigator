@@ -6,7 +6,6 @@ app. Callers use MAF's `A2AAgent` over `httpx.ASGITransport`: real A2A JSON-RPC,
 agent runs.
 """
 
-import json
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
@@ -144,10 +143,6 @@ def intent_message(intent: Intent) -> Message:
         contents=[Content.from_data(data=dump_intent(intent), media_type=INTENT_MEDIA_TYPE)],
         additional_properties={"a2a": {"extension": INTENT_EXTENSION_URI, "performative": str(intent.performative)}},
     )
-
-
-def intent_json(intent: Intent) -> dict:
-    return json.loads(dump_intent(intent))
 
 
 def task_outcome(response) -> tuple[str, str]:

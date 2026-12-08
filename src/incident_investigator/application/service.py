@@ -7,7 +7,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from incident_investigator.application.agents.runtime import AgentRuntime, ClientFactory
+from incident_investigator.application.a2a_runtime import A2ARuntime
+from incident_investigator.application.agents.runtime import ClientFactory
 from incident_investigator.application.feedback import check_writable_kb
 from incident_investigator.application.orchestrator import Orchestrator
 from incident_investigator.application.render import to_markdown
@@ -62,7 +63,7 @@ def default_client_factory(settings: Settings) -> ClientFactory:
 
 
 async def run_multi_agent(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:
-    runtime = AgentRuntime(ctx, client_factory, default_options=request_options(ctx.settings))
+    runtime = A2ARuntime(ctx, client_factory, default_options=request_options(ctx.settings))
     try:
         return await Orchestrator(ctx, runtime, slack=slack, checkpoint=ctx.checkpoint,
                                   resume_from=ctx.resume_from).run()

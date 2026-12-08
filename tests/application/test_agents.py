@@ -2,7 +2,8 @@
 
 import pytest
 
-from incident_investigator.application.agents.runtime import AgentFailure, AgentRuntime
+from incident_investigator.application.a2a_runtime import A2ARuntime
+from incident_investigator.application.agents.runtime import AgentFailure
 from incident_investigator.application.intent import Budget, Inform, RequestEvidence
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.domain.events import EventType
@@ -22,7 +23,7 @@ def request(recipient="observability", task_id="T1-observability-1") -> RequestE
 
 
 def runtime_with(ctx, responders: dict):
-    return AgentRuntime(ctx, lambda role: scripted_client(responders[role.name]), roles=list(responders))
+    return A2ARuntime(ctx, lambda role: scripted_client(responders[role.name]), roles=list(responders))
 
 
 query = lambda _m: call("query_metric", service="payments-api", metric="db_pool_in_use", **WINDOW)  # noqa: E731

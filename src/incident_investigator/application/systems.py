@@ -15,7 +15,7 @@ def runner_for(system: str):
         from incident_investigator.application.hybrid import run_hybrid
         return run_hybrid
     if system == "single-verified":
-        from incident_investigator.application.hybrid import run_single_verified
+        from incident_investigator.application.verification import run_single_verified
         return run_single_verified
     if system == "fork":
         from incident_investigator.application.fork import run_fork

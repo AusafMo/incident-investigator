@@ -65,3 +65,7 @@ def instructions(role: str, unavailable: frozenset[str] = frozenset()) -> str:
 SUBMIT_TOOL = {"orchestrator": "submit_plan", "observability": "submit_findings", "change": "submit_findings",
                "reconciler": "submit_findings", "reasoning": "submit_ranking", "critic": "submit_verdict",
                "reporter": "submit_report"}
+
+# The roles the core systems build: the verifier only.
+CORE_ROLES: dict[str, Role] = {"critic": ROLES["critic"]}
+CORE_SUBMIT_TOOL = {"critic": SUBMIT_TOOL["critic"]}

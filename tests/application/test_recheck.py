@@ -3,9 +3,9 @@
 import pytest
 
 from incident_investigator.application import recheck
-from incident_investigator.application.hybrid import collaboration_tools
 from incident_investigator.application.intent import Approve
 from incident_investigator.application.tools import data_tools, state_tools
+from incident_investigator.application.verification import verify_tool
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.domain.events import EventType
 from incident_investigator.domain.hypotheses import Directness, EvidenceLabel, Relation, Strength
@@ -141,7 +141,7 @@ async def test_verify_gives_the_verifier_the_recheck_outcome(tmp_path):
     ctx, ids = await investigated(tmp_path, faults=[{"source": "metrics", "kind": "partial", "times": 1,
                                                      "coverage": 0.5}])
     runtime = StubRuntime(lambda i: None)
-    verify = {f.__name__: f for f in collaboration_tools(ctx, runtime, delegation=False)}["verify"]
+    verify = verify_tool(ctx, runtime)
     out = await verify()
     assert "Evidence re-check for H1" in runtime.sent[0].note and ids["met"] in runtime.sent[0].note
     assert "NOT VERIFIED" in out and ids["met"] in out
