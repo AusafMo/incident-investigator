@@ -41,7 +41,8 @@ what a person said.
 Never written, whatever the settings:
 
 - anything under `data/`: ground truth, scenario worlds, ITBench worlds, recorded demo runs. A `KB_DIR` that points
-  there is refused (the feedback is still saved with the run, and the response says why nothing was learned);
+  there is refused: investigations will not start with it, and feedback is saved with the run only, with the
+  response saying why nothing was learned;
 - a run's scenario-seeded knowledge base (`runs/<run_id>/kb`), which is read-only anyway;
 - the evaluation set. Evaluation never reads `KB_DIR`: every evaluation run gets its own read-only copy seeded
   from its scenario, so feedback cannot change a score. A test checks this.
