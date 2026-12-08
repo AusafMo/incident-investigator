@@ -5,9 +5,10 @@ Kubernetes, work through misleading and missing data, and write an evidence-back
 causes with computed confidence, facts kept apart from assumptions, recommended actions, and an honest "can't tell
 yet" when the evidence is not there.
 
-from the code, in tabs:
+The site has tabs for:
 - **Investigate:** start a live investigation or replay a recorded one
-- **Architecture:** diagrams, with the decisions and requirements map folded in
+- **Architecture:** diagrams, with the design decisions folded in
+- **Dataset and tests:** the incident sets and the test inventory
 - **Results:** the comparison with a single agent, in plain words (full evaluation, protocol and review folded in)
 
 ## Run it in two steps
@@ -113,12 +114,13 @@ uv run python scripts/analyze_final.py docs/eval/<batch>       # pre-registered 
 
 Each held-out world has 40-60 services, 20k+ log lines, about 600 per-pod metric series, symptom propagation
 through callers, noise, unrelated "movers", near-miss decoys, flaky tools and, in a fifth of them, a source
-returning no data. The generated worlds are kept out of git but included in this folder; the same seed
-regenerates them byte for byte, and `data/ground_truth/MANIFEST.sha256` checks the answer sheets.
+returning no data. The generated worlds are not committed; the same seed regenerates them byte for byte, and
+`data/ground_truth/MANIFEST.sha256` checks the answer sheets.
 
-**What you can and can't verify from this folder.** You can check that the seed reproduces the 30 worlds and that
-the answer sheets match the manifest. The folder has no git history, so you can't check from it that the seed commit
-(`eval-final-code`) was made before the run. The repository, with its history and tags, is available on request.
+**Commit ids in the evaluation docs.** The history was cleaned of unrelated files after the evaluation, which changed
+every commit id. Ids quoted in `docs/EVAL_*.md`, `docs/FINAL_REVIEW.md` and the recorded runs' `meta.json` are the
+original ones; the tags `eval-pilot`, `eval-final-code` and `eval-final` mark the same commits in this history. The
+held-out seed is the literal string above, so regeneration is unaffected.
 
 ## Repository layout
 
@@ -158,6 +160,12 @@ tests/             mirrors the source layout
 - **Single-host scaling only.** Workers, leases, checkpoints and the knowledge base use file-backed stubs with
   file locks. The multi-host backends (Redis/SQS/Postgres queue, object storage, MongoDB) are designed in
   `docs/ARCHITECTURE.md`, not built.
+
+## License
+
+Apache-2.0, see [LICENSE](LICENSE). The ITBench-Lite snapshots under `data/itbench/` are derived from
+[ITBench-Lite](https://huggingface.co/datasets/ibm-research/ITBench-Lite) (Apache-2.0; Jha et al., 2025,
+[arXiv:2502.05352](https://arxiv.org/abs/2502.05352)).
 
 ## External dependencies
 

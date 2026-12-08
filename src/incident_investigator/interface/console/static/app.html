@@ -43,7 +43,7 @@
 </header>
 <nav class="views" id="views" aria-label="Sections">
   <a href="#investigate" data-view="investigate">Investigate</a>
-  <!-- hub:nav:start --><!-- hub:nav:end -->
+  <!-- hub:nav:start --><a href="#architecture" data-view="architecture">Architecture</a><a href="#results" data-view="results">Results</a><a href="#dataset" data-view="dataset">Dataset and tests</a><a href="#run" data-view="run">Run it</a><!-- hub:nav:end -->
 </nav>
 
 <main class="view" id="investigate">
@@ -107,12 +107,2277 @@
     </article>
   </section>
 </main>
-<!-- hub:panes:start --><!-- hub:panes:end -->
+<!-- hub:panes:start --><section class="view pane" id="architecture" hidden><h2>How one investigation runs</h2>
+<ul><li>Specialists query data sources in parallel</li><li>Only facts citing real data pass the gate</li>
+<li>Causes are ranked by computed probability</li><li>The critic approves, or asks for one more test</li></ul>
+<div class="diagram-wrap"><figure class="diagram"><svg viewBox="0 0 1000 470" role="img"
+  aria-label="One investigation: the orchestrator sends two specialists to query data sources; only cited evidence enters the
+  ledger; the reasoning agent ranks causes; the verifier either approves, which goes to the reporter, or sends one question back
+  for another round.">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+    <marker id="arv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="var(--violet)"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="180" width="120" height="56" rx="8"/><rect x="200" y="180" width="140" height="56" rx="8"/>
+    <rect x="400" y="80" width="150" height="56" rx="8"/><rect x="400" y="280" width="150" height="56" rx="8"/>
+    <rect x="620" y="60" width="160" height="340" rx="10" stroke-dasharray="5 4"/>
+    <rect x="400" y="180" width="150" height="56" rx="8"/>
+    <rect x="840" y="80" width="140" height="56" rx="8"/><rect x="840" y="180" width="140" height="56" rx="8" stroke="var(--violet)" stroke-width="2.5"/>
+    <rect x="840" y="300" width="140" height="56" rx="8"/>
+  </g>
+  <g font-size="14" fill="currentColor" text-anchor="middle" font-family="var(--sans)">
+    <text x="80" y="204">Incident</text><text x="80" y="222" font-size="11" opacity=".7">an alert fires</text>
+    <text x="270" y="204">Orchestrator</text><text x="270" y="222" font-size="11" opacity=".7">plans each round</text>
+    <text x="475" y="104">Observability</text><text x="475" y="122" font-size="11" opacity=".7">metrics, logs, traces</text>
+    <text x="475" y="304">Dependency</text><text x="475" y="322" font-size="11" opacity=".7">deploys, flags, Kubernetes</text>
+    <text x="475" y="204">Evidence gate</text><text x="475" y="222" font-size="11" opacity=".7">only cited facts get in</text>
+    <text x="700" y="86">Data sources</text>
+    <text x="700" y="120" font-size="12" opacity=".8">Prometheus</text><text x="700" y="156" font-size="12" opacity=".8">Loki</text>
+    <text x="700" y="192" font-size="12" opacity=".8">Traces</text><text x="700" y="228" font-size="12" opacity=".8">GitHub deploys</text>
+    <text x="700" y="264" font-size="12" opacity=".8">Feature flags</text><text x="700" y="300" font-size="12" opacity=".8">Kubernetes</text>
+    <text x="700" y="336" font-size="12" opacity=".8">Knowledge base</text>
+    <text x="700" y="384" font-size="11" opacity=".7">capped, retried, may fail</text>
+    <text x="910" y="104">Reasoning</text><text x="910" y="122" font-size="11" opacity=".7">ranks causes</text>
+    <text x="910" y="204">Critic</text><text x="910" y="222" font-size="11" opacity=".7">checks the leader</text>
+    <text x="910" y="324">Reporter</text><text x="910" y="342" font-size="11" opacity=".7">report and Slack</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)">
+    <path d="M140 208H196"/><path d="M340 196L396 116"/><path d="M340 220L396 300"/>
+    <path d="M550 104H616"/><path d="M550 312H616"/>
+    <path d="M475 136V176"/><path d="M475 280V240"/>
+    <path d="M550 196H585V32H910V76"/><path d="M910 136V176"/><path d="M910 236V296"/>
+  </g>
+  <path d="M840 220H815V432H270V242" fill="none" stroke="var(--violet)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arv)"/>
+  <g font-size="11" fill="currentColor" font-family="var(--sans)" opacity=".85">
+    <text x="146" y="200">alert</text><text x="330" y="150">ask</text><text x="330" y="276">ask</text>
+    <text x="555" y="122">query</text><text x="555" y="330">query</text>
+    <text x="482" y="160">facts</text><text x="482" y="264">facts</text>
+    <text x="700" y="24" text-anchor="middle">labelled evidence</text>
+    <text x="918" y="162">ranking</text><text x="918" y="276">approve</text>
+  </g>
+  <text x="540" y="456" text-anchor="middle" font-size="12" fill="var(--violet)" font-family="var(--sans)">challenge: one targeted question, next round</text>
+</svg><figcaption>Dashed purple: the critic sends one question back for another round.</figcaption></figure></div>
+<h2>The four setups</h2>
+<ul><li>Same tools, gate and budget; only who digs and who checks changes</li></ul>
+<div class="diagram-wrap"><figure class="diagram"><svg viewBox="0 0 1000 250" role="img"
+  aria-label="The four setups side by side: they share tools, gate and budgets, and differ in who works and who checks.">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <g font-family="var(--sans)" fill="currentColor" text-anchor="middle">
+    <text x="125" y="24" font-size="15" font-weight="600">Single agent</text><text x="375" y="24" font-size="15" font-weight="600">Single + critic</text>
+    <text x="625" y="24" font-size="15" font-weight="600">Hybrid</text><text x="875" y="24" font-size="15" font-weight="600">Multi-agent team</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="70" y="80" width="110" height="40" rx="7"/>
+    <rect x="320" y="60" width="110" height="40" rx="7"/><rect x="320" y="150" width="110" height="40" rx="7" stroke="var(--violet)" stroke-width="2.5"/>
+    <rect x="570" y="50" width="110" height="40" rx="7"/><rect x="520" y="130" width="90" height="34" rx="6"/><rect x="640" y="130" width="90" height="34" rx="6"/>
+    <rect x="570" y="196" width="110" height="40" rx="7" stroke="var(--violet)" stroke-width="2.5"/>
+    <rect x="830" y="40" width="90" height="30" rx="6"/><rect x="752" y="96" width="78" height="30" rx="6"/><rect x="836" y="96" width="78" height="30" rx="6"/>
+    <rect x="920" y="96" width="78" height="30" rx="6"/><rect x="790" y="150" width="80" height="30" rx="6"/>
+    <rect x="880" y="150" width="80" height="30" rx="6" stroke="var(--violet)" stroke-width="2.5"/><rect x="835" y="204" width="80" height="30" rx="6"/>
+  </g>
+  <g font-family="var(--sans)" font-size="12" fill="currentColor" text-anchor="middle">
+    <text x="125" y="104">Investigator</text><text x="125" y="150" font-size="11" opacity=".7">holds everything,</text><text x="125" y="165" font-size="11" opacity=".7">decides alone</text>
+    <text x="375" y="84">Investigator</text><text x="375" y="174">Critic</text>
+    <text x="625" y="74">Lead</text><text x="565" y="151" font-size="11">Helper</text><text x="685" y="151" font-size="11">Helper</text><text x="625" y="220">Critic</text>
+    <text x="875" y="60" font-size="11">Orchestrator</text><text x="791" y="115" font-size="10">Observability</text><text x="875" y="115" font-size="10">Dependency</text>
+    <text x="959" y="115" font-size="10">Reconciler</text><text x="830" y="169" font-size="10">Reasoning</text><text x="920" y="169" font-size="10">Critic</text><text x="875" y="223" font-size="10">Reporter</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#a2)">
+    <path d="M375 100V146"/><path d="M600 90L570 126"/><path d="M650 90L680 126"/><path d="M625 90V192"/>
+    <path d="M860 70L795 92"/><path d="M875 70V92"/><path d="M890 70L955 92"/><path d="M830 126L830 146"/><path d="M870 165H876"/><path d="M915 180L885 200"/>
+  </g>
+  <g font-family="var(--sans)" font-size="10" fill="currentColor" opacity=".75">
+    <text x="382" y="128">must agree</text><text x="535" y="112">scoped question</text><text x="630" y="185">must agree</text>
+  </g>
+</svg><figcaption>Purple: the same critic agent in three setups.</figcaption></figure></div>
+<details class="more"><summary>Full architecture</summary><h1>Architecture</h1>
+<p>Every diagram is also a standalone SVG in <code>docs/diagrams/</code>: <code>system.svg</code>, <code>phases.svg</code>, <code>round-sequence.svg</code>,
+<code>hybrid.svg</code>, <code>scale-out.svg</code> (the five below), plus <code>investigation-flow.svg</code> and <code>four-setups.svg</code> (the overview
+and the four evaluated setups).</p>
+<h2>Planes</h2>
+<div class="diagram-wrap"><figure class="diagram"><svg viewBox="0 0 1000 420" role="img" aria-label="The system: the control loop drives seven A2A agents; agents reach data and state only through tools; the reporter posts to Slack; the grader reads only the final report and run log.">
+  <defs><marker id="s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="196" width="120" height="60" rx="8"/><rect x="180" y="176" width="150" height="100" rx="8"/>
+    <rect x="400" y="30" width="180" height="375" rx="10" stroke-dasharray="5 4"/>
+    <rect x="415" y="66" width="150" height="36" rx="6"/><rect x="415" y="114" width="150" height="36" rx="6"/>
+    <rect x="415" y="162" width="150" height="36" rx="6"/><rect x="415" y="210" width="150" height="36" rx="6"/>
+    <rect x="415" y="258" width="150" height="36" rx="6"/>
+    <rect x="415" y="306" width="150" height="36" rx="6" stroke="var(--violet)" stroke-width="2.5"/>
+    <rect x="415" y="354" width="150" height="36" rx="6"/>
+    <rect x="640" y="30" width="210" height="190" rx="10" stroke-dasharray="5 4"/>
+    <rect x="640" y="250" width="210" height="86" rx="8"/><rect x="640" y="362" width="210" height="40" rx="8"/>
+    <rect x="875" y="150" width="115" height="250" rx="10" stroke-dasharray="5 4"/>
+    <rect x="887" y="196" width="91" height="50" rx="6"/><rect x="887" y="290" width="91" height="70" rx="6"/>
+  </g>
+  <g font-family="var(--sans)" fill="currentColor" text-anchor="middle" font-size="14">
+    <text x="80" y="221">Incident</text><text x="80" y="239" font-size="11" opacity=".7">alerts, signature</text>
+    <text x="255" y="206">Control loop</text>
+    <text x="255" y="226" font-size="11" opacity=".7">phases · task graph</text>
+    <text x="255" y="242" font-size="11" opacity=".7">budgets · stop rules</text>
+    <text x="255" y="258" font-size="11" opacity=".7">recovery</text>
+    <text x="490" y="52" font-size="12" font-weight="600">Agents · A2A servers</text>
+    <g font-size="13"><text x="490" y="89">Orchestrator</text><text x="490" y="137">Observability</text>
+    <text x="490" y="185">Dependency</text><text x="490" y="233">Reconciler</text><text x="490" y="281">Reasoning</text>
+    <text x="490" y="329">Critic</text><text x="490" y="377">Reporter</text></g>
+    <text x="745" y="52" font-size="12" font-weight="600">Data sources</text>
+    <g font-size="12" opacity=".85"><text x="745" y="84">Metrics · logs · traces</text>
+    <text x="745" y="112">Deploys · config · flags</text><text x="745" y="140">Tickets · past incidents</text>
+    <text x="745" y="168">Web search (Firecrawl, gated)</text></g>
+    <text x="745" y="200" font-size="11" opacity=".7">retried · capped · may fail</text>
+    <text x="745" y="276">Investigation state</text>
+    <text x="745" y="296" font-size="11" opacity=".7">evidence · facts · assumptions</text>
+    <text x="745" y="312" font-size="11" opacity=".7">hypotheses · tasks</text>
+    <text x="745" y="387">Slack</text>
+    <text x="932" y="170" font-size="12" font-weight="600">Evaluation</text>
+    <text x="932" y="184" font-size="10" opacity=".7">walled off</text>
+    <text x="932" y="217" font-size="12">Ground</text><text x="932" y="233" font-size="12">truth</text>
+    <text x="932" y="316" font-size="13">Grader</text>
+    <text x="932" y="334" font-size="10" opacity=".7">reads report</text><text x="932" y="348" font-size="10" opacity=".7">+ run log</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#s1)">
+    <path d="M140 226H176"/><path d="M255 176V84H411" marker-start="url(#s1)"/><path d="M330 240H396"/>
+    <path d="M580 150H636"/><path d="M580 293H636"/><path d="M565 382H636"/>
+    <path d="M932 246V286"/><path d="M887 310H854"/>
+  </g>
+  <g font-family="var(--sans)" font-size="10" fill="currentColor" opacity=".8" text-anchor="middle">
+    <text x="330" y="76">plan each round</text><text x="363" y="232">intents</text>
+    <text x="608" y="142">tool calls</text><text x="608" y="285">writes</text><text x="608" y="374">report</text>
+  </g></svg><figcaption>Agents never touch data or state directly: every read is a tool call and every write passes the evidence gate. The grader sees only the final report and run log.</figcaption></figure></div>
+<ul>
+<li><strong>Data plane.</strong> Each connector is real client code for a vendor API: Prometheus, Loki, GitHub and Slack are
+  wire-faithful. In tests and evaluation they talk to synthetic upstreams that serve a scenario "world" and
+  inject faults at the HTTP layer: timeouts, 429s, 5xx, partial results and no data. Every result is a
+  <code>ToolResult</code> with a status, a completeness and a content-derived evidence id. Retries come from <code>tenacity</code>,
+  a circuit breaker per source from <code>purgatory</code>, and a per-incident cache stops agents repeating each other's calls.</li>
+<li><strong>System context</strong> (topology, owners, SLOs, baselines, runbooks) is consumed as a snapshot assumed to be
+  current. A knowledge-sync integration that keeps it fresh is designed but not built.</li>
+<li><strong>State + memory</strong> is one shared object per run: the ledger, the hypothesis board and the task DAG. It is
+  snapshotted to <code>state.json</code> and rebuilt from <code>events.jsonl</code> for replay.</li>
+<li><strong>Observability of our own agents:</strong> MAF emits OpenTelemetry GenAI spans (<code>invoke_agent</code>, <code>chat</code>,
+  <code>execute_tool</code>) to <code>runs/traces.jsonl</code>. The typed event stream drives the console and the metrics.</li>
+<li><strong>Evaluation</strong> owns the answer sheets. Only <code>evaluation/grader.py</code> may read <code>data/ground_truth/</code>; tests enforce it.</li>
+</ul>
+<h2>How the agents coordinate</h2>
+<p>Coordination combines three mechanisms:</p>
+<ol>
+<li><strong>A shared blackboard.</strong> Agents never pass findings around as prose. They write typed entries through state
+   tools: facts (which must cite evidence), inferences (which must cite facts), assumptions (which must say how to
+   verify them), contradictions and their resolutions, hypotheses and evidence labels. Every agent reads the same
+   state through <code>view_state</code>.</li>
+<li><strong>Typed A2A messages with explicit intent.</strong> Each message carries one performative (<code>REQUEST_EVIDENCE</code>,
+   <code>INFORM</code>, <code>PROPOSE_HYPOTHESES</code>, <code>CHALLENGE</code>, <code>APPROVE</code>, <code>QUERY</code>, <code>REFUSE</code>/<code>FAILURE</code>) and that performative's
+   required fields, for example a concrete question, the hypotheses it discriminates, done criteria and a budget.
+   This is a declared A2A extension. A message without them is rejected by the receiving agent's server before
+   the model runs.</li>
+<li><strong>A deterministic control loop.</strong> The orchestrator <em>agent</em> writes each round's plan; the loop owns phases,
+   parallelism, budgets, termination and recovery.</li>
+</ol>
+<div class="diagram-wrap"><figure class="diagram"><svg viewBox="0 0 1000 290" role="img" aria-label="The phases of an investigation: triage, plan, dispatch specialists in parallel, reconcile conflicts, reason, critique; a challenge goes back to planning, approval goes to the report.">
+  <defs><marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="r2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--violet)"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="130" width="100" height="46" rx="8"/><rect x="135" y="30" width="100" height="46" rx="8"/>
+    <rect x="250" y="130" width="100" height="46" rx="8"/><rect x="390" y="130" width="100" height="46" rx="8"/>
+    <rect x="490" y="30" width="100" height="46" rx="8"/><rect x="590" y="130" width="100" height="46" rx="8"/>
+    <rect x="730" y="130" width="100" height="46" rx="8" stroke="var(--violet)" stroke-width="2.5"/>
+    <rect x="880" y="130" width="100" height="46" rx="8"/>
+  </g>
+  <g font-family="var(--sans)" fill="currentColor" text-anchor="middle" font-size="13">
+    <text x="70" y="150">Triage</text><text x="70" y="166" font-size="10" opacity=".7">read the alert</text>
+    <text x="185" y="50">Hypothesize</text><text x="185" y="66" font-size="10" opacity=".7">first guesses</text>
+    <text x="300" y="150">Plan</text><text x="300" y="166" font-size="10" opacity=".7">orchestrator</text>
+    <text x="440" y="150">Dispatch</text><text x="440" y="166" font-size="10" opacity=".7">specialists, parallel</text>
+    <text x="540" y="50">Reconcile</text><text x="540" y="66" font-size="10" opacity=".7">explain conflicts</text>
+    <text x="640" y="150">Reason</text><text x="640" y="166" font-size="10" opacity=".7">rank causes</text>
+    <text x="780" y="150">Critique</text><text x="780" y="166" font-size="10" opacity=".7">critic checks</text>
+    <text x="930" y="150">Report</text><text x="930" y="166" font-size="10" opacity=".7">reporter, Slack</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#r1)">
+    <path d="M70 130V53H131"/><path d="M235 53H300V126"/><path d="M120 153H246"/><path d="M350 153H386"/>
+    <path d="M490 153H586"/><path d="M440 130V53H486"/><path d="M590 53H640V126"/><path d="M690 153H726"/>
+    <path d="M830 153H876"/>
+  </g>
+  <path d="M780 176V250H300V180" fill="none" stroke="var(--violet)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#r2)"/>
+  <g font-family="var(--sans)" font-size="10" fill="currentColor" opacity=".8">
+    <text x="76" y="100">error signature</text><text x="183" y="146" text-anchor="middle">symptom only</text>
+    <text x="446" y="100">conflicts open</text><text x="538" y="146" text-anchor="middle">no conflicts</text>
+    <g text-anchor="middle"><text x="855" y="196">approve</text><text x="855" y="209">no incident</text>
+    <text x="855" y="222">cap: inconclusive</text></g>
+  </g>
+  <text x="540" y="270" text-anchor="middle" font-size="12" fill="var(--violet)" font-family="var(--sans)">challenge: one targeted question, next round</text>
+</svg><figcaption>Purple: a critic challenge sends the investigation back to planning with one targeted question.</figcaption></figure></div>
+<p>One round, in messages:</p>
+<div class="diagram-wrap"><figure class="diagram"><svg viewBox="0 0 1000 480" role="img" aria-label="One round as messages: the control loop asks the orchestrator for a plan, dispatches observability and dependency in parallel, the reconciler if conflicts are open, then reasoning, then the critic.">
+  <defs><marker id="q1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="q2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--violet)"/></marker></defs>
+  <g font-family="var(--sans)" fill="currentColor">
+    <rect x="15" y="14" width="120" height="34" rx="6" fill="none" stroke="currentColor"/><text x="75" y="36" text-anchor="middle" font-size="12">Control loop</text><path d="M75 48V470" stroke="currentColor" stroke-dasharray="3 4" opacity=".35"/><rect x="155" y="14" width="120" height="34" rx="6" fill="none" stroke="currentColor"/><text x="215" y="36" text-anchor="middle" font-size="12">Orchestrator</text><path d="M215 48V470" stroke="currentColor" stroke-dasharray="3 4" opacity=".35"/><rect x="295" y="14" width="120" height="34" rx="6" fill="none" stroke="currentColor"/><text x="355" y="36" text-anchor="middle" font-size="12">Observability</text><path d="M355 48V470" stroke="currentColor" stroke-dasharray="3 4" opacity=".35"/>
+    <rect x="435" y="14" width="120" height="34" rx="6" fill="none" stroke="currentColor"/><text x="495" y="36" text-anchor="middle" font-size="12">Dependency</text><path d="M495 48V470" stroke="currentColor" stroke-dasharray="3 4" opacity=".35"/><rect x="575" y="14" width="120" height="34" rx="6" fill="none" stroke="currentColor"/><text x="635" y="36" text-anchor="middle" font-size="12">Reconciler</text><path d="M635 48V470" stroke="currentColor" stroke-dasharray="3 4" opacity=".35"/><rect x="715" y="14" width="120" height="34" rx="6" fill="none" stroke="currentColor"/><text x="775" y="36" text-anchor="middle" font-size="12">Reasoning</text><path d="M775 48V470" stroke="currentColor" stroke-dasharray="3 4" opacity=".35"/><rect x="855" y="14" width="120" height="34" rx="6" fill="none" stroke="var(--violet)" stroke-width="2.5"/><text x="915" y="36" text-anchor="middle" font-size="12">Critic</text><path d="M915 48V470" stroke="currentColor" stroke-dasharray="3 4" opacity=".35"/>
+    <rect x="20" y="126" width="530" height="130" rx="6" fill="none" stroke="currentColor" opacity=".5"/>
+    <text x="544" y="141" text-anchor="end" font-size="10" opacity=".7">parallel · state frozen at dispatch</text>
+    <rect x="20" y="268" width="670" height="80" rx="6" fill="none" stroke="currentColor" opacity=".5"/>
+    <text x="684" y="283" text-anchor="end" font-size="10" opacity=".7">only if conflicts are open</text>
+    <path d="M75 82H211" stroke="currentColor" stroke-width="1.4" marker-end="url(#q1)"/><text x="84" y="76" font-size="10.5" fill="currentColor" opacity=".9">plan round n</text>
+    <path d="M215 110H79" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#q1)"/><text x="84" y="104" font-size="10.5" fill="currentColor" opacity=".9">plan: at most one ask per specialist</text>
+    <path d="M75 160H351" stroke="currentColor" stroke-width="1.4" marker-end="url(#q1)"/><text x="84" y="154" font-size="10.5" fill="currentColor" opacity=".9">question · done criteria · budget</text>
+    <path d="M355 185H79" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#q1)"/><text x="84" y="179" font-size="10.5" fill="currentColor" opacity=".9">answer · evidence ids</text>
+    <path d="M75 215H491" stroke="currentColor" stroke-width="1.4" marker-end="url(#q1)"/><text x="84" y="209" font-size="10.5" fill="currentColor" opacity=".9">question · done criteria · budget</text>
+    <path d="M495 240H79" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#q1)"/><text x="84" y="234" font-size="10.5" fill="currentColor" opacity=".9">answer · evidence ids</text>
+    <path d="M75 300H631" stroke="currentColor" stroke-width="1.4" marker-end="url(#q1)"/><text x="84" y="294" font-size="10.5" fill="currentColor" opacity=".9">resolve the conflict</text>
+    <path d="M635 328H79" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#q1)"/><text x="84" y="322" font-size="10.5" fill="currentColor" opacity=".9">explained · one side wins · both true · unresolved</text>
+    <path d="M75 375H771" stroke="currentColor" stroke-width="1.4" marker-end="url(#q1)"/><text x="84" y="369" font-size="10.5" fill="currentColor" opacity=".9">propose, label, rank</text>
+    <path d="M775 400H79" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#q1)"/><text x="84" y="394" font-size="10.5" fill="currentColor" opacity=".9">ranked hypotheses (computed probability)</text>
+    <path d="M75 430H911" stroke="currentColor" stroke-width="1.4" marker-end="url(#q1)"/><text x="84" y="424" font-size="10.5" fill="currentColor" opacity=".9">ranked hypotheses</text>
+    <path d="M915 455H79" stroke="var(--violet)" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#q2)"/><text x="84" y="449" font-size="10.5" fill="var(--violet)" opacity=".9">approve · challenge · no incident</text>
+  </g></svg><figcaption>Solid: a typed A2A request. Dashed: the typed reply. Each specialist works on a snapshot of the state taken at dispatch, so parallel work never sees half-written results.</figcaption></figure></div>
+<h3>Who does what</h3>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Reads</th>
+<th>Writes</th>
+<th>Decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Orchestrator</td>
+<td>state</td>
+<td>the round's plan</td>
+<td>which questions to ask; discriminating tests first, cheapest likely causes first</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>metrics, logs, traces, baselines, gated web search</td>
+<td>facts, contradictions, assumptions</td>
+<td>what the system's behaviour shows</td>
+</tr>
+<tr>
+<td>Change &amp; deps</td>
+<td>deploys and rollout timelines, diffs, flags, topology, tickets, past incidents</td>
+<td>facts, contradictions, assumptions</td>
+<td>what changed and how services depend on each other</td>
+</tr>
+<tr>
+<td>Reconciler</td>
+<td>everything</td>
+<td>resolutions, facts</td>
+<td>why evidence that looks irreconcilable disagrees: event semantics, clock skew, windows, sampling, staleness, scope</td>
+</tr>
+<tr>
+<td>Reasoning</td>
+<td>state</td>
+<td>hypotheses, evidence labels, inferences</td>
+<td>competing explanations and how each piece of evidence bears on them</td>
+</tr>
+<tr>
+<td>Verifier (<code>critic</code> role)</td>
+<td>state</td>
+<td>verdict</td>
+<td>verifies the leader by default; approves, challenges on one named failed check with evidence, declares the evidence insufficient, or finds nothing broken (D-38)</td>
+</tr>
+<tr>
+<td>Reporter</td>
+<td>state</td>
+<td>facts, assumptions, the report narrative</td>
+<td>what the on-call engineer needs to read and do</td>
+</tr>
+</tbody>
+</table>
+<h3>Confidence</h3>
+<p>The model labels (evidence, hypothesis) pairs with a relation, directness and strength. The rest is fixed code:</p>
+<pre><code>w(e,h) = sign · directness · strength · reliability(source) · completeness
+S(h)   = prior(category family) + Σ 0.5^rank · w(e,h)     rank within (h, source kind, direction)
+P(h)   = exp(S(h)) / (Σ exp(S(j)) + exp(0.5))              0.5 = &quot;none of the above&quot;
+</code></pre>
+<p>A run is <strong>conclusive</strong> only when the top P ≥ 0.60, its margin over the runner-up (or "unexplained") is ≥ 0.25,
+no blocking contradiction is open, no rival with P ≥ 5% lacks direct evidence, and the verifier approves. Otherwise
+the report is inconclusive and must say which evidence would decide it.</p>
+<h3>Reliability</h3>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parallel work</td>
+<td>Independent requests run concurrently (<code>asyncio.gather</code> over A2A calls); one task per agent at a time</td>
+</tr>
+<tr>
+<td>Bounded retries</td>
+<td>Connectors: 3 attempts with backoff. Gate refusals: 2 retries, then "move on", then the agent's loop ends</td>
+</tr>
+<tr>
+<td>Execution limits</td>
+<td>Per run: rounds, tool calls, tokens, wall time. Per task: the request's tool budget. Per agent: MAF's function-call cap with an early warning</td>
+</tr>
+<tr>
+<td>Termination</td>
+<td>Approval with passing checks, a no-incident verdict, or any cap; a cap stops new rounds but never interrupts a round's assessment</td>
+</tr>
+<tr>
+<td>Tool failures</td>
+<td>Typed statuses (OK, PARTIAL, NO_DATA, ERROR); partial evidence weighs 0.6; circuit breakers per source; failures are recorded, never raised to agents</td>
+</tr>
+<tr>
+<td>Agent failures</td>
+<td>A failed A2A task is retried once; a task that ends without submitting gets one nudge; a second failure is recorded and the loop continues; the run always ends in a report</td>
+</tr>
+<tr>
+<td>Provider quirks</td>
+<td>Leaked DeepSeek tool-call markup is converted back into function calls by a chat middleware</td>
+</tr>
+<tr>
+<td>Reproducibility</td>
+<td>Content-derived ids, frozen views in parallel rounds and record/replay of every LLM and web response</td>
+</tr>
+</tbody>
+</table>
+<h3>Single-agent baseline</h3>
+<p>One MAF agent with the same data tools, state tools, evidence gate, confidence function, report tool, budgets
+and fault seeds, but no orchestrator, specialists, reconciler, critic or A2A. The comparison therefore isolates
+the effect of collaboration.</p>
+<h3>Hybrid: one context, scoped workers, independent verifier</h3>
+<p>Added after the evaluation showed no gain from splitting the investigation across peers (see
+<a href="#evaluation">EVAL_RESULTS.md</a>). The baseline's agent keeps the whole
+investigation in one context and gets two extra tools:</p>
+<div class="diagram-wrap"><figure class="diagram"><svg viewBox="0 0 1000 330" role="img" aria-label="The hybrid: one investigator holds the whole investigation, delegates scoped questions to two workers, asks the critic to verify, and every write passes the evidence gate.">
+  <defs><marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--violet)"/></marker></defs>
+  <g font-family="var(--sans)" fill="currentColor">
+    <rect x="40" y="20" width="220" height="296" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="150" y="150" text-anchor="middle" font-size="16" font-weight="600">Investigator</text>
+    <text x="150" y="172" text-anchor="middle" font-size="11" opacity=".7">all connectors</text>
+    <text x="150" y="188" text-anchor="middle" font-size="11" opacity=".7">full timeline</text>
+    <text x="150" y="204" text-anchor="middle" font-size="11" opacity=".7">hypothesis board</text>
+    <rect x="700" y="20" width="240" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="820" y="44" text-anchor="middle" font-size="13">Observability worker</text><text x="820" y="61" text-anchor="middle" font-size="10" opacity=".7">A2A agent, 8 data queries</text><path d="M260 40H696" stroke="currentColor" stroke-width="1.5" marker-end="url(#h1)"/><path d="M700 56H264" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#h1)"/><text x="480" y="34" text-anchor="middle" font-size="11" opacity=".85">delegate: scoped question</text><text x="480" y="72" text-anchor="middle" font-size="11" fill="currentColor" opacity=".9">short answer + evidence ids</text>
+    <rect x="700" y="100" width="240" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="820" y="124" text-anchor="middle" font-size="13">Dependency worker</text><text x="820" y="141" text-anchor="middle" font-size="10" opacity=".7">A2A agent, 8 data queries</text><path d="M260 120H696" stroke="currentColor" stroke-width="1.5" marker-end="url(#h1)"/><path d="M700 136H264" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#h1)"/><text x="480" y="114" text-anchor="middle" font-size="11" opacity=".85">delegate: scoped question</text><text x="480" y="152" text-anchor="middle" font-size="11" fill="currentColor" opacity=".9">short answer + evidence ids</text>
+    <rect x="700" y="180" width="240" height="56" rx="8" fill="none" stroke="var(--violet)" stroke-width="2.5"/><text x="820" y="204" text-anchor="middle" font-size="13">Critic</text><text x="820" y="221" text-anchor="middle" font-size="10" opacity=".7">same A2A agent as the team's</text><path d="M260 200H696" stroke="currentColor" stroke-width="1.5" marker-end="url(#h1)"/><path d="M700 216H264" stroke="var(--violet)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#h2)"/><text x="480" y="194" text-anchor="middle" font-size="11" opacity=".85">verify (at most 3 times)</text><text x="480" y="232" text-anchor="middle" font-size="11" fill="var(--violet)" opacity=".9">approve · challenge · insufficient · no incident</text>
+    <rect x="700" y="260" width="240" height="56" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="820" y="284" text-anchor="middle" font-size="13">Evidence gate</text><text x="820" y="301" text-anchor="middle" font-size="10" opacity=".7">computed confidence</text><path d="M260 288H696" stroke="currentColor" stroke-width="1.5" marker-end="url(#h1)"/><text x="480" y="280" text-anchor="middle" font-size="11" opacity=".85">every write</text>
+  </g></svg><figcaption>Workers dig but never hold the theory; the investigator keeps the whole picture. Only the critic's approval allows a conclusive report.</figcaption></figure></div>
+<ul>
+<li><code>delegate</code> sends a self-contained question to a worker. The worker is the same A2A agent the multi-agent system
+  uses, with 8 data queries. Workers dig; they never hold the theory.</li>
+<li><code>verify</code> runs the same verifier and gate rules as the multi-agent system. Only its approval allows a conclusive
+  report.</li>
+<li>Run it with <code>--system hybrid</code>. Code: <code>application/hybrid.py</code>; the shared loop is <code>baseline.run_investigator</code>.</li>
+</ul>
+<h2>Knowledge base</h2>
+<p>A document store in the MongoDB idiom (<code>infrastructure/knowledge/store.py</code>), stubbed as one JSON file per
+collection with file locks. It can be replaced by <code>pymongo</code>, a light Postgres table or a hosted memory service
+without touching agents.</p>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>Holds</th>
+<th>Written by</th>
+<th>Read through</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>services</code></td>
+<td>owner, tier, repo, dependencies, baselines, SLO, runbook</td>
+<td>knowledge sync (stub: the scenario's system context)</td>
+<td><code>get_topology</code>, <code>get_baselines</code></td>
+</tr>
+<tr>
+<td><code>investigations</code></td>
+<td>symptoms, root cause, key facts, actions, status (<code>known_cause</code> / <code>open</code> / <code>historical</code>)</td>
+<td>each finished run (only critic-approved conclusive runs become <code>known_cause</code>)</td>
+<td><code>similar_incidents</code></td>
+</tr>
+<tr>
+<td><code>lessons</code></td>
+<td>short reusable notes per service</td>
+<td>the reporter, via <code>submit_report</code></td>
+<td><code>similar_incidents</code></td>
+</tr>
+</tbody>
+</table>
+<p>Containment: with <code>KB_DIR</code> unset, and always during evaluation, each run gets its own read-only copy seeded from
+its scenario, so one scored run can never learn another's answer. History stays a hint (reliability 0.4) whatever
+its source.</p>
+<h2>Scaling to many replicas</h2>
+<div class="diagram-wrap"><figure class="diagram"><svg viewBox="0 0 1000 310" role="img" aria-label="Scaling out: stateless consoles enqueue runs; workers claim them from a leased queue, write events and checkpoints to the run store, share a knowledge base, and can call agents over A2A.">
+  <defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="20" y="30" width="160" height="230" rx="10" stroke-dasharray="5 4"/>
+    <rect x="35" y="84" width="130" height="44" rx="6"/><rect x="35" y="160" width="130" height="44" rx="6"/>
+    <rect x="250" y="60" width="140" height="56" rx="8"/><rect x="250" y="190" width="140" height="66" rx="8"/>
+    <rect x="470" y="30" width="180" height="260" rx="10" stroke-dasharray="5 4"/>
+    <rect x="490" y="70" width="140" height="44" rx="6"/><rect x="490" y="140" width="140" height="44" rx="6"/>
+    <rect x="490" y="210" width="140" height="44" rx="6"/>
+    <rect x="720" y="40" width="150" height="56" rx="8"/>
+    <rect x="720" y="130" width="270" height="160" rx="10" stroke-dasharray="5 4"/>
+    <rect x="735" y="180" width="115" height="36" rx="6"/><rect x="860" y="180" width="115" height="36" rx="6"/>
+    <rect x="735" y="232" width="115" height="36" rx="6"/>
+    <rect x="860" y="232" width="115" height="36" rx="6" stroke="var(--violet)" stroke-width="2.5"/>
+  </g>
+  <g font-family="var(--sans)" fill="currentColor" text-anchor="middle" font-size="13">
+    <text x="100" y="52" font-size="12" font-weight="600">Consoles</text><text x="100" y="66" font-size="10" opacity=".7">stateless</text>
+    <text x="100" y="111">console</text><text x="100" y="187">console</text>
+    <text x="320" y="84">Run queue</text><text x="320" y="100" font-size="11" opacity=".7">leases</text>
+    <text x="320" y="214">Run store</text><text x="320" y="231" font-size="11" opacity=".7">events · checkpoints</text>
+    <text x="320" y="246" font-size="11" opacity=".7">reports</text>
+    <text x="560" y="52" font-size="12" font-weight="600">Workers</text>
+    <text x="560" y="97">worker</text><text x="560" y="167">worker</text><text x="560" y="237">worker</text>
+    <text x="795" y="64">Knowledge base</text><text x="795" y="80" font-size="11" opacity=".7">past runs · lessons</text>
+    <text x="855" y="150" font-size="12" font-weight="600">Agent services (optional)</text>
+    <text x="855" y="164" font-size="10" opacity=".7">A2A over HTTP</text>
+    <g font-size="11"><text x="792" y="203">observability</text><text x="917" y="203">dependency</text>
+    <text x="792" y="255">reasoning</text><text x="917" y="255">critic</text></g>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#d1)">
+    <path d="M180 88H246"/><path d="M470 88H394"/><path d="M470 230H394"/><path d="M180 223H246"/>
+    <path d="M650 68H716" marker-start="url(#d1)"/><path d="M650 230H716" stroke-dasharray="5 4"/>
+  </g>
+  <g font-family="var(--sans)" font-size="10" fill="currentColor" opacity=".8" text-anchor="middle">
+    <text x="213" y="80">enqueue</text><text x="430" y="80">claim, renew</text><text x="430" y="222">append</text>
+    <text x="213" y="215">tail (SSE)</text><text x="683" y="60">read, write</text><text x="683" y="222">A2A</text>
+  </g></svg><figcaption>Any console can stream any run, because runs live in the store, not in a process. A crashed worker's lease expires and another worker resumes from the last checkpoint.</figcaption></figure></div>
+<p><strong>Built (single host, file-backed stubs):</strong>
+- <strong>One owner per run.</strong> The orchestrator loop is stateful, so a run is leased by exactly one worker at a time
+  (<code>infrastructure/queue.py</code>). Leases are renewed every third of their length, and a worker that loses its lease stops
+  reporting completion.
+- <strong>Checkpoint and resume.</strong> At every round boundary the shared state (ledger, hypotheses, labels, tasks, budgets)
+  and the orchestrator's pending challenge are saved atomically. If a worker dies, the lease expires and the next
+  claim resumes the run at the next round. Every id is content-derived, so re-running a round rewrites the same
+  evidence and facts instead of duplicating them. Event numbering continues across workers.
+- <strong>Stateless consoles.</strong> The console tails <code>events.jsonl</code> for runs owned by other processes, so any number of
+  console replicas can serve the same runs.
+- <strong>Commands:</strong> <code>investigator enqueue &lt;scenarios…&gt;</code> and <code>investigator worker [--forever]</code>. Run as many workers as
+  needed.</p>
+<p><strong>Designed, not built:</strong>
+| Concern | Production choice | Why it is easy here |
+|---|---|---|
+| Queue across hosts | Redis streams with consumer groups, SQS with visibility timeouts, or Postgres <code>FOR UPDATE SKIP LOCKED</code> | The same five queue methods (enqueue, claim, renew, complete, fail) |
+| Run store across hosts | Object storage for logs and reports, plus a document store for checkpoints | Checkpoints are one JSON document per run |
+| Live events across hosts | Redis pub/sub or NATS, with the log as the durable copy | Consoles already read an append-only stream |
+| Agents as separate services | Each A2A server deployed and scaled on its own; workers call them over HTTP | Agents already speak A2A 1.0; only the transport changes from in-process ASGI to URLs |
+| Shared circuit breakers | <code>purgatory</code>'s Redis backend | Breakers are already keyed by source |
+| Provider rate limits | A token bucket per LLM provider shared by all workers | All model calls go through one client factory |
+| Knowledge base | MongoDB (<code>pymongo</code> async) with a <code>$text</code> or vector index | The store contract is already Mongo-shaped |</p>
+<p>Limitations of the stubs: file locks only coordinate processes on one host, and fault-injection counters in the
+synthetic upstreams restart when a run resumes.</p></details>
+<details class="more"><summary>Design decisions</summary><h1>Decision log</h1>
+<p>Decisions made during implementation without an explicit approval, beyond the agreed plan. Each entry says what
+was decided, why, and what it costs. Newest last.</p>
+<h2>Data plane</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Why</th>
+<th>Cost / alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-01</td>
+<td>Simulated timeouts are real delays (held past the client timeout, then 504) rather than instant errors.</td>
+<td>The connector's own timeout and <code>tenacity</code> retry path is what gets exercised.</td>
+<td>Slower fault scenarios (about 2.5 s per timed-out attempt).</td>
+</tr>
+<tr>
+<td>D-02</td>
+<td>Faults are deterministic rules ("first N matching requests" or "always"), not random.</td>
+<td>A scenario fails the same way on every run, so runs are comparable and replayable.</td>
+<td>Less realistic than random failure rates.</td>
+</tr>
+<tr>
+<td>D-03</td>
+<td>Retries: 3 attempts, exponential backoff 50–400 ms. Circuit breaker per source kind: opens after 3 failed attempts, half-opens after 30 s.</td>
+<td>Short enough for interactive runs; per-source breakers keep one broken backend from hiding the rest.</td>
+<td>Tuned for the simulation, not production traffic.</td>
+</tr>
+<tr>
+<td>D-04</td>
+<td>Slack uses <code>slack_sdk</code>'s synchronous <code>WebClient</code> in a worker thread. The synthetic Slack is served on a local port for each run.</td>
+<td>The async client needs <code>aiohttp</code>; the official client is still used, with no extra dependency.</td>
+<td>A local socket per run.</td>
+</tr>
+<tr>
+<td>D-05</td>
+<td>Metric discovery (<code>list_metrics</code>) returns names only and cannot be cited.</td>
+<td>The critic caught the reasoning agent citing a list of metric names as proof.</td>
+<td>None.</td>
+</tr>
+<tr>
+<td>D-06</td>
+<td>Deployment summaries include the previous version and full dates on every timestamp.</td>
+<td>Without dates, a deploy from two days earlier read as "09:40 today" and misled agents. Without the previous version, agents could not diff.</td>
+<td>Slightly longer summaries.</td>
+</tr>
+<tr>
+<td>D-07</td>
+<td>Web results are recorded and replayed by the web connector itself, keyed on the query, rather than in function middleware.</td>
+<td>Simpler and covers every caller.</td>
+<td>Diverges from the plan's wording; same behaviour.</td>
+</tr>
+</tbody>
+</table>
+<h2>Agents and orchestration</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Why</th>
+<th>Cost / alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-08</td>
+<td>The control loop is deterministic code. The orchestrator <em>agent</em> writes each round's plan, and a fixed fallback plan is used if it fails.</td>
+<td>Budgets, termination and recovery must not depend on a model.</td>
+<td>Planning quality depends on one LLM call per round.</td>
+</tr>
+<tr>
+<td>D-09</td>
+<td>Hypothesis-first mode starts round 1 with the reasoning agent proposing initial hypotheses before planning.</td>
+<td>Planning needs something to discriminate between.</td>
+<td>One extra model call.</td>
+</tr>
+<tr>
+<td>D-10</td>
+<td>One task per agent at a time (a lock per agent).</td>
+<td>Keeps "the task this agent is working on" well defined for its tools and budgets.</td>
+<td>No intra-agent parallelism.</td>
+</tr>
+<tr>
+<td>D-11</td>
+<td>Specialists in a parallel round see the state frozen at dispatch time, plus their own writes.</td>
+<td>Prompts must not depend on which peer finishes first, or offline replay breaks.</td>
+<td>Specialists don't see a peer's live findings mid-round (they do next round).</td>
+</tr>
+<tr>
+<td>D-12</td>
+<td>Evidence labelling is one batched <code>label_evidence</code> call.</td>
+<td>Per-label calls cost 18 model calls and about 100k tokens per pass in the first live run.</td>
+<td>A malformed item is refused individually inside the batch.</td>
+</tr>
+<tr>
+<td>D-13</td>
+<td>Every tool's error detail reaches the model (<code>include_detailed_errors=True</code>).</td>
+<td>MAF hides it by default, so the model never learned why an evidence id was refused.</td>
+<td>Error text is shown to the model (it is data we generate).</td>
+</tr>
+<tr>
+<td>D-14</td>
+<td>Gate refusals: up to 2 retries per tool per task, then a "move on" result, then the agent's loop is ended (<code>MiddlewareTermination</code>).</td>
+<td>A scripted test looped 12 times ignoring the instruction to move on.</td>
+<td>A stubborn agent loses that task.</td>
+</tr>
+<tr>
+<td>D-15</td>
+<td>Per-agent call caps raised (specialists 24, reconciler 20, reasoning 30, critic 8, reporter 24), with a "N calls left, submit now" note in the last 3 results.</td>
+<td>Live runs hit the cap before agents submitted.</td>
+<td>More tokens per task.</td>
+</tr>
+<tr>
+<td>D-16</td>
+<td>An agent that ends without its submit tool gets one nudge: a fresh request to read the shared state and submit.</td>
+<td>Generic recovery from any cause (cap, model drift).</td>
+<td>One extra call when it fires.</td>
+</tr>
+<tr>
+<td>D-17</td>
+<td>DeepSeek tool calls that leak as raw <code>DSML</code> markup in message text are converted back into function calls by a chat middleware.</td>
+<td>25 of 98 live tasks failed this way; no official provider or library fix exists.</td>
+<td>Model-specific adapter to maintain; it parses only complete invocations.</td>
+</tr>
+<tr>
+<td>D-18</td>
+<td>A hypothesis must name a service from the system-context catalogue.</td>
+<td>The model invented "payments-service DB configuration" as a service.</td>
+<td>Requires the catalogue (assumed current).</td>
+</tr>
+<tr>
+<td>D-19</td>
+<td>The root-cause service is where the cause originates, not where the symptom shows. Stated in the reasoning prompt and checked by the critic.</td>
+<td>dev-02 repeatedly blamed the ETL that skipped rows instead of the service whose schema change caused it.</td>
+<td>A prompt rule, not a guarantee.</td>
+</tr>
+<tr>
+<td>D-20</td>
+<td><em>(Superseded by D-38.)</em> The critic is told to be proportionate and is shown "round N of M".</td>
+<td>It kept challenging conclusions already resting on direct evidence until the budget ran out.</td>
+<td>A risk of approving too early, still gated by the computed checks.</td>
+</tr>
+<tr>
+<td>D-21</td>
+<td><em>(Superseded by D-41.)</em> The reasoning agent keeps 2–4 active hypotheses, labels evidence against rivals as well as for its favourite, and merges duplicates instead of restating.</td>
+<td>Live runs produced 6–8 hypotheses, near-duplicates, and no contradicting labels.</td>
+<td>None.</td>
+</tr>
+<tr>
+<td>D-22</td>
+<td><code>view_state</code> shows a 4-line excerpt of each evidence item, and <code>read_evidence</code> gives the full text.</td>
+<td>With first lines only, the config diff showed as "2 commits, 2 files changed" and the actual change was never seen.</td>
+<td>More tokens per state view.</td>
+</tr>
+</tbody>
+</table>
+<h2>Confidence, budgets and reporting</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Why</th>
+<th>Cost / alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-23</td>
+<td>An "untested competitor" (which blocks a conclusive verdict) is an active rival with P ≥ 5% and no direct evidence.</td>
+<td>The strict rule blocked approval forever on low-probability hypotheses that only ever get correlated evidence.</td>
+<td>A 5% rival without direct evidence no longer blocks.</td>
+</tr>
+<tr>
+<td>D-24</td>
+<td>Same-source diminishing returns: within one hypothesis, source kind and direction, the k-th strongest weight counts 0.5^k.</td>
+<td>One fact seen through several metrics or log lines saturated P at 1.00. Blueprint numbers moved from 0.83 / 0.94 to 0.79 / 0.92; page and tests updated.</td>
+<td>Fixed before any scored run (development scenarios only).</td>
+</tr>
+<tr>
+<td>D-25</td>
+<td>The token cap counts cached tokens too and was raised from 150k to 800k.</td>
+<td>A three-round investigation uses roughly 300–800k tokens, most of them cached.</td>
+<td>Generous; the eval reports cached and uncached separately.</td>
+</tr>
+<tr>
+<td>D-26</td>
+<td>A cap stops new rounds; it never interrupts a round's assessment. Data tools stop at the cap, but reasoning and critique still run.</td>
+<td>The first version stopped right after gathering the evidence the critic had asked for, without assessing it.</td>
+<td>Can overshoot the token cap by one round's assessment.</td>
+</tr>
+<tr>
+<td>D-27</td>
+<td>The root cause is the leading hypothesis's (service, category). The reporter writes the narrative but cannot name a different cause.</td>
+<td>Keeps the report consistent with the computed ranking.</td>
+<td>None.</td>
+</tr>
+<tr>
+<td>D-28</td>
+<td>The baseline's own "conclusive" claim stands in for critic approval; the computed checks still gate it.</td>
+<td>The baseline has no critic, but must face the same deterministic gate.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2>Evaluation</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Why</th>
+<th>Cost / alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-29</td>
+<td>Scores: 1.0 MATCH, 0.5 PARTIAL, 0 MISMATCH. Inconclusive scenarios pass only if the missing evidence is named. Each answer sheet has an <code>accept</code> list (equally right) and a <code>partial</code> list.</td>
+<td>Root causes can legitimately be filed under two services (for example, the changed service or the failing pipeline).</td>
+<td>Answer sheets encode judgement calls; they are in <code>data/ground_truth/</code> for review.</td>
+</tr>
+<tr>
+<td>D-30</td>
+<td>Grounding precision also scans free text (summary, causal chain, action rationales) for evidence ids that no tool returned.</td>
+<td>The gate already guarantees grounded facts; free text is where an ungrounded citation could still appear.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>D-31</td>
+<td>8 of the 14 scored scenarios inject tool faults (timeouts, rate limits, 5xx, partial results, no data).</td>
+<td>Tool failures are a test category of their own.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>D-32</td>
+<td>The scenario kit clamps generated metric noise at zero.</td>
+<td>Noise produced a negative wait time (−22 ms).</td>
+<td>—</td>
+</tr>
+<tr>
+<td>D-33</td>
+<td>The critic can conclude <code>no_incident</code> (with a reason; refused while any hypothesis is at P ≥ 0.6).</td>
+<td>Found on scored scenario sc-13 in a 4-run smoke batch: the multi-agent loop had no end state for "nothing is broken" while the baseline did. Structural fix (a missing end state), not tuned to the scenario's content. The smoke batch is discarded; the reported eval runs after this fix.</td>
+<td>Disclosed because it came from a scored scenario.</td>
+</tr>
+<tr>
+<td>D-34</td>
+<td>The scored eval runs with thinking enabled (your choice) and per-run caps raised to 1800 s wall time and 1.5M tokens for both systems.</td>
+<td>With thinking on, one multi-agent run took over 15 minutes; the default 600 s / 800k caps would have cut runs short systematically.</td>
+<td>Prompts were tuned with thinking disabled.</td>
+</tr>
+<tr>
+<td>D-35</td>
+<td>A turn's tool calls run sequentially, in the order the model issued them (<code>allow_concurrent_invocation=False</code>). Replay also accepts any ordering of a turn's trailing tool results.</td>
+<td>Found while proving replay: MAF ran a turn's tool calls concurrently, so state writes, <code>view_state</code> output and even hypothesis ids depended on timing. The <code>main</code> batch was recorded before this fix and replays only partway.</td>
+<td>Slower turns when the model issues several data calls at once. A fresh record/replay of sc-01 now reproduces all 18 report fields exactly with no API key (<code>docs/eval/replay-proof/</code>).</td>
+</tr>
+<tr>
+<td>D-36</td>
+<td>Knowledge base: a Mongo-shaped <code>KnowledgeStore</code> contract with a JSON-file stub (<code>services</code>, <code>investigations</code>, <code>lessons</code>). Context and history connectors read from it; runs write back only with <code>KB_DIR</code> set; evaluation always uses a read-only copy per run.</td>
+<td>Approved scope. Read-only in evaluation prevents answer leakage between scored runs.</td>
+<td>Keyword (TF-IDF) search in the stub; a real <code>$text</code> or vector index comes with Mongo.</td>
+</tr>
+<tr>
+<td>D-37</td>
+<td>Multi-replica: round-boundary checkpoints, resume on another worker, a file-locked JSON queue with leases, <code>enqueue</code>/<code>worker</code> commands, and a console that tails run logs from other processes.</td>
+<td>Approved scope. Content-derived ids make re-running a round idempotent.</td>
+<td>Single host only; multi-host needs Redis, SQS or Postgres behind the same queue methods. Fault-injection counters reset on resume.</td>
+</tr>
+</tbody>
+</table>
+<h2>Tuning after the eval RCA</h2>
+<p>The first scored eval showed no multi-agent advantage (see <code>docs/RCA.md</code>). Two findings drove these changes:
+the critic's challenges flipped 2 right answers to wrong for every 9 wrong-to-right, and on ITBench the agents
+never queried the fault component because no tool could find it.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Why</th>
+<th>Cost / alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-38</td>
+<td>The critic becomes a verifier. Its default is to approve, and its verdict is structured: one <code>failed_check</code> (mechanism, timing, rival, contradiction, origin, effect_size) with cited evidence, one question, one addressee. When the computed checks pass it may challenge only for rival or origin. A repeated question is refused. A challenge in the final round is refused.</td>
+<td>29 of 40 challenges were made when the gate already passed. Letting the gate decide when to stop would have raised the multi-agent mean from 0.79 to 0.88 on conclusive scenarios.</td>
+<td>A real rival found late can still be missed when it has no evidence yet.</td>
+</tr>
+<tr>
+<td>D-39</td>
+<td>The verifier may declare the evidence <code>insufficient</code> (a FAILURE performative listing the missing evidence). This ends the run as inconclusive, and the list goes into the report.</td>
+<td>Before this, an unanswerable challenge simply ran out the rounds, and the report could not say what was missing.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>D-40</td>
+<td>Budget: tuned, not raised. There are still 3 rounds and 40 tool calls. A 4th round is earned only if the last round made progress (the leader changed, or its P rose by ≥ 0.15) and a challenge is pending.</td>
+<td>Round-capped runs scored 0.50, but extra rounds without progress only repeated questions. Tool-capped baseline runs scored 0.82, so the tool cap was not binding.</td>
+<td>Stalled investigations stop sooner, which is the intent.</td>
+</tr>
+<tr>
+<td>D-41</td>
+<td>The reasoning agent must commit: <code>submit_ranking</code> needs a falsifier (what would refute the leader) and a <code>next_test</code>. From round 2 at most 3 hypotheses may be active; a new one must displace one.</td>
+<td>The previous runs widened instead of converging (6–8 hypotheses, open-ended notes). The planner now plans the named test.</td>
+<td>A cap can force an early merge; refuting is cheap.</td>
+</tr>
+<tr>
+<td>D-42</td>
+<td>New tools: <code>scan_metrics</code> and <code>scan_errors</code> (fleet-wide, ranked by change around a pivot), <code>find_services</code> (fuzzy catalogue search), and the Kubernetes tools <code>describe_object</code> and <code>object_changes</code>.</td>
+<td>ITBench: 0 queries to the fault service in 016 and 080, because the agents only queried the services that alerted. A tool should be able to point at the cause even when the alert does not.</td>
+<td>More tools in each prompt. Fixtures implement the same Prometheus matchers (<code>=~</code>, <code>!~</code>).</td>
+</tr>
+<tr>
+<td>D-43</td>
+<td>Prompts rewritten around incident-response method: change-first triage, RED/USE, Kepner-Tregoe IS/IS-NOT, and hypothetico-deductive falsification. Every role answers decision-first. The single agent gets the same method plus a six-point self-verification before reporting.</td>
+<td>Asked for decisive, convergent stances. The baseline under-claimed in the RCA, so it gets the same checks the verifier applies, to keep the comparison fair.</td>
+<td>Longer prompts (about 2.5k words in total).</td>
+</tr>
+<tr>
+<td>D-44</td>
+<td>The ITBench importer now brings in topology edges (parent/child spans across services, and client spans to known hosts), window spans (all errors kept, 1 in 20 OK), and Kubernetes object versions. A Deployment whose pod template changed becomes a rollout with a diff. Scale-ups stay as events, not deploys.</td>
+<td>All result-bearing data must be reachable by the agents. Before this there were 22–23 fake deploys per scenario, no traces and an empty topology.</td>
+<td>The import streams about 600 MB per scenario. Edges come from traces, not a declared catalogue.</td>
+</tr>
+<tr>
+<td>D-45</td>
+<td>The category describes what changed, not how it shipped: a config value changed in a release is <code>config_change</code>, a migration is <code>schema_change</code>, and <code>bad_deploy</code> is for code defects or broken rollouts. Stated in the shared <code>propose_hypothesis</code> field description, so it applies to both systems.</td>
+<td>Dev tuning (dev-01, dev-02): the multi-agent run named the right service and mechanism but filed both under <code>bad_deploy</code>, because change-first triage framed them as releases.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>D-46</td>
+<td>Budgets are explicit. A planned specialist request gets at least 4 data queries, and the intent spells the budget out ("up to N data queries; state tools are not counted"). Agents without data tools are told they have no data queries and unlimited state tools.</td>
+<td>Scored batch <code>tuned</code>, sc-05: my survey template ("run scan_metrics and scan_errors") led the planner to set a budget of 2, so the specialists never zoomed in. The reasoning agent read <code>tool_calls: 1</code> as one call in total and skipped labelling. The scenario ended inconclusive after 10 tool calls.</td>
+<td>Structural, found on a scored scenario; disclosed.</td>
+</tr>
+<tr>
+<td>D-47</td>
+<td>The verifier may conclude <code>no_incident</code> over a leading <code>demand_change</code> theory: expected load is not a fault.</td>
+<td>Scored batch <code>tuned</code>, sc-13: the system correctly found the documented month-end load, but the gate (no <code>no_incident</code> while P ≥ 0.6) left the verifier no way to say that nothing is broken.</td>
+<td>Structural, found on a scored scenario; disclosed. A real demand surge that breaks an SLO can still be approved as the root cause.</td>
+</tr>
+<tr>
+<td>D-48</td>
+<td>ITBench import: the impact start is the first alert of the densest 10-minute burst, and an object version is stamped with its last managed-field write rather than the time a snapshot saw it.</td>
+<td>In 3 of 4 scenarios a lone, routine frontend-proxy error alert fired 13–17 minutes before the incident. That made the real fault (016: <code>QUOTE_ADDR</code> set to <code>quote:0000</code>, which the agents found) look like it came after the symptom, so the agents correctly rejected it.</td>
+<td>Before and after are both reported (<code>*-pre-burst</code>). The rule uses alerts only, never the answer.</td>
+</tr>
+<tr>
+<td>D-49</td>
+<td>A third system, <code>hybrid</code>: one investigator holds the whole investigation (the baseline's agent, prompt and tools). It adds <code>delegate</code>, which sends scoped deep dives to the observability or change worker over A2A (8 data queries each, compressed answer and evidence ids back), and <code>verify</code>, which asks the independent verifier (at most 3 times). Only the verifier's approval allows a conclusive report.</td>
+<td>The multi-agent evaluation showed no accuracy gain at 2.5× the tokens. Its wins came from the verifier, and its losses from handoffs between peers each holding part of the theory (wrong origin, the wrong signal chased, budget misreads). Cross-source correlation needs one context, so collaboration should compress and check, not split the theory.</td>
+<td>It shares the baseline's loop (<code>run_investigator</code>); the baseline's behaviour is unchanged.</td>
+</tr>
+<tr>
+<td>D-50</td>
+<td>In the hybrid, the last of the three verifications must decide: it has no extension round.</td>
+<td>Found in review after the first hybrid batch. The hybrid never set <code>round_start_leader</code>, so an extension always looked earned, and the verifier could challenge on its final call (hybrid sc-05 challenged three times and ran out of tool calls). The whole hybrid batch and its ITBench runs were re-run; the first batch is kept as <code>docs/eval/hybrid-v1/</code>.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></details></section><section class="view pane" id="results" hidden><div class="results-embed">
+  <section class="lede">
+    <h1>Does a team of AI agents find the cause of an outage better than one agent?</h1>
+    <p class="answer" id="answer">Loading the results…</p>
+    <p>One pre-registered test. Rules fixed before it ran; numbers rechecked by a second AI model.</p>
+  </section>
+
+  <section aria-labelledby="how">
+    <h2 id="how">How we tested</h2>
+
+    <ol class="steps">
+      <li><b>30 new incidents</b>Realistic outages, made after the code froze.</li>
+      <li><b>Hidden answers</b>The agents never see the answer key.</li>
+      <li><b>4 setups × 2 tries</b>240 investigations, same tools and budget.</li>
+      <li><b>Strict scoring</b>Only the exact answer counts.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="setups">
+    <h2 id="setups">The four setups</h2>
+    <p class="sub">Same tools and rules. They differ in who digs and who checks.</p>
+    <div class="setups" id="setup-cards"></div>
+  </section>
+
+  <section aria-labelledby="results-h">
+    <h2 id="results-h">What we found</h2>
+    <p class="sub" id="results-sub"></p>
+    <div style="display:grid; gap:18px">
+      <figure class="chart" style="margin:0">
+        <h3>How often each setup got the exact answer</h3>
+        <p class="note">Thin line: the range chance allows. They overlap, so no winner.</p>
+        <svg id="c-accuracy" role="img" aria-label="Accuracy per setup with uncertainty ranges"></svg>
+        <details class="numbers"><summary>Show the numbers</summary><table id="t-accuracy"></table></details>
+      </figure>
+      <figure class="chart" style="margin:0">
+        <h3>Where they differ: knowing when not to answer</h3>
+        <p class="note">Last two groups are small; hints, not proof.</p>
+        <div class="legend-row" id="legend"></div>
+        <div class="multiples" id="c-truth"></div>
+        <details class="numbers"><summary>Show the numbers</summary><table id="t-truth"></table></details>
+      </figure>
+      <figure class="chart" style="margin:0">
+        <h3>What each setup costs</h3>
+        <p class="note">AI model calls per investigation. *Latency measured under extra load.</p>
+        <svg id="c-cost" role="img" aria-label="Model calls per investigation per setup"></svg>
+        <details class="numbers"><summary>Show the numbers</summary><table id="t-cost"></table></details>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="stats" class="twocol">
+    <div>
+      <h2 id="stats">What the statistics say</h2>
+      <p class="sub">"Helps" needs a clear 15-point win.</p>
+      <ul class="verdicts" id="verdicts"></ul>
+    </div>
+    <div>
+      <h2>On real outage data</h2>
+      <p class="sub">11 real recorded outages (ITBench-Lite).</p>
+      <table class="plain" id="t-itbench"></table>
+      <p class="fine">No setup is reliable here, and none is better.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="means">
+    <h2 id="means">What it means</h2>
+    <ul class="takeaways">
+      <li><b>A team of agents did not help</b>, and cost up to 2.7× more.</li>
+      <li><b>All setups find real causes about equally.</b> Saying "nothing's broken" is the hard part.</li>
+      <li><b>A critic looks promising</b> for that, at about 20% more cost. Not yet proven.</li>
+      <li><b>Matches the field:</b> agent teams help with parallel searches or too much data for one agent.</li>
+    </ul>
+    <p class="fine">Limits: one model, two tries, generated incidents. A larger run is planned.</p>
+  </section>
+</div>
+<details class="more"><summary>Full evaluation</summary><ul><li>240 runs: 30 held-out incidents × 4 setups × 2 tries</li><li>No setup beat the single agent by the pre-registered 15-point margin</li><li>The team cost 2.7× the model calls; earlier rounds kept as history</li></ul><details class="more"><summary>Full text</summary><h1>Evaluation results</h1>
+<blockquote>
+<p><strong>About the review.</strong> The protocol and the final review were written by an AI model (Claude Fable), run as a
+sub-agent of the coding assistant, not by a person. It is a second model, not an independent party: it had the
+project's context, designed the protocol, and later reviewed the run it designed. Its numbers can be checked
+against the committed grade files with <code>scripts/analyze_final.py</code>.</p>
+</blockquote>
+<p><strong>The result to quote is the pre-registered sample run below.</strong> It was designed by that AI model, frozen
+before running, and run on 30 held-out worlds that no system had seen. Rounds 1 and 2 further down are the
+development history that led to it.</p>
+<h2>Pre-registered sample run (held-out)</h2>
+<p><strong>Protocol:</strong> <a href="#protocol">EVAL_PROTOCOL.md</a>.
+- <strong>Arms:</strong> single agent (A), single agent with an independent verifier (V), hybrid (H: one investigator with
+  delegated workers and the verifier), and the multi-agent system (M). Tools, evidence gate, confidence function
+  and caps are identical.
+- <strong>Worlds:</strong> 30 held-out, generated at the freeze from the release tag's SHA. Each has 40-60 services, 20k+ log
+  lines, symptom propagation, unrelated movers, near-miss decoys and flaky tools. There are 23 conclusive,
+  4 no-incident and 3 inconclusive truths, at easy, medium and hard difficulty.
+- <strong>Run:</strong> 2 repeats × 4 arms = 240 runs. One model with thinking on and effort high, caps of 60 tool calls and
+  3 rounds or verifications, no web search, recorded.
+- <strong>Clean run:</strong> 0 crashes and 0.74 agent failures per 1,000 model calls (abort line: 20). Grounding precision is
+  1.000 in every run but one. The single agent's hx-03 r1 scores 0.985, because its free text cites one evidence id
+  no tool returned; it is filed as a bug (§2.6). The arm mean is 0.9997.
+- <strong>Data:</strong> <code>docs/eval/sample-hx/</code> (<code>grades.jsonl</code>, <code>analysis.md</code>).</p>
+<h3>Pre-registered decisions (strict accuracy, primary; paired by scenario, Holm-corrected, δ = 0.15)</h3>
+<table>
+<thead>
+<tr>
+<th>Contrast</th>
+<th>Estimate</th>
+<th>95% CI</th>
+<th>90% CI</th>
+<th>Decision by rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single + verifier − single</td>
+<td>+0.050</td>
+<td>[−0.08, +0.18]</td>
+<td>[−0.07, +0.17]</td>
+<td>inconclusive</td>
+</tr>
+<tr>
+<td>Hybrid − single</td>
+<td>+0.000</td>
+<td>[−0.17, +0.17]</td>
+<td>[−0.13, +0.15]</td>
+<td>equivalent, but fragile: the upper bound sits exactly on the 0.15 margin, and the hx-26 sensitivity row makes it inconclusive</td>
+</tr>
+<tr>
+<td>Multi-agent − single</td>
+<td>−0.050</td>
+<td>[−0.22, +0.10]</td>
+<td>[−0.18, +0.08]</td>
+<td>inconclusive</td>
+</tr>
+</tbody>
+</table>
+<p>No architecture is shown to help or to hurt, and none of the secondary contrasts is significant. The one
+"equivalent" is not robust, since the hx-26 sensitivity row makes it inconclusive. As A7
+anticipated, the sample is powered only for effects of about 0.25 or more, and the full run (5 repeats) is
+committed to as the next step.</p>
+<h3>Per arm</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Single</th>
+<th>Single + verifier</th>
+<th>Hybrid</th>
+<th>Multi-agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strict accuracy</td>
+<td>0.80</td>
+<td><strong>0.85</strong></td>
+<td>0.80</td>
+<td>0.75</td>
+</tr>
+<tr>
+<td>Calibrated score (confident wrong = −0.5)</td>
+<td>0.75</td>
+<td><strong>0.83</strong></td>
+<td><strong>0.83</strong></td>
+<td>0.71</td>
+</tr>
+<tr>
+<td>Confident wrong, share of runs</td>
+<td>0.18</td>
+<td>0.15</td>
+<td><strong>0.10</strong></td>
+<td>0.15</td>
+</tr>
+<tr>
+<td>Strict, conclusive truths</td>
+<td><strong>0.91</strong></td>
+<td><strong>0.91</strong></td>
+<td>0.80</td>
+<td>0.83</td>
+</tr>
+<tr>
+<td>Strict, no-incident truths</td>
+<td>0.50</td>
+<td>0.62</td>
+<td><strong>0.75</strong></td>
+<td><strong>0.75</strong></td>
+</tr>
+<tr>
+<td>Strict, inconclusive truths</td>
+<td>0.33</td>
+<td>0.67</td>
+<td><strong>0.83</strong></td>
+<td>0.17</td>
+</tr>
+<tr>
+<td><strong>Tokens per run vs single</strong> [95% CI]</td>
+<td>1.00</td>
+<td>1.05 [0.95, 1.16]</td>
+<td>1.15 [1.04, 1.25]</td>
+<td><strong>1.75 [1.55, 1.97]</strong></td>
+</tr>
+<tr>
+<td><strong>Model calls per run vs single</strong></td>
+<td>1.00</td>
+<td>1.21 [1.12, 1.30]</td>
+<td>1.44 [1.33, 1.55]</td>
+<td><strong>2.67 [2.42, 2.92]</strong></td>
+</tr>
+<tr>
+<td>Uncached input tokens vs single</td>
+<td>1.00</td>
+<td>1.65</td>
+<td>2.3</td>
+<td><strong>5.2</strong></td>
+</tr>
+<tr>
+<td>Output tokens vs single</td>
+<td>1.00</td>
+<td>1.3</td>
+<td>1.6</td>
+<td><strong>3.4</strong></td>
+</tr>
+<tr>
+<td>Data tool calls per run</td>
+<td>50.3</td>
+<td>47.7</td>
+<td>48.4</td>
+<td>35.0</td>
+</tr>
+<tr>
+<td>Latency per run (s; measured under extra load, A8)</td>
+<td>222</td>
+<td>286</td>
+<td>343</td>
+<td>628</td>
+</tr>
+<tr>
+<td>Key-evidence recall (grounding)</td>
+<td>0.97</td>
+<td>0.96</td>
+<td>0.96</td>
+<td>0.91</td>
+</tr>
+<tr>
+<td>Grounding precision (cited ids a tool returned)</td>
+<td>0.9997</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Runs stopped by the 60-call cap</td>
+<td>26 / 60</td>
+<td>26 / 60</td>
+<td>19 / 60</td>
+<td>0 / 60</td>
+</tr>
+</tbody>
+</table>
+<h3>What it shows</h3>
+<p>The wording below follows the AI final review (<a href="#protocol">FINAL_REVIEW.md</a>), which tightened
+several of the first draft's claims.</p>
+<ol>
+<li><strong>Splitting the investigation produced no detectable gain.</strong> At 95%, strict-accuracy gains above +0.10
+   (multi-agent) and +0.17 (hybrid) are excluded, while model calls rose 2.7× and 1.4×, and output tokens 3.4× and
+   1.6×. This run does not test <em>why</em> (for example, information lost at handoffs).</li>
+<li><strong>A verifier on a single-context investigator abstained correctly more often; the same verifier inside the
+   multi-agent arm did not.</strong> On the 7 worlds whose right answer is "nothing is broken" or "cannot tell", correct
+   abstentions were 6/14 (single), 9/14 (single + verifier), 11/14 (hybrid) and 7/14 (multi-agent). This is not
+   significant, and it is confounded: every inconclusive-truth run in the single-context arms hit the tool cap.</li>
+<li><strong>The verifier alone costs no root-cause accuracy; the hybrid and multi-agent arms trade some.</strong> On conclusive
+   truths single + verifier equals the single agent (0.91, paired +0.00 [−0.07, +0.07]). The hybrid is −0.11
+   [−0.24, 0.00] and multi-agent −0.09 [−0.22, +0.04].</li>
+<li><strong>The tool cap.</strong> It stopped 32-43% of the single-context arms' runs and never a multi-agent run, whose round
+   structure binds it first (35 data calls per run against 50 for the single agent). Capped single-context runs
+   scored 0.62 strict against 0.94 for uncapped ones, partly because the cap hits hard worlds more. Any handicap
+   falls on the single-context arms, so multi-agent not winning is robust to it.</li>
+</ol>
+<p><strong>Final assertion (AI review).</strong> On 30 pre-registered, held-out synthetic incident worlds (one model,
+two repeats), neither adding peers that split the investigation nor adding workers that dig for a single
+investigator detectably improved root-cause accuracy, while cost rose 1.4-2.7× in model calls. Adding only an
+independent verifier cost about 21% more model calls, cost no root-cause accuracy, and had the best point estimates
+for knowing when not to answer, though that is not significant and is confounded with the tool cap. This
+<strong>qualifies</strong> the hypothesis that one context beats a team: it fits the literature, where decomposition pays for
+parallel breadth or context overflow, and these worlds needed neither. The full run, and worlds that exceed one
+context, are needed to settle it.</p>
+<h3>Caveats</h3>
+<ul>
+<li>2 repeats, 30 worlds, one model. The CIs are ±0.13-0.22, and the decision rules give one fragile "equivalent";
+  the rest are inconclusive.</li>
+<li>The worlds are synthetic, though generated by rule from a seed nobody chose, with realistic scale and noise.</li>
+<li>Latency is reported, but it was measured while the ITBench batch also ran (A8), so treat it as indicative. Tokens
+  and model calls are unaffected.</li>
+<li>The hx-26 sensitivity row (also accepting <code>config_change</code>) adds 0.03 to the single and single + verifier arms.
+  It turns hybrid − single from "equivalent" into "inconclusive" (90% CI [−0.17, +0.10]) and moves multi-agent −
+  single to −0.08 (still inconclusive).</li>
+</ul>
+<h2>ITBench-Lite sample (real telemetry, secondary)</h2>
+<p>The 11 new scenarios, chosen by rule (itb-001 excluded, A7), with 1 repeat: strict 5/11 for the single agent,
+3/11 for single + verifier, 5/11 for the hybrid and 5/11 for the multi-agent system. The trivial "always flagd"
+floor would match all 11, so a stricter count is the service the flag acts on. Named in any verdict, that is 2, 3,
+3 and 3 of 11; strictly (a conclusive verdict with a matching category), it is 2, 0, 2 and 2. The impact time precedes the injected change in about half of these worlds (A6), which hurts every
+arm. On real telemetry no arm is reliable, and none is better than the others. Details are in
+<a href="#itbench">ITBENCH.md</a>.</p>
+<h2>History: round 1, multi-agent vs single agent (3 repeats)</h2>
+<p><strong>Setup</strong>
+- <strong>Scenarios:</strong> 14 scored scenarios (<code>data/scenarios/sc-*</code>), each run 3 times on each system, giving 84 runs and no crashes.
+- <strong>Model:</strong> DeepSeek V4.1 Flash on BytePlus ModelArk, thinking enabled.
+- <strong>Caps per run, identical for both systems:</strong> 3 rounds, 40 tool calls, 1.5M tokens, 1800 s.
+- <strong>Grading:</strong> deterministic, against answer sheets fixed before the run (<code>data/ground_truth/</code>).
+- <strong>Raw data:</strong> <code>docs/eval/main/</code> (<code>grades.jsonl</code>, <code>summary.json</code>, <code>results.md</code>); full run logs under <code>runs/main-*</code>.
+- <strong>Baseline:</strong> one agent with the same data tools, state tools, evidence gate, confidence function, report tool,
+  budgets and fault seeds, but no orchestrator, specialists, reconciler, critic or A2A
+  (<a href="#architecture">ARCHITECTURE.md</a>).</p>
+<h3>Headline</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Multi-agent</th>
+<th>Single-agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Root-cause accuracy</strong> (mean score: 1 match, 0.5 partial, 0 miss)</td>
+<td><strong>0.80</strong></td>
+<td><strong>0.82</strong></td>
+</tr>
+<tr>
+<td>Accuracy, median of the 3 repeats per scenario</td>
+<td>0.89</td>
+<td>0.89</td>
+</tr>
+<tr>
+<td>Accuracy per repeat (r1 / r2 / r3)</td>
+<td>0.71 / 0.86 / 0.82</td>
+<td>0.79 / 0.82 / 0.86</td>
+</tr>
+<tr>
+<td>Outcomes (42 runs each)</td>
+<td>23 MATCH, 11 PARTIAL, 2 MISMATCH, 5 PASS, 1 FAIL</td>
+<td>23 MATCH, 13 PARTIAL, 5 PASS, 1 FAIL</td>
+</tr>
+<tr>
+<td>Causal-chain coverage</td>
+<td>0.75</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td><strong>Evidence grounding</strong>: share of cited ids a tool actually returned</td>
+<td><strong>1.000</strong></td>
+<td><strong>1.000</strong></td>
+</tr>
+<tr>
+<td>Key-evidence recall</td>
+<td>0.79</td>
+<td>0.81</td>
+</tr>
+<tr>
+<td>Tool calls per run</td>
+<td>29.6</td>
+<td>32.5</td>
+</tr>
+<tr>
+<td>Model calls per run</td>
+<td>83.6</td>
+<td>24.0</td>
+</tr>
+<tr>
+<td>Input tokens per run (cached)</td>
+<td>575k (457k)</td>
+<td>259k (244k)</td>
+</tr>
+<tr>
+<td>Output tokens per run</td>
+<td>88k</td>
+<td>16k</td>
+</tr>
+<tr>
+<td>Latency per run</td>
+<td>490 s</td>
+<td>114 s</td>
+</tr>
+<tr>
+<td>Failed agent tasks per run</td>
+<td>0.02</td>
+<td>0.00</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In one sentence:</strong> on this benchmark the multi-agent system is as accurate as a strong single agent that shares
+its scaffolding, not more accurate, and it costs about 4× the latency and 5× the output tokens.</p>
+<h3>Per scenario</h3>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Expected</th>
+<th>Multi-agent</th>
+<th>Single-agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sc-01 bad deploy (control)</td>
+<td>bad_deploy on orders-api</td>
+<td>MATCH MATCH MATCH</td>
+<td>MATCH MATCH MATCH</td>
+</tr>
+<tr>
+<td>sc-02 config push + decoy deploy</td>
+<td>config_change on inventory-svc</td>
+<td>MATCH MATCH MATCH</td>
+<td>MATCH MATCH MATCH</td>
+</tr>
+<tr>
+<td>sc-03 feature flag, no deploy</td>
+<td>feature_flag on tax-svc</td>
+<td>PARTIAL MATCH MATCH</td>
+<td>MATCH PARTIAL MATCH</td>
+</tr>
+<tr>
+<td>sc-04 dependency outage, symptom in caller</td>
+<td>dependency_outage on mail-relay</td>
+<td><strong>MATCH MATCH MATCH</strong></td>
+<td>PARTIAL PARTIAL MATCH</td>
+</tr>
+<tr>
+<td>sc-05 memory vs noisy neighbour</td>
+<td>resource_exhaustion on image-resizer</td>
+<td>PARTIAL MATCH MATCH</td>
+<td>MATCH MATCH MATCH</td>
+</tr>
+<tr>
+<td>sc-06 quota, ticket blames release</td>
+<td>quota_limit on blob-gateway</td>
+<td><strong>MATCH PARTIAL MATCH</strong></td>
+<td>PARTIAL PARTIAL PARTIAL</td>
+</tr>
+<tr>
+<td>sc-07 certificate expiry reads as 403</td>
+<td>certificate_expiry on bank-connector</td>
+<td>PARTIAL PARTIAL MISMATCH</td>
+<td><strong>MATCH PARTIAL MATCH</strong></td>
+</tr>
+<tr>
+<td>sc-08 DNS, metrics backend down</td>
+<td>dns_failure on internal-dns</td>
+<td><strong>MATCH MATCH MATCH</strong></td>
+<td>PARTIAL MATCH MATCH</td>
+</tr>
+<tr>
+<td>sc-09 retry storm after rollback</td>
+<td>retry_storm on api-gateway</td>
+<td>PARTIAL MATCH MATCH</td>
+<td>PARTIAL MATCH MATCH</td>
+</tr>
+<tr>
+<td>sc-10 clock skew, logs contradict</td>
+<td>clock_skew on session-svc</td>
+<td>MATCH MATCH MATCH</td>
+<td>MATCH MATCH MATCH</td>
+</tr>
+<tr>
+<td>sc-11 silent pipeline stall</td>
+<td>data_pipeline_failure on search-indexer</td>
+<td>PARTIAL PARTIAL MISMATCH</td>
+<td><strong>PARTIAL MATCH MATCH</strong></td>
+</tr>
+<tr>
+<td>sc-12 silent telemetry gap</td>
+<td>telemetry_gap on billing-api</td>
+<td>PARTIAL PARTIAL PARTIAL</td>
+<td>PARTIAL PARTIAL PARTIAL</td>
+</tr>
+<tr>
+<td>sc-13 false alarm</td>
+<td>no incident</td>
+<td>FAIL PASS PASS</td>
+<td>PASS PASS FAIL</td>
+</tr>
+<tr>
+<td>sc-14 genuinely inconclusive</td>
+<td>inconclusive, names missing evidence</td>
+<td>PASS PASS PASS</td>
+<td>PASS PASS PASS</td>
+</tr>
+</tbody>
+</table>
+<p>By mean score per scenario, multi-agent is better on 3 (sc-04, sc-06, sc-08), the single agent on 3 (sc-05,
+sc-07, sc-11), and they tie on 8.</p>
+<h3>What the runs show</h3>
+<ol>
+<li><strong>Grounding comes from the gate, not from collaboration.</strong> Both systems cite only evidence a tool returned
+   (precision 1.000 across 84 runs) because both share the evidence gate. That gate turned out to be the strongest
+   design choice. Since the baseline shares it, the comparison isolates collaboration, and collaboration adds no
+   grounding on top.</li>
+<li><strong>Where multi-agent wins, it wins on scope.</strong> In sc-04 (a mail-relay outage surfacing as sign-up errors), sc-06
+   (a write quota behind a misleading ticket) and sc-08 (a DNS record deletion while metrics were down), the
+   planner's separate survey of changes and dependencies, and the critic's "is this the origin?" check, pushed the
+   investigation past the loudest symptom. The single agent more often named the symptom service or stopped at
+   "inconclusive" with the right leader.</li>
+<li><strong>Where multi-agent loses, it loses to its critic.</strong>
+   - Its 8 runs that ended on the round cap (out of 42) are mostly a correct leading hypothesis the critic never
+     approved: sc-11 r3 ended inconclusive with the right family at P = 0.99, and sc-07 r1–r2 led with certificate
+     expiry but kept asking for one more confirmation.
+   - With thinking enabled, the critic is markedly more sceptical than in the thinking-disabled tuning runs (about
+     3× the critique tokens).
+   - The proportionality rule (D-20) was tuned without thinking and does not hold up with it.</li>
+<li><strong>The single agent under-claims instead.</strong> 31 of its runs ended because it decided to finish. In sc-03, sc-04
+   and sc-08 it submitted "inconclusive" with its leader at P = 0.74–0.96, so the computed gate never got a chance
+   to accept a conclusive verdict.</li>
+<li><strong>Both fall for the same traps.</strong>
+   - sc-12: both name the config change that disabled the metrics exporter instead of calling it a telemetry gap.
+     That is arguably also right, but the answer sheet was fixed in advance and is not changed after the fact.
+   - sc-06: the single agent always blames the feature flag that tripled writes rather than the quota that rejected them.
+   - sc-13: each system once treated expected month-end load as an incident, despite the runbook.</li>
+<li><strong>Honest "inconclusive" works.</strong> sc-14 passed 6/6: both systems declined to name a cause and listed the missing
+   load-balancer and pod evidence.</li>
+<li><strong>Variance is real.</strong> Only 7 of 14 scenarios gave the same score on all three repeats for either system;
+   multi-agent's per-repeat accuracy ranged from 0.71 to 0.86. A single run per system would not have supported any conclusion.</li>
+</ol>
+<h3>Caveats</h3>
+<ul>
+<li><strong>Small benchmark, one model, authored scenarios.</strong> 14 scenarios × 3 repeats is enough to see patterns, not
+  enough to rank systems with confidence.</li>
+<li><strong>Tuned one way, evaluated another.</strong> Prompts were tuned on 3 development scenarios with thinking disabled; this
+  batch ran with thinking enabled, by request. Thinking changed the critic's behaviour (finding 3).</li>
+<li><strong>This batch is not exactly replayable.</strong> It was recorded before tool calls were made sequential (D-35), so
+  replaying it diverges partway through some runs. The replay mechanism itself is proven on a fresh recording
+  (<code>docs/eval/replay-proof/</code>: all 18 report fields reproduced with no API key).</li>
+<li><strong>No LLM judge.</strong> Grading is deterministic on structured reports. Free-text quality (summaries, actions) is not scored.</li>
+</ul>
+<h3>What would move the numbers (acted on in round 2)</h3>
+<ul>
+<li><strong>Tie the critic's approval to the computed checks after round 2.</strong> If P ≥ 0.6, the margin holds and no
+  contradiction is open, approve automatically unless the critic names a specific rival with direct evidence.
+  That would have converted most of the multi-agent round-cap misses.</li>
+<li><strong>Specialists on a cheaper, non-thinking model; thinking only for reasoning and critique.</strong> That would cut most of
+  the 5× output-token cost.</li>
+<li><strong>A "symptom vs origin" check in the baseline's prompt</strong> would likely close part of its gap on sc-04 and sc-06. It
+  is the part of the multi-agent design that paid off.</li>
+</ul>
+<h2>History: round 2, tuning and a third system</h2>
+<p><strong>What changed (both systems unless noted; <a href="#decisions">DECISIONS.md</a> D-38 to D-49)</strong>
+- <strong>Verifier instead of critic</strong> (multi-agent):
+  - approve by default
+  - challenge only on one named failed check, with evidence
+  - declare the evidence insufficient when no source can decide
+  - no repeated or final-round challenges
+  - a 4th round only when the last one made progress
+- <strong>Convergence</strong> (multi-agent): a falsifier and a next test with every ranking; at most 3 active hypotheses from
+  round 2.
+- <strong>New tools</strong>: fleet-wide <code>scan_metrics</code> / <code>scan_errors</code>, fuzzy <code>find_services</code>, Kubernetes <code>describe_object</code> /
+  <code>object_changes</code>.
+- <strong>Playbook prompts</strong>: change-first triage, RED/USE, IS/IS-NOT, falsification, decision-first answers. The
+  single agent got the same method plus the verifier's six checks as a self-check.
+- <strong>Fixes found on scored scenarios</strong>, structural and disclosed:
+  - explicit task budgets (D-46)
+  - <code>no_incident</code> allowed over expected demand (D-47)
+  - category by what changed, not how it shipped (D-45, found on development scenarios)
+- <strong><code>hybrid</code>, a third system</strong> (D-49; <a href="#architecture">ARCHITECTURE.md</a>):
+  - the single agent's investigator, holding the whole investigation in one context
+  - plus <code>delegate</code> (scoped deep dives by the observability or change worker over A2A)
+  - plus <code>verify</code> (the independent verifier; only its approval allows a conclusive report)</p>
+<p><strong>Batches</strong> (one repeat each, thinking enabled, the same caps as round 1):
+- single agent: <code>docs/eval/tuned/</code>
+- multi-agent: <code>docs/eval/tuned-v2/</code>, re-run after D-46/D-47; the single agent's code did not change between the two
+- hybrid: <code>docs/eval/hybrid/</code></p>
+<h3>Headline</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Multi-agent</th>
+<th>Single agent</th>
+<th>Hybrid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Root-cause accuracy</strong></td>
+<td><strong>0.86</strong></td>
+<td><strong>0.89</strong></td>
+<td><strong>0.86</strong></td>
+</tr>
+<tr>
+<td>Outcomes</td>
+<td>8 MATCH, 4 PARTIAL, 2 PASS</td>
+<td>9 MATCH, 3 PARTIAL, 2 PASS</td>
+<td>9 MATCH, 2 PARTIAL, 1 MISMATCH, 2 PASS</td>
+</tr>
+<tr>
+<td>Causal-chain coverage</td>
+<td>0.72</td>
+<td>0.86</td>
+<td>0.78</td>
+</tr>
+<tr>
+<td>Evidence grounding</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Key-evidence recall</td>
+<td>0.88</td>
+<td>0.79</td>
+<td>0.83</td>
+</tr>
+<tr>
+<td>Tool calls per run</td>
+<td>26.9</td>
+<td>30.8</td>
+<td>36.3</td>
+</tr>
+<tr>
+<td>Model calls per run</td>
+<td>72.1</td>
+<td>20.9</td>
+<td>41.6</td>
+</tr>
+<tr>
+<td>Input tokens per run (cached)</td>
+<td>618k (510k)</td>
+<td>241k (225k)</td>
+<td>424k (375k)</td>
+</tr>
+<tr>
+<td>Output tokens per run</td>
+<td>88k</td>
+<td>16k</td>
+<td>35k</td>
+</tr>
+<tr>
+<td>Latency per run</td>
+<td>499 s</td>
+<td>111 s</td>
+<td>247 s</td>
+</tr>
+</tbody>
+</table>
+<h3>Per scenario</h3>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Multi-agent</th>
+<th>Single agent</th>
+<th>Hybrid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sc-01, 02, 03, 04, 08, 09, 11</td>
+<td>MATCH ×7</td>
+<td>MATCH ×7</td>
+<td>MATCH ×7</td>
+</tr>
+<tr>
+<td>sc-05 memory vs noisy neighbour</td>
+<td>MATCH</td>
+<td>MATCH</td>
+<td>MISMATCH</td>
+</tr>
+<tr>
+<td>sc-06 quota behind a ticket</td>
+<td>PARTIAL</td>
+<td>PARTIAL</td>
+<td>PARTIAL</td>
+</tr>
+<tr>
+<td>sc-07 certificate expiry</td>
+<td>PARTIAL</td>
+<td>PARTIAL</td>
+<td>PARTIAL</td>
+</tr>
+<tr>
+<td>sc-10 clock skew</td>
+<td>PARTIAL</td>
+<td>MATCH</td>
+<td>MATCH</td>
+</tr>
+<tr>
+<td>sc-12 telemetry gap</td>
+<td>PARTIAL</td>
+<td>PARTIAL</td>
+<td><strong>MATCH</strong></td>
+</tr>
+<tr>
+<td>sc-13 false alarm</td>
+<td>PASS</td>
+<td>PASS</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>sc-14 genuinely inconclusive</td>
+<td>PASS</td>
+<td>PASS</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table>
+<h3>What round 2 shows</h3>
+<ol>
+<li><strong>Tuning fixed the stop policy.</strong> On sc-05, sc-09 and sc-13 the multi-agent system moved from MISMATCH,
+   PARTIAL and FAIL to MATCH, MATCH and PASS. Approvals now come in round 1 or 2 when the gate passes.
+   Latency per run held at about 500 s.</li>
+<li><strong>The verifier can still overreach.</strong> On sc-07 and sc-10 the multi-agent leader was right, but the verifier
+   declared the evidence insufficient. It asked for data no source holds: the certificate's x509 dates and the
+   chrony journal. The hybrid's sc-05 is the same failure from the other side: one open contradiction blocked
+   approval three times until the tool budget ran out.</li>
+<li><strong>Every remaining multi-agent loss happened at a handoff, not in retrieval.</strong> Its key-evidence recall is the
+   highest of the three (0.88). It found the data and then lost the thread between agents.</li>
+<li><strong>The hybrid keeps one context and checks once.</strong> It matched the single agent on accuracy at 1.8× the tokens.
+   It delegated sparingly (25 deep dives in 14 runs) and usually needed one verification. It was the only system
+   to get sc-12: the verifier pushed it from "a config change" to "a telemetry gap caused by a config change".</li>
+<li><strong>What collaboration is worth here.</strong> A second look sometimes helps: sc-12 for the hybrid, sc-09 and sc-13
+   for the multi-agent system. Splitting the theory across peers never helped. Specialists retrieved slightly more
+   evidence but used it no better.</li>
+</ol>
+<h3>Caveats</h3>
+<ul>
+<li><strong>Noise.</strong> These are single repeats. One PARTIAL moves the mean by 0.036. Round 1 showed per-repeat swings of
+  0.15 for the same system, so the three systems are indistinguishable on accuracy, and the conclusion rests on
+  cost and on the failure analysis.</li>
+<li><strong>Fixes found on scored scenarios.</strong> D-46 and D-47 came from scored runs. Both are structural and not tied to a
+  scenario's content, but they are disclosed.</li>
+<li><strong>Scale.</strong> Every scenario fits in one context window. The argued benefit of workers at production scale is
+  compression: a worker reads 10,000 log lines and returns 5. This benchmark cannot measure that.</li>
+</ul>
+<h3>Real telemetry (ITBench-Lite, unscored)</h3>
+<p>Fault service named: multi-agent 2/4, <strong>single agent 3/4</strong>, hybrid 1/4. The single agent was also the cheapest,
+at 0.28–0.45M tokens against 1.1–1.7M for the multi-agent system. Details: <a href="#itbench">ITBENCH.md</a>.</p></details></details>
+<details class="more"><summary>Pre-registered protocol and AI review</summary><ul><li>Rules, metrics and thresholds fixed before the run; answer files hash-locked</li><li>Held-out incidents generated from the frozen code's commit</li><li>Designed and reviewed by a second AI model (Claude Fable) run as a sub-agent, not by a person</li><li>Its review: run executed as frozen; analysis reproduces exactly</li><li>Its corrections applied: grounding 0.9997, cost split by token type, strict ITBench counts</li></ul><details class="more"><summary>Full text</summary><h1>Final-run design, pre-registered protocol and data requirements</h1>
+<blockquote>
+<p><strong>About the review.</strong> The protocol and the final review were written by an AI model (Claude Fable), run as a
+sub-agent of the coding assistant, not by a person. It is a second model, not an independent party: it had the
+project's context, designed the protocol, and later reviewed the run it designed. Its numbers can be checked
+against the committed grade files with <code>scripts/analyze_final.py</code>.
+(Note added after the run.)</p>
+</blockquote>
+<p>Status: pre-registered before any run on the held-out set. Frozen commit: <code>eval-final-code</code> = <code>ab3f229fc9ae3d4142b59da53f34f8ac7e6adaf6</code> (held-out seed). Answer-sheet manifest hash: <code>027d7687f1057874bdfd4081f2c992e2ca625ff425fbcbdb4b20b28bd5dfd8c6</code>. Any deviation after launch is logged in §2.10.</p>
+<h2>1. Design changes</h2>
+<p>Principle: the four arms differ in exactly one dimension, <em>who may stop the investigation and who does the digging</em>. Everything else (tools, gate, confidence, caps, prompts' method, model settings) is identical, and every rule added here applies to every arm that has the component it governs. No change below encodes scenario content, and none was derived from a held-out scenario.</p>
+<p>Priority order (1 = must-have before the freeze).</p>
+<p><strong>1.1 Verifier may not block on evidence no tool produced</strong> (all verifier arms: multi-agent, hybrid, single-verified). <code>tools.py</code> <code>submit_verdict</code>, <code>insufficient</code> branch (lines 360-367): <code>missing</code> becomes a list of <code>{source: &lt;data tool name | "none_available"&gt;, detail: str}</code>. The verdict is refused unless, for every item, either (a) <code>source</code> is a data tool and the ledger holds a result from that tool for the leader's service with completeness FAILED/NO_DATA/PARTIAL, or (b) <code>source == "none_available"</code> and the item names what system would hold it. In the final round, if the computed gate passes, <code>insufficient</code> is refused unless <code>failed_check ∈ {rival, origin}</code> is named with <code>evidence_ids</code> (the same rule as <code>challenge</code>, line 377). <code>critic.md</code> lists the available data tools verbatim ("These are the only sources; do not ask for others"). Fairness: this makes the verifier's blocking power symmetric with the gate the single agent faces; it does not tell the verifier what the answer is. It would have converted tuned-v2 sc-07 (leader P=0.72, "x509 dates" requested) into a decision either way.</p>
+<p><strong>1.2 Symmetric under-claim rule for every arm.</strong> <code>tools.py</code> <code>submit_report</code>: if <code>verdict == "inconclusive"</code> while <code>assessment.check(st)</code> passes all computed checks except <code>critic_approved</code>, the report must carry <code>failed_check</code> and <code>missing_evidence</code> in the same <code>{source, detail}</code> form as 1.1, with the same refusal rule. Applies to the single agent's own report, the reporter (multi-agent) and the investigator (hybrid, single-verified). Fairness: the single agent's under-claiming (round 1, sc-03/04/08) and the verifier's over-scrutiny are the same failure; both arms now face the same structured requirement.</p>
+<p><strong>1.3 Convergence cap independent of <code>round</code>.</strong> <code>tools.py:252</code> <code>MAX_ACTIVE_FROM_ROUND_2</code> currently fires only when <code>st.round &gt;= 2</code>, i.e. never for the single agent (its <code>st.round</code> stays 1) and only after the first <code>verify()</code> for the verified arms (<code>hybrid.py:84</code>). Replace with: cap of 3 active hypotheses once the run has spent ≥ 50% of its data-tool cap <em>or</em> <code>st.round &gt;= 2</code>, whichever first. All arms.</p>
+<p><strong>1.4 One approval policy, one cap set, no extension.</strong> <code>domain/budget.py</code> <code>BudgetCaps</code> gains <code>extension: bool = False</code>; <code>run_context.py</code> <code>extension_available</code> returns False when caps say so; <code>orchestrator.py:84-89</code> honours it. Final-run caps for every arm: <code>rounds=3</code>, <code>tool_calls=60</code>, <code>tokens=4_000_000</code> (safety only), <code>wall_seconds=3000</code> (safety only), <code>web_searches=0</code>. Multi-agent has 3 rounds; hybrid and single-verified have 3 verifications (<code>MAX_VERIFICATIONS</code>); the single agent has one pass. The single agent keeps self-approval (<code>baseline.py:91-92</code>): that <em>is</em> the arm. The asymmetry you flagged is handled by scoring (§2.6), not by weakening the baseline.</p>
+<p><strong>1.5 Delegation budget hygiene</strong> (hybrid only, but it is a correction of a self-inflicted handicap, not an advantage). <code>hybrid.py</code> <code>delegate</code>: refuse when <code>caps.tool_calls − usage.tool_calls &lt; WORKER_CALLS + 4</code> ("not enough budget left to delegate; query directly"), and set the worker budget to <code>min(WORKER_CALLS, remaining − 4)</code>. <code>middleware.py</code> <code>ToolGuard</code>: append "<code>N data queries left in this run</code>" to every data-tool result for every arm (today only the per-task note exists). Fairness: workers still spend the shared cap (the question is "at equal cost"), but the investigator is no longer starved blind.</p>
+<p><strong>1.6 Prompt consistency.</strong> <code>prompts/single_agent.md</code> currently says "Nobody reviews your work" and is concatenated before <code>verify.md</code> ("your work IS reviewed") for the verified arms (<code>baseline.py:36</code>). Split: the method (steps 1-6) stays in <code>single_agent.md</code>; step 7 moves to <code>self_verify.md</code> (single-agent only) with identical check wording to <code>critic.md</code>; verified arms get <code>verify.md</code>. <code>_common.md</code> line 1 becomes "You are investigating a production incident" (it is shown to the single agent too). No content change to the method.</p>
+<p><strong>1.7 Origin check as a required field, not a gate rule.</strong> <code>tools.py:246</code> <code>propose_hypothesis</code> gains <code>upstream_considered: str</code> (min 15 chars): "which dependency of this service you examined and why the chain does not start there". All arms. Fairness: a method requirement (five-whys), uniform, content-free; it does not change the computed probability. Not a gate rule, because a deterministic "dependency has errors ⇒ origin fails" rule would encode answer-sheet logic (sc-06 and itb-080 cut the other way).</p>
+<p><strong>1.8 Function-call safety caps at scale.</strong> <code>baseline.py:30</code> <code>max_function_calls</code> 80 → 120 for all single-context arms (state tools count against it; scaled worlds need more facts). <code>roster.py</code> critic 8 → 12 (same verifier in three arms). These are safety caps, not the controlled resource; the controlled resource is <code>tool_calls=60</code>.</p>
+<p><strong>1.9 Record every control in <code>meta.json</code>.</strong> <code>service.py</code> <code>investigate()</code>: add <code>git_sha</code>, <code>caps</code>, <code>llm_thinking</code>, <code>llm_reasoning_effort</code>, <code>concurrency</code>, <code>batch</code>, <code>truth_manifest_sha</code>. Nice-to-have but cheap; required for the quotable run.</p>
+<p><strong>1.10 Nice-to-have.</strong> <code>assessment.describe_state</code>: show evidence newest-first and cap at 80 excerpts, with <code>view_state(section=...)</code>; applies to all arms equally and bounds the multi-agent's per-round re-reads at scale.</p>
+<p>Not changed, deliberately: the confidence function, thresholds (0.60 / 0.25), priors, the reconciler, the orchestrator's planner, <code>D-45</code> category rule. Changing any of these after seeing results would be tuning.</p>
+<h2>2. Evaluation protocol (pre-registered)</h2>
+<p><strong>2.1 Arms.</strong> <code>single-agent</code> (A), <code>single-verified</code> (V), <code>hybrid</code> (H), <code>multi-agent</code> (M). Primary contrasts: V−A, H−A, M−A. Secondary: H−V (value of delegation given verification), M−H (value of splitting the theory).</p>
+<p><strong>2.2 Hypotheses.</strong> For each primary contrast on strict accuracy (§2.6): H0: |Δ| ≤ δ. H1: |Δ| &gt; δ. δ = 0.15 (minimum effect of interest): an architecture costing 2-5× must win at least ~1 scenario in 7 to be decision-relevant. α = 0.05 two-sided, Holm-corrected over the three primary contrasts (secondary contrasts reported with unadjusted 95% CIs and labelled exploratory).</p>
+<p><strong>2.3 Decision rules, stated now.</strong>
+- "Collaboration helps" (for an arm): Holm-adjusted CI of Δ excludes 0 and the point estimate ≥ +δ.
+- "Hurts": CI excludes 0 and point estimate ≤ −δ.
+- "Equivalent (no difference)": TOST — the 90% CI of Δ lies entirely within [−δ, +δ].
+- "Inconclusive": anything else; reported as such, never as "no difference".
+- Cost: report the ratio of total tokens and of model calls (arm / A) with bootstrap 95% CIs. No decision rule; cost is descriptive.
+- The headline sentence will be chosen from these four templates by the rule, not by the author.</p>
+<p><strong>2.4 Unit of analysis and statistics.</strong> Unit = scenario. Per-scenario score per arm = mean over repeats. Δ = mean over scenarios of the paired difference. Inference: (i) two-level bootstrap, 10 000 resamples — resample scenarios with replacement, then repeats within each scenario, percentile CI; (ii) exact sign-flip permutation test on the per-scenario paired differences as confirmation. Analysis code <code>scripts/analyze_final.py</code> is written and run on <code>docs/eval/main/</code> before the final run; its output on that data is committed so the analysis is fixed. Scenario sets (held-out synthetic, ITBench, contaminated sx) are analysed separately; only the held-out synthetic set drives the headline.</p>
+<p><strong>2.5 Repeats and sample size.</strong> Observed: round 1 per-scenario paired SD ≈ 0.26 with 3 repeats (lenient score; strict is similar: binary SD 0.46/√3 per arm). With k = 5 repeats, paired SD ≈ 0.20. With n = 30 scenarios: CI half-width ≈ 0.072 (unadjusted), ≈ 0.087 (Holm-adjusted); power ≈ 95% for δ = 0.15 and ≈ 60% for 0.10. Decision: <strong>30 held-out scenarios × 5 repeats × 4 arms = 600 runs</strong> (primary), <strong>ITBench 16 scenarios × 3 repeats × 4 arms = 192 runs</strong>, <strong>sx-01..14 × 3 repeats × 4 arms = 168 runs</strong> (contaminated, secondary). Jobs are ordered repeats-outer (<code>runner.py:35</code> already does this) so that stopping after any complete repeat leaves a balanced design; the pre-registered fallback is "stop at the last complete repeat ≥ 3 if the wall clock exceeds 6 h", decided by the clock.</p>
+<p><strong>2.6 Grading spec.</strong> Outcomes (conclusive truth): MATCH (conclusive, (service, category) ∈ accept); SERVICE_ONLY (conclusive, service ∈ accept services, category ∉); UNDECIDED_RIGHT (not conclusive, leader ∈ accept); UNDECIDED_WRONG; MISMATCH (conclusive, neither); CRASH. Inconclusive / no_incident truths keep PASS / PARTIAL / FAIL.
+- <strong>Primary: strict accuracy</strong> = 1 for MATCH or PASS, else 0.
+- <strong>Secondary: calibrated score</strong> = MATCH/PASS 1.0; UNDECIDED_RIGHT 0.5; inconclusive on a no_incident truth 0.5; SERVICE_ONLY 0.25; UNDECIDED_WRONG 0; MISMATCH −0.5; FAIL −0.5; CRASH 0. This is where a confident wrong answer costs more than a correct inconclusive.
+- Also reported: legacy lenient score (for continuity with rounds 1-2), service-only accuracy, confident-wrong rate, undecided-right rate, chain coverage, key-evidence recall, grounding precision (must be 1.000; anything less is filed as a bug, not a result).
+- <code>grader.py:61</code> loses the "service OR category" clause; <code>partial</code> lists are dropped from new answer sheets; <code>accept</code> must list every defensible (service, category) pair, justified in <code>notes</code>, written before any run.
+- Answer sheets are frozen by a manifest (<code>data/ground_truth/MANIFEST.sha256</code>); the grader refuses to run if a file's hash differs.
+- ITBench scoring (replaces <code>itbench.compare</code>, §3.4): service credit only if the named service ∈ E, the fault-entity set from <code>ground_truth.yaml</code> (<code>groups[root_cause: true].filter</code> regexes, plus the workloads a chaos object targets as parsed from <code>fault[].condition</code> against the imported catalogue); category credit via a fixed map (Change → {bad_deploy, config_change, feature_flag, schema_change}; Configuration → {config_change}; Resource → {resource_exhaustion, noisy_neighbour}; Network → {dependency_outage, dns_failure}). ITBench strict = service ∧ category class; also report the "first-alerting-service floor" (what naming the first alert's service would score) so trivial credit is visible.</p>
+<p><strong>2.7 Cost metrics.</strong> Primary: total tokens per run (uncached input, cached input, output reported separately; no pricing) and model calls. Secondary: wall latency under the controlled batch (§2.8) with the caveat that it is load-dependent. Also: cap-bound runs per arm (tool_calls / rounds / verifications exhausted), verifier verdict distribution, delegations per run, provider errors per 1 000 model calls.</p>
+<p><strong>2.8 Controls.</strong> One model: <code>deepseek-v4-1-flash-261017</code>, <code>LLM_THINKING=enabled</code>, <code>LLM_REASONING_EFFORT=high</code> (set explicitly, not provider default), <code>FIRECRAWL_API_KEY</code> empty (no external nondeterminism), <code>KB_DIR</code> unset (ephemeral KB), <code>LLM_MODE=record</code> into a fresh <code>LLM_CACHE_DIR=runs/llm-cache-final</code>, <code>runs_dir=runs/final</code>. Caps per §1.4, identical across arms, passed explicitly on the command line and echoed in the log. Concurrency 16, one batch per scenario set, jobs interleaved scenario-major, arm-minor; nothing else may call the provider during a batch. Frozen commit tagged <code>eval-final</code>; <code>git status</code> must be clean; no code, prompt, scenario or answer-sheet change between pilot and final or between batches (the three batches run from the same tag). Crashed runs: <code>runner.py:44-46</code> records a <code>Grade</code> with outcome CRASH, score 0, and the exception, instead of dropping it; CRASH counts in the primary analysis (intention-to-treat) and a sensitivity analysis excluding crashes is reported. A batch is re-run in full only if provider errors exceed 2% of model calls or a batch-level infrastructure failure occurs; the discarded batch is kept under <code>docs/eval/&lt;batch&gt;-aborted/</code>.</p>
+<p><strong>2.9 Held-out data.</strong> Contaminated (tuned on, directly or via the round-1 RCA): sc-01..14, dev-01..03, sx-01..14, itb-016/021/034/080. They are run (sx, itb) only as secondary sets, labelled "in-sample". The headline set is <code>hx-01..30</code>, generated by <code>scripts/scenarios/heldout.py</code> (§3) from a pre-registered fault/difficulty matrix with seed = SHA of the <code>eval-final</code> tag, so the author cannot choose the seed. No arm is run on any hx scenario before the final batch; the pipeline is piloted on sx-02 and sx-09 only. If a generator defect is found on hx during the final run, the whole hx batch is aborted and all 30 are regenerated with seed = SHA of the fix commit; this is logged. ITBench: 12 new scenarios chosen by the rule in §3.4, imported after the freeze, never run before the final batch.</p>
+<p><strong>2.10 Reported regardless of outcome.</strong> <code>grades.jsonl</code> for every run; <code>summary.json</code> with CIs for all contrasts and all metrics; per-scenario table for all arms; the decision-rule outcome per contrast; cap-bound, crash and provider-error counts; verifier and delegation statistics; the manifest hashes and tag; the pilot results; a deviations log (empty if none); both strict and lenient scores; the sx and ITBench secondary tables with the alert-service floor.</p>
+<h2>3. Data requirements, and the changes needed</h2>
+<p><strong>3.1 Requirements for synthetic worlds.</strong>
+- Scale: 40-60 services; 20k-60k log lines over the −90..+45 min window; 500-1500 metric series (4-6 metrics per service, 2-4 pod labels); spans for ≥ 40% of services, not only the fault path; a 72 h change history with 15-30 deploys, 5-10 flag changes, 10-20 Kubernetes object changes.
+- Symptom propagation: every direct caller of the faulty service shows degraded RED metrics and "upstream X" error logs within 0-2 min, attenuated 30-70%; tier-1 paths propagate two hops; alerts fire on a <em>symptom</em> service (not the origin) in ≥ 60% of scenarios.
+- Noise: bursty (Poisson clusters of 5-30 lines), hourly batch cycles on ~30% of services, correlated wobble through shared infrastructure; and, critically, <strong>3-5 background "movers" per scenario whose error rate or latency steps in the window for unrelated reasons</strong> (a cron, a deploy, a retry burst that self-heals). Without movers, <code>scan_metrics</code>/<code>scan_errors</code> (ranked by change around the pivot) make the filler invisible and the scaled world is as easy as the small one.
+- Decoys: one near-miss deploy on a direct dependency of the faulty service 10-25 min before impact with a plausible diff (timeout 2000→2500 ms, pool size, a log-level change); one config or flag change on the symptom service itself; one change after impact (timing-eliminable); the existing harmless decoys stay.
+- Tool faults on the filler path too: per scenario, 1-3 rules drawn by seed from {429 on first <code>scan_metrics</code>, timeout on one <code>query_logs</code> for the faulty service, partial coverage on <code>search_traces</code>, <code>server_error</code> ×2 on <code>list_deployments</code>}; in 20% of scenarios one source kind returns NO_DATA for the whole window.
+- Answer sheets: <code>accept</code> enumerates all defensible pairs; key evidence has ≥ 2 items of different kinds; the origin and the first-alerting service differ in ≥ 60% of conclusive scenarios.
+- Validation independent of the arms: <code>scripts/scenarios/validate.py</code> asserts, through the synthetic upstreams, that every key-evidence item is reachable by some tool with status OK, every accepted service is in the catalogue, categories are in the taxonomy, and impact time is inside the metric window.</p>
+<p><strong>3.2 Fault and difficulty matrix for hx-01..30.</strong> 23 conclusive: bad_deploy 3, config_change 3, feature_flag 2, schema_change 2, dependency_outage 2, certificate_expiry 1, dns_failure 1, clock_skew 1, resource_exhaustion 2, quota_limit 2, retry_storm 1, data_pipeline_failure 1, telemetry_gap 1, gc_pause 1, noisy_neighbour 1, code_defect 1 (every category at least once; demand_change appears only as a no_incident truth); 4 no_incident; 3 inconclusive (missing-evidence truths). Difficulty, assigned before authoring: easy 6 (alert on origin, one hop), medium 14 (alert on caller, near-miss decoy), hard 10 (two hops, one source NO_DATA or contradicting timestamps, a mover that outranks the origin in <code>scan_errors</code>). The matrix is the only input the author controls; instances are sampled by seed.</p>
+<p><strong>3.3 Judgement of <code>scale.py</code> against 3.1.</strong> Meets: service count (43-45), log volume (13.8k; sx-11 49k), determinism, harmless decoys, baselines. Fails: no propagation (filler never calls the fault path); uniform constant-rate noise (invisible to pivot-ranked scans); no movers; no spans for filler (0 spans, so <code>search_traces</code> only ever finds the fault path); no per-pod cardinality; no tool faults or NO_DATA on filler; decoys never touch the failing path; no Kubernetes object changes or tickets for filler; the answer sheet is copied, so hx cannot be produced by this script. Changes: extend <code>scale.py</code> into <code>heldout.py</code> with (a) a dependency graph that wires 2-4 filler services as callers of the scenario's fault path and of its symptom service, with propagated RED degradation; (b) a noise model with Poisson bursts, batch cycles and 3-5 movers; (c) spans for 40% of services; (d) pod labels; (e) near-miss decoys on the fault path plus one post-impact change; (f) seeded <code>faults.json</code> rules; (g) fault templates per category that author the fault instance (service names, diffs, logs, metrics, answer sheet) from parameters, so the author writes 17 templates once and the seed picks instances.</p>
+<p><strong>3.4 ITBench.</strong> Requirements: all result-bearing sources imported (D-44 holds); the impact-time rule (D-48) is kept but acknowledged as chosen with answer knowledge on the 4 contaminated scenarios, frozen, and applied unchanged to new ones; no pre-burst variants in the quotable set. Selection rule, to avoid cherry-picking: list the <code>sre/v0.2</code> snapshot directory, sort scenario numbers ascending, exclude 16/21/34/80, import in order, keep the first 12 whose import yields ≥ 1 firing app-namespace alert and a <code>ground_truth.yaml</code> with a <code>root_cause: true</code> group; record every skipped number and its reason. Changes: rewrite <code>itbench.compare()</code> per §2.6 (entity set from <code>groups</code>, category map, alert-service floor); the importer writes <code>answers/itb-NNN.entities.json</code> (E) at import time; <code>cli.py</code> <code>itbench run</code> takes the same caps as <code>eval</code> and the same repeats/interleaving; 3 repeats.</p>
+<p><strong>3.5 No arm gets data shaped to its strengths.</strong> The generator is parameterised only by (category, difficulty, seed). Worlds are produced, validated and frozen before any arm runs. The same tool-fault rules and NO_DATA windows hit every arm (deterministic per run). Workers, specialists and the single agent see identical connectors and caps. The author does not inspect arm behaviour on hx before the final batch, and the pilot uses contaminated sx scenarios only.</p>
+<h2>Implementation checklist (ordered)</h2>
+<ol>
+<li>must — <code>tools.py</code> <code>submit_verdict</code>: structured <code>missing</code>, ledger check, final-round rule (§1.1); <code>critic.md</code>: list of tools. Tests in <code>tests/application/test_verifier.py</code>.</li>
+<li>must — <code>tools.py</code> <code>submit_report</code>: structured under-claim rule (§1.2). Tests.</li>
+<li>must — <code>tools.py:252</code> convergence cap by budget fraction (§1.3). Test in <code>test_agents.py</code>.</li>
+<li>must — <code>domain/budget.py</code> <code>extension</code> flag; <code>run_context.py</code>; <code>orchestrator.py:84</code>; <code>cli.py</code> passes <code>--rounds/--tool-calls/--tokens/--wall-seconds/--no-extension</code> to <code>eval</code> and <code>itbench run</code> identically (§1.4).</li>
+<li>must — <code>hybrid.py</code> delegate refusal and worker budget; <code>middleware.py</code> run-level "N left" note (§1.5).</li>
+<li>must — prompt split: <code>self_verify.md</code>, neutral <code>_common.md</code>, <code>baseline.py:36</code> (§1.6). <code>tests/evaluation/test_grader.py::test_prompts_carry_no_scenario_content</code> still passes.</li>
+<li>must — <code>grader.py</code>: new outcomes, strict + calibrated scores, remove service-OR-category clause, manifest check; <code>runner.py</code>: CRASH grades, CI-ready summary, <code>git_sha</code> in <code>meta.json</code> via <code>service.py</code> (§2.6, §2.8, §1.9).</li>
+<li>must — <code>scripts/analyze_final.py</code> (two-level bootstrap, sign-flip test, Holm, TOST); run on <code>docs/eval/main/</code>, commit output.</li>
+<li>must — <code>scripts/scenarios/heldout.py</code> + 17 fault templates + <code>validate.py</code> (§3.1-3.3); generate hx-01..30 with seed = tag SHA; write <code>data/ground_truth/MANIFEST.sha256</code>.</li>
+<li>must — <code>evaluation/itbench.py</code>: <code>compare()</code> rewrite, entity file, selection script <code>scripts/itbench_select.py</code> (§3.4); import 12 new scenarios.</li>
+<li>must — pilot: <code>eval --batch pilot --scenarios sx-02,sx-09 --systems all --repeats 1</code> on the tag; fix, re-tag, re-pilot until clean; then final batches <code>final-hx</code>, <code>final-itb</code>, <code>final-sx</code>.</li>
+<li>nice — <code>tools.py:246</code> <code>upstream_considered</code> (§1.7); <code>roster.py</code>/<code>baseline.py</code> safety caps (§1.8); <code>describe_state</code> paging (§1.10).</li>
+</ol>
+<h2>Sign-off criteria (checked before launch)</h2>
+<ul>
+<li><code>git describe</code> = <code>eval-final</code>, working tree clean, 85+ tests passing offline, including new tests for items 1-3 and 7.</li>
+<li><code>uv run investigator eval --help</code> shows the cap flags; the launch command for each batch is written in this file with all caps, <code>LLM_THINKING=enabled</code>, <code>LLM_REASONING_EFFORT=high</code>, empty Firecrawl key, fresh cache dir.</li>
+<li><code>data/ground_truth/MANIFEST.sha256</code> exists, matches, and its hash is recorded above; <code>validate.py</code> passes on all 30 hx and 12 new itb scenarios; the fault/difficulty matrix in §3.2 is satisfied exactly.</li>
+<li><code>runs/</code> contains no hx or new-itb run directories (no peeking).</li>
+<li>Pilot on sx-02/sx-09: all 4 arms produce a report, grounding precision 1.000, no CRASH, cap-bound rate recorded.</li>
+<li><code>scripts/analyze_final.py</code> output on <code>docs/eval/main/</code> is committed and reproduces the round-1 CI (≈ [−0.16, +0.10]).</li>
+<li>No other process will call the provider during the batches; concurrency 16 confirmed against the provider's rate limit on the pilot (provider error rate &lt; 0.5%).</li>
+</ul>
+<h2>Amendments before launch (no run on held-out data had happened)</h2>
+<ul>
+<li><strong>A1. Matrix arithmetic (§3.2).</strong> The listed category counts summed to 25 conclusive scenarios, not the stated 23,
+  so 25 + 4 + 3 = 32, not 30. bad_deploy and config_change were reduced from 3 to 2 each. Every category still
+  appears at least once, and the total is 30. Implemented in <code>scripts/scenarios/heldout.py</code> (<code>CONCLUSIVE</code>).</li>
+<li><strong>A2. ITBench fault-entity set (§2.6).</strong> E holds the catalogue services matched by the root-cause group's filters.
+  For chaos-injected faults only, E also holds the workloads the chaos object acts on: its first propagation targets
+  and the services named in the fault condition. Name matching treats hyphens as part of a name, so <code>cart</code> never
+  matches inside <code>valkey-cart</code>. Reason: for non-chaos faults, ITBench's first propagation target is already a symptom.
+  In itb-034 it is <code>cart</code>, which would credit the symptom service. The result for the four contaminated scenarios:
+  016 {shipping}, 021 {valkey-cart}, 034 {valkey-cart}, 080 {checkout, kafka}.</li>
+<li><strong>A3. Generator realism check.</strong> In the seed-0 trial, the origin did not appear in <code>scan_errors</code>' top 12 in
+  categories whose origin logs little itself: DNS, certificate, quota, pipeline stall, noisy neighbour and exporter
+  outage, where the errors appear in callers. This matches real incidents, so it is kept. In hard worlds a mover
+  outranks the origin as specified.</li>
+<li><strong>A4. Sample run.</strong> Time constraints: the reported result is a sample run under this frozen
+  protocol, with the held-out set at 2 repeats (240 runs) and ITBench at 1 repeat (64 runs); the sx set is skipped.
+  Design, data, caps, grading, decision rules and analysis are unchanged. The expected CI half-width is about ±0.10
+  (Holm-adjusted), so the rules may return "inconclusive" where the full run (§2.5) could decide. The result is
+  reported as a sample run, and the full run is listed as the next step. The 5-repeat headline set is regenerated
+  from the same seed, so the sample can later be extended to the full run without changing any world.</li>
+<li><strong>A5. ITBench older answer-file format (§3.4).</strong> The selection rule picked scenarios 1-15 (kept: 1, 2, 4-9, 12-15;
+  11 is absent from the snapshot). 11 of these 12 are feature-flag faults: a flag is switched on in the
+  <code>flagd-config</code> ConfigMap. Their answer files also list symptom services as faults. Three general fixes, made
+  before any run on them:</li>
+<li><strong>Category from the root-cause entry.</strong> The category comes from the fault entry that matches the root-cause
+    group, not the first entry listed. "Configuration Setting" maps to {config_change, feature_flag}.</li>
+<li><strong>Fault entity for configuration objects.</strong> For a ConfigMap or Secret root, E is the owning service (the name
+    without its -config suffix) plus the services that the flags named in the fault condition act on (the
+    longest camelCase prefix that names a service: adFailure → ad). For example, E = {ad, flagd}.</li>
+<li><strong>Importer fidelity.</strong> ConfigMap values were truncated to 300 characters, which hid the flag change from every
+    arm. JSON values are now kept structured, so <code>object_changes</code> shows the changed key. Flag-definition changes
+    are also exported as flag-history records, the audit trail a flag system keeps.
+  All 16 ITBench scenarios were re-imported with this importer, so every ITBench world comes from one importer
+  version.</li>
+<li><strong>A6. Observed, not changed: ITBench impact time on the older snapshots.</strong> In the new scenarios, a cluster of
+  routine alerts (frontend-proxy, ad, fraud-detection, recommendation) fires 15-20 minutes before the fault is
+  injected. That cluster is denser than the incident's own alerts, so the frozen densest-burst rule (D-48) dates the
+  impact before the flag change in about half of them. A "latest alert cluster" rule was tried. It fixed 5
+  scenarios and broke 2 (015, 080), and choosing between rules meant comparing them with the injected change times,
+  which would fit the importer to the answers. Per §3.4, D-48 stays frozen and unchanged. The effect hurts every
+  arm equally, and the ITBench results are reported with this caveat.</li>
+</ul>
+<h2>Launch commands (frozen)</h2>
+<p>Sample run (amendment A4):</p>
+<pre><code class="language-bash">LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch sample-hx --scenarios hx-01,hx-02,hx-03,hx-04,hx-05,hx-06,hx-07,hx-08,hx-09,hx-10,hx-11,hx-12,hx-13,hx-14,hx-15,hx-16,hx-17,hx-18,hx-19,hx-20,hx-21,hx-22,hx-23,hx-24,hx-25,hx-26,hx-27,hx-28,hx-29,hx-30 --systems multi-agent,single-agent,single-verified,hybrid --repeats 2 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch sample-itb --systems multi-agent,single-agent,single-verified,hybrid --repeats 1 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+</code></pre>
+<p>Full run (as §2.5, later):</p>
+<pre><code class="language-bash">LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch final-hx --scenarios hx-01,hx-02,hx-03,hx-04,hx-05,hx-06,hx-07,hx-08,hx-09,hx-10,hx-11,hx-12,hx-13,hx-14,hx-15,hx-16,hx-17,hx-18,hx-19,hx-20,hx-21,hx-22,hx-23,hx-24,hx-25,hx-26,hx-27,hx-28,hx-29,hx-30 --systems multi-agent,single-agent,single-verified,hybrid --repeats 5 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator itbench run 1 2 4 5 6 7 8 9 12 13 14 15 16 21 34 80 --batch final-itb --systems multi-agent,single-agent,single-verified,hybrid --repeats 3 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+LLM_THINKING=enabled LLM_REASONING_EFFORT=high WEB_SEARCHES_PER_RUN=0 LLM_MODE=record KB_DIR= LLM_CACHE_DIR=runs/llm-cache-final RUNS_DIR=runs/final uv run investigator eval --batch final-sx --scenarios sx-01,sx-02,sx-03,sx-04,sx-05,sx-06,sx-07,sx-08,sx-09,sx-10,sx-11,sx-12,sx-13,sx-14 --systems multi-agent,single-agent,single-verified,hybrid --repeats 3 --concurrency 16 --rounds 3 --tool-calls 60 --tokens 4000000 --wall-seconds 3000 --web-searches 0
+</code></pre>
+<ul>
+<li><strong>A7. Sign-off corrections (from the AI review, before launch).</strong>
+  1. <strong>Launch environment.</strong> <code>FIRECRAWL_API_KEY=</code> has no effect (empty values are ignored), and <code>--web-searches</code>
+     only sets a budget field that nothing enforces. Web search is turned off by <code>WEB_SEARCHES_PER_RUN=0</code> plus an
+     LLM-only <code>.env</code> (no web key) in the run worktree. <code>LLM_MODE=record</code> is set in the environment, because
+     <code>itbench run</code> has no mode flag. Slack posts go to the local synthetic Slack.
+  2. <strong>Run location.</strong> The run executes from a git worktree at this commit (code identical to <code>eval-final-code</code>).
+     The 30 held-out worlds were regenerated there from the same seed. Their answer sheets match the manifest, and
+     every world file is byte-identical to the main checkout's.
+  3. <strong>Power, corrected.</strong> The figures in §2.5 and A4 came from the lenient score. On the strict primary metric
+     (round 1: ±0.238 at 14 × 3), the sample run (30 × 2) has a CI half-width of about ±0.20 at 95% (±0.24 with
+     Holm), so only effects of about 0.25 or more can register, and "equivalent" (δ = 0.15) is out of reach. Even
+     the full run (30 × 5) gives about ±0.13 at 95%, with roughly 50-60% power for δ = 0.15. <strong>Commitment:</strong> the
+     full §2.5 run will be done whatever the sample shows, as a fresh 5-repeat batch (not by adding repeats to
+     this one), so stopping here cannot be optional stopping.
+  4. <strong>ITBench reporting.</strong><ul>
+<li>itb-001 is excluded from the totals. It has no application alert, its answer is "To be specified", and its
+   fault entity (load-generator) is dropped by the importer; strictly, it fails the selection rule.</li>
+<li>The 4 contaminated scenarios (016, 021, 034, 080) are reported separately from the 11 new ones.</li>
+<li>Results are split by whether the imported impact time is before or after the injected change (A6). That
+   comes from import data, not from how any arm behaved.</li>
+<li>Two trivial floors are reported: the alert-service floor, and the flagd floor (always answering
+   "flagd, feature_flag, conclusive" would match 11 scenarios). A stricter hit rate counts only the service
+   the flag acts on.</li>
+<li>For itb-080, hits are reported per entity (checkout or kafka).
+  5. <strong>hx-26 sensitivity row.</strong> Its retry constants ship in a deploy, so <code>config_change</code> is defensible under D-45,
+ but the answer sheet does not accept it. The answer sheet is not changed; the strict score is also reported
+ with hx-26 counting <code>config_change</code> on the origin as correct.
+  6. <strong>Known deviations that affect every arm equally (not blocking):</strong></li>
+<li>The missing-evidence check accepts any tool that failed anywhere in the run, not only for the leader's
+   service. With web search off, <code>search_error</code> always fails, so it can be cited.</li>
+<li>The under-claim rule has no final-round counterpart.</li>
+<li>A <code>no_incident</code> verdict on an inconclusive truth can PASS through the keyword check.</li>
+<li>Crash grades carry grounding precision 1.0.</li>
+<li>ITBench <code>meta.json</code> lacks <code>truth_manifest_sha</code>.
+  7. <strong>Abort metric.</strong> Provider-error rate = AGENT_FAILED events per 1,000 model calls (llm_usage events), taken
+ from <code>events.jsonl</code>. The run uses concurrency 16 (the pilot verified 8) under the §2.8 rule: abort and keep
+ the batch as <code>&lt;batch&gt;-aborted</code> if the rate exceeds 2% of model calls.</li>
+</ul>
+</li>
+<li><strong>A8. Batches run in parallel (deviation from §2.8, at the requester's call).</strong> With the held-out batch at
+  131/240, the ITBench sample batch (same frozen commands and settings) was started alongside it, rather than after
+  it. The queued sequential ITBench step was removed first, so nothing runs twice. Effect: provider load was higher
+  for both batches from that point, so <strong>latency for both is load-confounded and is not compared across
+  batches</strong>. Within a batch the arms are interleaved, so they share the same load. Accuracy, tokens and model calls
+  (the primary cost metric, §2.7) do not depend on load. The abort metric (A7.7) is still applied to each batch.</li>
+</ul><hr><blockquote>
+<p>Final review of the pre-registered sample run, by the AI model that designed the protocol.</p>
+<p><strong>About the review.</strong> The protocol and the final review were written by an AI model (Claude Fable), run as a
+sub-agent of the coding assistant, not by a person. It is a second model, not an independent party: it had the
+project's context, designed the protocol, and later reviewed the run it designed. Its numbers can be checked
+against the committed grade files with <code>scripts/analyze_final.py</code>.</p>
+</blockquote>
+<h1>Final review: pre-registered sample run (30 held-out worlds × 2 repeats, 240 runs)</h1>
+<p>The run was executed as frozen and the analysis reproduces exactly. Most figures in the write-up are correct, but several are presented too favourably. The main conclusion holds only in a weaker form: no detectable gain, rather than "buys nothing", and the verifier result is only a trend.</p>
+<h2>1. Corrections to the numbers</h2>
+<p>I recomputed from <code>grades.jsonl</code> and the run logs. <code>analyze_final.py</code> reproduces <code>analysis.md</code> byte for byte (only the header line differs).</p>
+<p>These figures are correct:
+- <strong>Per arm:</strong> strict 0.80 / 0.85 / 0.80 / 0.75; lenient 0.825 / 0.883 / 0.858 / 0.800.
+- <strong>Confident wrong:</strong> 0.18 / 0.15 / 0.10 / 0.15.
+- <strong>By truth type:</strong> conclusive 0.91 / 0.91 / 0.80 / 0.83; no-incident 0.50 / 0.62 / 0.75 / 0.75; inconclusive 0.33 / 0.67 / 0.83 / 0.17.
+- <strong>Cap-bound runs:</strong> 26 / 26 / 19 / 0. <strong>Crashes:</strong> 0.
+- <strong>Cost ratios:</strong> tokens and model calls, with their CIs.
+- <strong>Agent failures:</strong> 0.74 per 1,000 model calls (11 failures in 14,893 calls).
+- <strong>hx-26 sensitivity:</strong> confirmed. Hybrid − single becomes −0.033, 90% CI [−0.167, +0.100], so inconclusive; multi-agent − single becomes −0.083.
+- <strong>ITBench:</strong> strict 5 / 3 / 5 / 5; contaminated 3 / 2 / 2 / 1; floor 0/16.</p>
+<p>These need correcting:
+- <strong>"Grounding precision 1.000 in every arm" is false.</strong> The single agent's run hx-03 r1 scores 0.985: its free text cites <code>ev:log-3bd5cc5c</code>, which no tool returned. The arm mean is 0.9997. §2.6 says anything below 1.000 is filed as a bug, so disclose it.
+- <strong>The cost headline understates.</strong> §2.7 pre-registered reporting uncached input, cached input and output separately, but "1.75× tokens" is a total dominated by cached input.</p>
+<table>
+<thead>
+<tr>
+<th>vs single</th>
+<th>Uncached input</th>
+<th>Output tokens</th>
+<th>Data tool calls per run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multi-agent</td>
+<td>5.2×</td>
+<td>3.4×</td>
+<td>35.0 vs 50.3</td>
+</tr>
+<tr>
+<td>Hybrid</td>
+<td>2.3×</td>
+<td>1.6×</td>
+<td></td>
+</tr>
+<tr>
+<td>Single + verifier</td>
+<td>1.65×</td>
+<td>1.3×</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The short write-up contradicted the pre-registered decision.</strong> It says "every contrast with the single agent is inconclusive". By rule, hybrid − single is "equivalent", with the 90% upper bound exactly at 0.150. It becomes inconclusive only under the hx-26 sensitivity row. <code>EVAL_RESULTS.md</code> states this correctly; the write-up should have matched it.</li>
+<li><strong>The ITBench "service the flag acts on" row (2 / 3 / 3 / 3) is not strict.</strong> It counts named services whatever the verdict. Strictly (conclusive with a matching category) it is 2 / <strong>0</strong> / 2 / 2: all three of single + verifier's hits were inconclusive.</li>
+<li><strong>"Lowest point estimate on every score" is selective.</strong> It holds for the strict, calibrated and lenient scores. On no-incident truths, though, multi-agent ties for best (0.75), and on confident-wrong it beats the single agent.</li>
+</ul>
+<h2>2. Method verdict: executed as frozen; one disclosed deviation</h2>
+<p>All 304 runs have <code>meta.json</code> with:
+- git_sha <code>9d4ca5d</code> and git_dirty false;
+- <code>record</code> mode, thinking enabled, effort high;
+- caps {60 tool calls, 3 rounds, 4M tokens, 3000 s, no extension};
+- concurrency 16 and the model id;
+- manifest <code>027d7687…</code> (the 240 held-out runs carry it; ITBench runs lack the field, as known).</p>
+<p><code>usage.web_searches</code> totals 22, but these were refused calls. Each one returned "web search is not configured", and the web cache is empty, so no external search happened.</p>
+<p>A8 (the two batches running in parallel) pushed peak concurrency to 32. Arms were interleaved within each batch, so accuracy and cost comparisons are unaffected. Latency is rightly not compared.</p>
+<p>The known loophole in the missing-evidence check was barely used: <code>search_error</code> was cited once and <code>none_available</code> in 12 runs across the arms.</p>
+<p>A1–A8 are acceptable as disclosed.</p>
+<h2>3. Verdict on each conclusion</h2>
+<ol>
+<li><strong>"Splitting across peers buys nothing": overstated.</strong> The data are inconclusive, not null. Reword: "Splitting the investigation produced no detectable gain. Strict-accuracy benefits above +0.10 (multi-agent) and +0.17 (hybrid) are excluded at 95%, while model calls rose 2.7× and 1.4×." The handoff mechanism ("handoffs lose it") was not tested in this run.</li>
+<li><strong>"The verifier tends to fix over-claiming": overstated, and confounded.</strong> It rests on 7 worlds (14 runs per arm). Correct abstentions were 6/14 for single, 9/14 for single + verifier, 11/14 for hybrid, and 7/14 for multi-agent.
+   - Paired by scenario: single + verifier +0.21 [−0.29, +0.64]; hybrid +0.36 [0.00, +0.71].
+   - The multi-agent arm has the same verifier, yet scored 1/6 on inconclusive truths. So the effect is not "the verifier" alone; at most it is a verifier gating a single-context investigator.
+   - All 6 inconclusive-truth runs in every single-context arm hit the tool cap. The single agent's over-claims were made when the cap forced it to report, so the abstention gain is measured under cap pressure.
+   - Reword: "A verifier on a single-context investigator abstained correctly more often (not significant, 7 worlds); the same verifier inside the multi-agent arm did not."</li>
+<li><strong>"Every arm finds real causes at similar rates (0.80–0.91)": overstated.</strong> Single + verifier equals the single agent exactly (0.91 vs 0.91; paired +0.00 [−0.07, +0.07]). The hybrid is −0.11 [−0.24, 0.00] and multi-agent −0.09 [−0.22, +0.04]. Reword: "The verifier alone costs no root-cause accuracy. The hybrid and multi-agent arms trade 9–11 points of finding real causes for better abstention."</li>
+<li><strong>"On real telemetry no arm is reliable and none is better": supported.</strong> Excluding the flagd answer, strict hits are 0–2 of 11 for every arm, with one repeat.</li>
+<li><strong>Cap asymmetry: the direction is stated correctly but the reason is incomplete.</strong> Single-context runs that hit the cap scored 0.62 strict, against 0.94 for those that did not. Capped runs are concentrated in the hard truths, so this is partly selection. The multi-agent arm is bound by its round structure (35 data calls per run on average), not by the tool cap. If the cap handicaps anyone, it is the single-context arms, so the multi-agent arm not winning is robust to it. But claim 2's abstention gain is entangled with the cap.</li>
+</ol>
+<p><strong>Alternative explanations that remain open:</strong>
+- one model and two repeats;
+- synthetic worlds whose evidence is reachable within 60 tool calls;
+- verifier effects specific to this model;
+- answer-sheet taxonomy choices (hx-26);
+- the strict metric's binary variance;
+- no test of scale beyond what one context can handle.</p>
+<h2>4. Literature</h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Source</th>
+<th>Stance</th>
+<th>Strength</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A multi-agent system beat a single agent by 90.2% on breadth-first research; token usage explains 80% of the variance; it uses about 15× chat tokens</td>
+<td>Anthropic engineering, https://www.anthropic.com/engineering/built-multi-agent-research-system</td>
+<td>Multi-agent wins on parallel breadth; consistent here, since RCA was not breadth-parallel</td>
+<td>Engineering blog, internal eval</td>
+</tr>
+<tr>
+<td>Share full context; a single-threaded linear agent "will get you very far"</td>
+<td>Cognition, https://cognition.com/blog/dont-build-multi-agents</td>
+<td>For</td>
+<td>Practitioner opinion</td>
+</tr>
+<tr>
+<td>Follow-up: multi-agent works when "writes stay single-threaded" and the extra agents contribute intelligence (the verifier and hybrid pattern)</td>
+<td>https://x.com/walden_yan/status/2047054401341370639</td>
+<td>For, with nuance</td>
+<td>Social post, weak</td>
+</tr>
+<tr>
+<td>Over 180 configurations: multi-agent +81% on parallelisable tasks, −70% on sequential ones</td>
+<td>Kim et al., https://arxiv.org/abs/2512.08296</td>
+<td>Conditional; for, if RCA is sequential</td>
+<td>Preprint, controlled</td>
+</tr>
+<tr>
+<td>Multi-agent gains on benchmarks are "often minimal"; 14 failure modes, including inter-agent misalignment and weak verification</td>
+<td>Cemri et al., https://openreview.net/forum?id=fAjbYBmonr</td>
+<td>For</td>
+<td>NeurIPS 2025 D&amp;B (spotlight)</td>
+</tr>
+<tr>
+<td>A single agent with strong prompts matches the best multi-agent discussion</td>
+<td>Wang et al., https://aclanthology.org/2024.acl-long.331/</td>
+<td>For</td>
+<td>ACL 2024</td>
+</tr>
+<tr>
+<td>Intrinsic self-correction does not improve reasoning; external feedback does</td>
+<td>Huang et al., https://openreview.net/forum?id=IkmD3fKBPQ</td>
+<td>Qualifies claim 2: expect a same-model verifier to help abstention more than accuracy, as observed</td>
+<td>ICLR 2024</td>
+</tr>
+<tr>
+<td>Multi-agent Chain-of-Agents beats a 200k full-context model on long inputs</td>
+<td>Zhang et al., https://openreview.net/forum?id=LuCLf4BJsr</td>
+<td>Against "one context" once the input exceeds context (not exercised here)</td>
+<td>NeurIPS 2024</td>
+</tr>
+<tr>
+<td>State-of-the-art agents resolve 13.8% of ITBench SRE scenarios</td>
+<td>Jha et al., https://arxiv.org/abs/2502.05352</td>
+<td>Consistent with "no arm reliable on real telemetry"</td>
+<td>ICML 2025</td>
+</tr>
+<tr>
+<td>The best model with an RCA agent solves 11.34% of OpenRCA</td>
+<td>Xu et al., https://openreview.net/forum?id=M4qNIzQYpd</td>
+<td>Consistent</td>
+<td>ICLR 2025</td>
+</tr>
+<tr>
+<td>A multi-agent RCA system (a judge agent plus an observation-compressing agent) reports gains over a ReAct baseline</td>
+<td>Flow-of-Action, https://arxiv.org/abs/2502.08224</td>
+<td>Against, but its roles are a check plus compression, not a split theory</td>
+<td>WWW 2025 companion; baselines not budget-matched</td>
+</tr>
+<tr>
+<td>Multi-agent collaboration for microservice RCA</td>
+<td>mABC, https://arxiv.org/abs/2404.12135</td>
+<td>Against</td>
+<td>Preprint</td>
+</tr>
+</tbody>
+</table>
+<p>I found no controlled study of single- versus multi-agent RCA with matched tools and budgets.</p>
+<p><strong>Where the field agrees and disagrees with this result:</strong>
+- <strong>Agrees:</strong> decomposition rarely pays on sequential, context-dependent tasks, and multi-agent failures cluster in misalignment and verification.
+- <strong>Disagrees:</strong> multi-agent clearly wins when breadth can be parallelised, when the input exceeds one context, and when cost is tolerated. These benchmarks exercised none of the three.</p>
+<h2>5. Final assertion</h2>
+<p>On 30 pre-registered, held-out synthetic incident worlds (one model, two repeats), adding peers that split the investigation, or workers that dig for a single investigator, did not detectably improve root-cause accuracy. Strict-accuracy gains above about +0.10 (multi-agent) and +0.17 (hybrid) are excluded at 95%. Meanwhile model calls rose 2.7× and 1.4×, and output tokens 3.4× and 1.6×. Adding only an independent verifier cost about 21% more model calls and no root-cause accuracy, and it had the best point estimates for knowing when not to answer, but that difference is not significant and is confounded with the tool cap. This <strong>qualifies, rather than confirms,</strong> the author's hypothesis. It is consistent with the literature: decomposition pays for parallelisable breadth or context overflow, and these worlds needed neither. The data do not show that splitting cannot help at production scale, and they do not yet show that verification helps. The committed full run, and worlds that exceed one context, are needed to decide either point.</p></details></details>
+<details class="more"><summary>Real telemetry (ITBench-Lite)</summary><h1>ITBench-Lite (real telemetry, unscored secondary set)</h1>
+<h2>Pre-registered sample run</h2>
+<p>The scenarios were chosen by rule (docs/itbench/selection.md): ascending numbers, the first 12 that import with an
+app alert and a root-cause group. itb-001 is then excluded (A7). Each arm ran each scenario once, with frozen code
+and caps. Strict credit needs a conclusive verdict that names a service in the fault entity set with a matching
+category class. Data: <code>docs/itbench/sample-itb/grades.jsonl</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Single</th>
+<th>Single + verifier</th>
+<th>Hybrid</th>
+<th>Multi-agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11 new: strict</td>
+<td>5</td>
+<td>3</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>11 new: names the service the flag acts on, any verdict (excludes the trivial "flagd" floor)</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>11 new: the same, strictly (conclusive, matching category)</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>11 new: concluded</td>
+<td>5</td>
+<td>7</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>4 contaminated (016, 021, 034, 080): strict</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Tokens per run</td>
+<td>564k</td>
+<td>682k</td>
+<td>722k</td>
+<td>1,212k</td>
+</tr>
+</tbody>
+</table>
+<p>Two floors put these numbers in context:
+- <strong>Always answering "flagd, feature_flag"</strong> would hit all 11 new scenarios, because all 11 are feature
+  flags switched on in flagd's config. This rubric rewards naming the flag owner.
+- <strong>Naming the first alerting service</strong> would hit none of the 16.</p>
+<p>The imported impact time precedes the injected change in about half of the new scenarios (A6), which pushes every
+arm towards rejecting the real cause on timing. <strong>Reading:</strong> on real telemetry no architecture is reliable, and none
+is better than the others. Strictly naming the right affected service is 0-2 in 11 for every arm, while the multi-agent
+system costs about twice the tokens.</p>
+<hr />
+<h2>Development history</h2>
+<p>Real telemetry from four ITBench-Lite SRE snapshots (Apache-2.0), imported with <code>investigator itbench import</code> and
+run with <code>investigator itbench run 16 21 34 80 --systems multi-agent,single-agent,hybrid</code>. There is one run per
+system per scenario, and nothing was tuned on this data. A run "matches" when the service it names contains the
+fault entity's service from ITBench's ground truth. Per-system tables are in <a href="./itbench/"><code>itbench/</code></a>.</p>
+<h2>Results</h2>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Injected fault</th>
+<th>Multi-agent</th>
+<th>Single agent</th>
+<th>Hybrid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>itb-016</td>
+<td><code>QUOTE_ADDR</code> on shipping set to <code>quote:0000</code></td>
+<td>✓ shipping</td>
+<td>✓ shipping</td>
+<td>✓ shipping</td>
+</tr>
+<tr>
+<td>itb-021</td>
+<td>memory stress on valkey-cart</td>
+<td>✓ valkey-cart</td>
+<td>✓ valkey-cart</td>
+<td>✗ cart (inconclusive)</td>
+</tr>
+<tr>
+<td>itb-034</td>
+<td>password auth enabled on valkey-cart, cart not updated</td>
+<td>✗ cart (inconclusive)</td>
+<td>✗ cart</td>
+<td>✗ cart</td>
+</tr>
+<tr>
+<td>itb-080</td>
+<td>network partition between checkout and Kafka</td>
+<td>✗ frontend (inconclusive)</td>
+<td>✓ kafka</td>
+<td>✗ flagd (inconclusive)</td>
+</tr>
+<tr>
+<td><strong>Fault service named</strong></td>
+<td></td>
+<td><strong>2/4</strong></td>
+<td><strong>3/4</strong></td>
+<td><strong>1/4</strong></td>
+</tr>
+<tr>
+<td>Tokens per run</td>
+<td></td>
+<td>1.09–1.69M</td>
+<td>0.28–0.45M</td>
+<td>0.43–1.08M</td>
+</tr>
+<tr>
+<td>Wall time per run</td>
+<td></td>
+<td>680–1100 s</td>
+<td>120–210 s</td>
+<td>180–930 s</td>
+</tr>
+</tbody>
+</table>
+<p>The single agent was the most accurate and the cheapest on real data. That matches the scored evaluation: the
+deciding step is correlating sources across one timeline, and that works best in one context.</p>
+<h2>How the data got here</h2>
+<p>The first import found none of the four faults. Every run ended inconclusive, and correctly so, because the
+evidence was not in the agents' hands. The importer was fixed in two passes, using general rules only, never the
+answers:</p>
+<ol>
+<li><strong>Missing data</strong> (D-44):
+   - Kubernetes object specs are now imported as versions, and a Deployment whose pod template changed becomes a
+     real rollout with a diff.
+   - Scale-ups are now events, not deploys; they had produced 22–23 fake deploys per scenario.
+   - Topology edges come from trace parent/child spans and from client spans to known hosts. They give the
+     <code>checkout → kafka</code>, <code>shipping → quote</code> and <code>cart → valkey-cart</code> paths.
+   - Window spans are kept: all errors, plus 1 in 20 OK spans.
+   - New tools let agents find what alerts do not point at: fleet-wide <code>scan_metrics</code> / <code>scan_errors</code>, fuzzy
+     <code>find_services</code>, and Kubernetes <code>describe_object</code> / <code>object_changes</code>.
+   - Result: multi-agent 1/4 (<code>docs/itbench/multi-agent-pre-burst.md</code>).</li>
+<li><strong>A misleading impact time</strong> (D-48):
+   - In 3 of 4 snapshots a lone, routine proxy error alert fires 13–17 minutes before the incident. Taking the
+     first alert as the impact start made the real change look like it came after the symptom. In 016 the agents
+     found <code>QUOTE_ADDR → quote:0000</code> and correctly rejected it on timing.
+   - The impact start is now the densest 10-minute alert burst, and object changes carry their real write time
+     rather than the time a 5-minute snapshot saw them.</li>
+</ol>
+<h2>What the misses show</h2>
+<p>All three systems had the data for every fault. The remaining misses are about how the agents reasoned:</p>
+<ul>
+<li><strong>itb-034 (all three systems).</strong> The password was set inside the pod, so no spec change shows it. Even so, cart
+  logs "Wasn't able to connect to redis" 67 times, and the spec and topology say the store is valkey-cart. Every
+  system blamed cart. The multi-agent leader even read "cart's valkey-cart backend became unreachable" but filed
+  it under cart. This is the origin-versus-symptom error, and it is the most common failure across the project.</li>
+<li><strong>itb-080 (multi-agent, hybrid).</strong> Neither queried Kafka at all (0 of 40 tool calls each), despite the
+  <code>checkout → kafka</code> edge. The multi-agent system chased the front-end symptom, and the hybrid chased flagd. The
+  single agent targeted Kafka 6 times and found the broken broker metadata.</li>
+<li><strong>itb-021 (hybrid).</strong> Its worker correctly reported valkey-cart crash-looping from 17:53. The investigator still
+  spread its probability across three theories (0.18–0.21), never asked the verifier, and ran out of tool calls.</li>
+</ul></details></section><section class="view pane" id="dataset" hidden><h2>Dataset</h2>
+<ul><li><b>17 selected incidents</b> used while building, each with a trap: decoys, misleading tickets, failing tools</li>
+<li><b>30 held-out incidents</b> generated after the code froze: 40-60 services, 20k+ log lines, noise and red herrings</li>
+<li><b>11 real outages</b> from ITBench-Lite</li><li>Answer keys are read only by the grader; a test enforces it</li></ul>
+<details class="more"><summary>The 17 selected incidents and their answers</summary>
+<table><tr><th>Id</th><th>What on-call sees</th><th>Answer</th></tr><tr><td>dev-01</td><td>EU checkout payments failing</td><td>config change in payments-api</td></tr><tr><td>dev-02</td><td>Revenue dashboard 18% below forecast</td><td>schema change in pricing-svc</td></tr><tr><td>dev-03</td><td>search-api latency spike (self-resolved)</td><td>inconclusive</td></tr><tr><td>sc-01</td><td>Orders failing with server errors</td><td>bad deploy in orders-api</td></tr><tr><td>sc-02</td><td>Product pages slow to load</td><td>config change in inventory-svc</td></tr><tr><td>sc-03</td><td>Checkout rejects some orders</td><td>feature flag in tax-svc</td></tr><tr><td>sc-04</td><td>New sign-ups failing</td><td>dependency outage in mail-relay</td></tr><tr><td>sc-05</td><td>Image uploads failing intermittently</td><td>resource exhaustion in image-resizer</td></tr><tr><td>sc-06</td><td>Scheduled reports not delivered</td><td>quota limit in blob-gateway</td></tr><tr><td>sc-07</td><td>Payouts rejected by partner bank</td><td>certificate expiry in bank-connector</td></tr><tr><td>sc-08</td><td>Card payments declined</td><td>dns failure in internal-dns</td></tr><tr><td>sc-09</td><td>Logins slow and failing after rollback</td><td>retry storm in api-gateway</td></tr><tr><td>sc-10</td><td>Users logged out unexpectedly</td><td>clock skew in session-svc</td></tr><tr><td>sc-11</td><td>New products missing from search</td><td>data pipeline failure in search-indexer</td></tr><tr><td>sc-12</td><td>Billing error dashboard flat and invoices failing</td><td>telemetry gap in billing-api</td></tr><tr><td>sc-13</td><td>Ledger latency alert at midnight</td><td>no incident</td></tr><tr><td>sc-14</td><td>Brief burst of 502s on cart</td><td>inconclusive</td></tr></table></details>
+<details class="more"><summary>The held-out fault mix</summary><p>bad deploy 2, config change 2, feature flag 2, schema change 2, dependency outage 2, certificate expiry 1, dns failure 1, clock skew 1, resource exhaustion 2, quota limit 2, retry storm 1, data pipeline failure 1, telemetry gap 1, gc pause 1, noisy neighbour 1, code defect 1, plus 4 "nothing is broken" and 3
+"data can't tell".</p></details>
+<details class="more"><summary>How the real outages were chosen</summary><h1>ITBench-Lite selection</h1>
+<p>Rule: ascending scenario numbers, skip [16, 21, 34, 80], keep the first 12 that import with a firing app alert and a root-cause group.</p>
+<p>Kept: [1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15]</p>
+<p>Skipped:
+- 11: Scenario 11 not found</p></details>
+<h2>Tests</h2>
+<ul><li>89 tests, offline, no API key: <code>uv run pytest -q</code></li></ul>
+<details class="more"><summary>Tests per file</summary><table><tr><th>File</th><th>Tests</th></tr><tr><td><code>tests/application/test_agents.py</code></td><td>5</td></tr><tr><td><code>tests/application/test_hybrid.py</code></td><td>6</td></tr><tr><td><code>tests/application/test_orchestrator.py</code></td><td>7</td></tr><tr><td><code>tests/application/test_verifier.py</code></td><td>7</td></tr><tr><td><code>tests/application/test_worker.py</code></td><td>2</td></tr><tr><td><code>tests/domain/test_confidence.py</code></td><td>7</td></tr><tr><td><code>tests/domain/test_ledger.py</code></td><td>11</td></tr><tr><td><code>tests/domain/test_state.py</code></td><td>5</td></tr><tr><td><code>tests/evaluation/test_grader.py</code></td><td>8</td></tr><tr><td><code>tests/infrastructure/test_connectors.py</code></td><td>11</td></tr><tr><td><code>tests/infrastructure/test_dsml.py</code></td><td>3</td></tr><tr><td><code>tests/infrastructure/test_knowledge.py</code></td><td>5</td></tr><tr><td><code>tests/infrastructure/test_precise_tools.py</code></td><td>3</td></tr><tr><td><code>tests/infrastructure/test_queue.py</code></td><td>3</td></tr><tr><td><code>tests/integration/test_p0_a2a.py</code></td><td>2</td></tr><tr><td><code>tests/integration/test_p0_replay.py</code></td><td>1</td></tr><tr><td><code>tests/integration/test_p0_sse.py</code></td><td>1</td></tr><tr><td><code>tests/integration/test_p0_telemetry.py</code></td><td>1</td></tr><tr><td><code>tests/interface/test_console.py</code></td><td>1</td></tr></table></details></section><section class="view pane" id="run" hidden><h2>Run it</h2>
+<ol><li>Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a></li>
+<li>Optional: put an LLM API key in <code>.env</code> (made for you on first run)</li>
+<li><code>uv run investigator up</code></li></ol>
+<ul><li>With a key: run live investigations</li><li>Without one: everything else, plus recorded replays</li>
+<li>Tests: <code>uv run pytest -q</code> (offline)</li></ul></section><p class="stamp pane">Doc tabs built 2026-12-08 18:29 UTC from commit f618836.</p><!-- hub:panes:end -->
 
 <footer class="foot">
   <span>Agents built on Microsoft Agent Framework. Every claim must cite data a tool actually returned.</span>
 </footer>
 <script type="module" src="/static/app.js?v=12"></script>
-<!-- hub:scripts:start --><!-- hub:scripts:end -->
+<!-- hub:scripts:start --><style>
+  /* Chart identity colours: one per setup, fixed order, validated for colour-vision deficiency in both themes. */
+  :root { --a1: #2F6FD0; --a2: #12886C; --a3: #C8641E; --a4: #B8418F; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --a1: #5A8AE6; --a2: #28A383; --a3: #D07234; --a4: #D263AE; } }
+  :root[data-theme="dark"] { --a1: #5A8AE6; --a2: #28A383; --a3: #D07234; --a4: #D263AE; }
+  .page { max-width: 1120px; margin: 0 auto; padding-block: 28px 48px;
+          padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+          display: grid; gap: 40px; }
+  .lede h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 14px; text-wrap: balance; max-width: 22ch; }
+  .lede p { font-size: 18px; color: var(--muted); max-width: 62ch; margin: 0 0 10px; }
+  .lede .answer { color: var(--text); }
+  section > h2 { font-size: 22px; letter-spacing: -0.015em; margin: 0 0 6px; }
+  section > .sub { color: var(--muted); margin: 0 0 18px; max-width: 70ch; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: s; }
+  .steps li { counter-increment: s; border-top: 3px solid var(--text); padding-top: 12px; font-size: 15px; color: var(--muted); }
+  .steps li::before { content: counter(s); display: block; font-weight: 700; color: var(--text); font-size: 13px; margin-bottom: 4px; }
+  .steps b { display: block; color: var(--text); font-weight: 600; margin-bottom: 4px; }
+  .setups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .setup { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 16px; display: grid; gap: 10px; align-content: start; }
+  .setup svg { width: 100%; height: auto; display: block; }
+  .setup h3 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .setup h3 i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .setup .like { font-size: 14px; color: var(--text); margin: 0; }
+  .setup .how { font-size: 13px; color: var(--muted); margin: 0; }
+  .setup .cost { font: 500 12px var(--mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+  .chart { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 18px 18px 10px; }
+  .chart h3 { margin: 0 0 4px; font-size: 16px; }
+  .chart .note { margin: 0 0 12px; color: var(--muted); font-size: 14px; max-width: 70ch; }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart svg text { font-family: var(--sans); fill: var(--text); }
+  .chart svg .axis { stroke: var(--line); stroke-width: 1; }
+  .chart svg .tick { fill: var(--faint); font-size: 11px; }
+  .chart svg .whisker { stroke: var(--text); stroke-width: 1.5; opacity: .55; }
+  .chart svg .val { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .chart svg rect.bar:hover { opacity: .85; }
+  .multiples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .multiples h4 { margin: 0 0 2px; font-size: 14px; }
+  .multiples .n { margin: 0 0 6px; font-size: 12px; color: var(--faint); }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-row i { width: 10px; height: 10px; border-radius: 3px; }
+  details.numbers { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  details.numbers summary { cursor: pointer; padding: 6px 0; }
+  details.numbers table, table.plain { border-collapse: collapse; width: 100%; font-size: 13px; }
+  details.numbers th, details.numbers td, table.plain th, table.plain td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .twocol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  .verdicts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .verdicts li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--panel); font-size: 15px; }
+  .verdicts b { display: block; margin-bottom: 2px; }
+  .verdicts .muted { font-size: 13px; }
+  .takeaways { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 16px; max-width: 75ch; }
+  .fine { font-size: 13px; color: var(--muted); max-width: 80ch; }
+  .fine a, .lede a { color: var(--text); }
+  @media (max-width: 960px) { .setups, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .multiples, .twocol { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .setups, .steps { grid-template-columns: minmax(0, 1fr); } }
+</style><script type="module">window.RESULTS = {"runs": 240, "worlds": 30, "repeats": 2, "arms": [{"key": "single-agent", "label": "Single agent", "runs": 60, "strict": 0.8, "ci": [0.667, 0.917], "calibrated": 0.746, "confident_wrong": 0.183, "by_truth": {"conclusive": 0.913, "no_incident": 0.5, "inconclusive": 0.333}, "calls_ratio": 1.0, "tokens_ratio": 1.0, "output_ratio": 1.0, "calls": 30.2, "tool_calls": 50.3, "latency_s": 222, "recall": 0.97, "capped": 26}, {"key": "single-verified", "label": "Single + critic", "runs": 60, "strict": 0.85, "ci": [0.733, 0.95], "calibrated": 0.825, "confident_wrong": 0.15, "by_truth": {"conclusive": 0.913, "no_incident": 0.625, "inconclusive": 0.667}, "calls_ratio": 1.21, "tokens_ratio": 1.05, "output_ratio": 1.28, "calls": 36.4, "tool_calls": 47.7, "latency_s": 286, "recall": 0.96, "capped": 26}, {"key": "hybrid", "label": "Hybrid", "runs": 60, "strict": 0.8, "ci": [0.683, 0.9], "calibrated": 0.825, "confident_wrong": 0.1, "by_truth": {"conclusive": 0.804, "no_incident": 0.75, "inconclusive": 0.833}, "calls_ratio": 1.44, "tokens_ratio": 1.15, "output_ratio": 1.55, "calls": 43.3, "tool_calls": 48.4, "latency_s": 343, "recall": 0.96, "capped": 19}, {"key": "multi-agent", "label": "Multi-agent team", "runs": 60, "strict": 0.75, "ci": [0.633, 0.867], "calibrated": 0.713, "confident_wrong": 0.15, "by_truth": {"conclusive": 0.826, "no_incident": 0.75, "inconclusive": 0.167}, "calls_ratio": 2.67, "tokens_ratio": 1.75, "output_ratio": 3.43, "calls": 80.5, "tool_calls": 35.0, "latency_s": 628, "recall": 0.91, "capped": 0}], "decisions": [{"contrast": "single-verified - single-agent", "estimate": 0.05, "ci95": [-0.08333333333333333, 0.18333333333333332], "decision": "inconclusive"}, {"contrast": "hybrid - single-agent", "estimate": 0.0, "ci95": [-0.16666666666666666, 0.16666666666666666], "decision": "equivalent"}, {"contrast": "multi-agent - single-agent", "estimate": -0.05, "ci95": [-0.21666666666666667, 0.1], "decision": "inconclusive"}], "itbench": {"single-agent": {"scenarios": 11, "strict": 5, "flag_target_strict": 2}, "multi-agent": {"scenarios": 11, "strict": 5, "flag_target_strict": 2}, "hybrid": {"scenarios": 11, "strict": 5, "flag_target_strict": 2}, "single-verified": {"scenarios": 11, "strict": 3, "flag_target_strict": 0}}};
+
+const $ = id => document.getElementById(id);
+const COLOR = { 'single-agent': 'var(--a1)', 'single-verified': 'var(--a2)', hybrid: 'var(--a3)', 'multi-agent': 'var(--a4)' };
+const NS = 'http://www.w3.org/2000/svg';
+const pct = v => `${Math.round(v * 100)}%`;
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+const SETUPS = {
+  'single-agent': { like: 'One detective working alone.', how: 'A single AI agent with every tool does the whole investigation and decides for itself when it is done.',
+    nodes: [[120, 60, 'Investigator']], edges: [] },
+  'single-verified': { like: 'One detective, plus a second opinion before closing the case.', how: 'The same single agent, but a separate reviewer must agree before a cause is reported.',
+    nodes: [[120, 40, 'Investigator'], [120, 100, 'Critic']], edges: [[0, 1]] },
+  hybrid: { like: 'A lead detective with two assistants and a critic.', how: 'One agent keeps the whole picture and hands out focused digging jobs to helpers. A reviewer checks the answer.',
+    nodes: [[120, 32, 'Lead'], [52, 92, 'Helper'], [188, 92, 'Helper'], [120, 116, 'Critic']], edges: [[0, 1], [0, 2], [0, 3]] },
+  'multi-agent': { like: 'A team: orchestrator, specialists, a critic and a reporter.', how: 'Seven agents split the work: a planner, data specialists, a theory builder, a reviewer and a report writer.',
+    nodes: [[120, 22, 'Orchestrator'], [46, 66, 'Observability'], [120, 66, 'Reconciler'], [194, 66, 'Dependency'], [76, 112, 'Reasoning'], [164, 112, 'Critic']],
+    edges: [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [4, 5]] },
+};
+
+function setupCard(arm) {
+  const s = SETUPS[arm.key], c = COLOR[arm.key];
+  const edges = s.edges.map(([a, b]) => `<line x1="${s.nodes[a][0]}" y1="${s.nodes[a][1]}" x2="${s.nodes[b][0]}" y2="${s.nodes[b][1]}" stroke="${c}" stroke-width="1.5" opacity=".5"/>`).join('');
+  const nodes = s.nodes.map(([x, y, label]) => `<g><rect x="${x - 34}" y="${y - 11}" width="68" height="22" rx="6" fill="var(--panel)" stroke="${c}" stroke-width="1.5"/>
+    <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10" font-family="var(--sans)" fill="var(--text)">${label}</text></g>`).join('');
+  return `<article class="setup"><svg viewBox="0 0 240 134" role="img" aria-label="${esc(arm.label)} diagram">${edges}${nodes}</svg>
+    <h3><i style="background:${c}"></i>${esc(arm.label)}</h3><p class="like">${s.like}</p>
+    <p class="cost">${arm.calls.toFixed(0)} model calls per investigation (${arm.calls_ratio.toFixed(2)}× a single agent)</p></article>`;
+}
+
+function hbars(svg, arms, value, { ci = null, max = 1, fmt = pct } = {}) {
+  const row = 46, left = 150, w = 760, h = arms.length * row + 26, scale = v => left + (v / max) * (w - left - 70);
+  let out = `<line class="axis" x1="${left}" y1="4" x2="${left}" y2="${h - 22}"/>`;
+  for (const t of [0, .25, .5, .75, 1].map(f => f * max))
+    out += `<line class="axis" x1="${scale(t)}" y1="${h - 22}" x2="${scale(t)}" y2="${h - 18}"/><text class="tick" x="${scale(t)}" y="${h - 6}" text-anchor="middle">${fmt(t)}</text>`;
+  arms.forEach((a, i) => {
+    const y = 8 + i * row, v = value(a), x2 = scale(v);
+    out += `<text x="${left - 12}" y="${y + 20}" text-anchor="end" font-size="14">${esc(a.label)}</text>
+      <rect class="bar" x="${left}" y="${y + 6}" width="${Math.max(2, x2 - left)}" height="22" rx="4" fill="${COLOR[a.key]}"><title>${esc(a.label)}: ${fmt(v)}${ci ? `, could plausibly be ${fmt(ci(a)[0])} to ${fmt(ci(a)[1])}` : ''}</title></rect>`;
+    if (ci) { const [lo, hi] = ci(a); out += `<line class="whisker" x1="${scale(lo)}" y1="${y + 17}" x2="${scale(hi)}" y2="${y + 17}"/><line class="whisker" x1="${scale(lo)}" y1="${y + 11}" x2="${scale(lo)}" y2="${y + 23}"/><line class="whisker" x1="${scale(hi)}" y1="${y + 11}" x2="${scale(hi)}" y2="${y + 23}"/>`; }
+    out += `<text class="val" x="${(ci ? scale(ci(a)[1]) : x2) + 8}" y="${y + 22}">${fmt(v)}</text>`;
+  });
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = out;
+}
+
+function multiples(arms) {
+  const groups = [['conclusive', 'Real cause to find', 46], ['no_incident', 'Nothing is broken', 8], ['inconclusive', "Data can't tell", 6]];
+  $('legend').innerHTML = arms.map(a => `<span><i style="background:${COLOR[a.key]}"></i>${esc(a.label)}</span>`).join('');
+  $('c-truth').innerHTML = groups.map(([key, title, n]) => {
+    const w = 300, h = 170, bw = 46, gap = 18, x0 = 22, base = 140;
+    const bars = arms.map((a, i) => {
+      const v = a.by_truth[key], x = x0 + i * (bw + gap), y = base - v * 120;
+      return `<rect class="bar" x="${x}" y="${y}" width="${bw}" height="${Math.max(2, base - y)}" rx="4" fill="${COLOR[a.key]}"><title>${esc(a.label)}: ${pct(v)}</title></rect>
+        <text class="val" x="${x + bw / 2}" y="${y - 6}" text-anchor="middle">${pct(v)}</text>`;
+    }).join('');
+    return `<div><h4>${title}</h4><p class="n">${n} investigations per setup</p><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}: share correct per setup">
+      <line class="axis" x1="10" y1="${base}" x2="${w - 10}" y2="${base}"/>${bars}</svg></div>`;
+  }).join('');
+}
+
+function table(id, head, rows) { $(id).innerHTML = `<tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>` + rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join(''); }
+
+async function init() {
+  try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+  if (!document.body.dataset.app) $('theme').addEventListener('click', () => {
+    const dark = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toLowerCase() === '#1b1a1e';
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('theme', document.documentElement.dataset.theme); } catch {}
+  });
+  const r = window.RESULTS || await (await fetch('/api/results')).json();  // the hub embeds the data; the site fetches it
+  if (!r.arms) { $('answer').textContent = 'No results yet. Run the evaluation first.'; return; }
+  const arms = r.arms, by = Object.fromEntries(arms.map(a => [a.key, a]));
+  $('answer').innerHTML = `<b>No, not here.</b> Team of agents: ${pct(by['multi-agent'].strict)} right, against
+    ${pct(by['single-agent'].strict)} for one agent, at ${by['multi-agent'].calls_ratio.toFixed(1)}× the AI calls. One agent
+    plus a critic: ${pct(by['single-verified'].strict)}, the best, but not proven.`;
+  $('setup-cards').innerHTML = arms.map(setupCard).join('');
+  $('results-sub').textContent = `${r.runs} investigations: ${r.worlds} incidents, ${arms.length} setups, ${r.repeats} tries each.`;
+  hbars($('c-accuracy'), arms, a => a.strict, { ci: a => a.ci });
+  table('t-accuracy', ['Setup', 'Exactly right', 'Plausible range', 'Confident but wrong'], arms.map(a => [esc(a.label), pct(a.strict), `${pct(a.ci[0])}–${pct(a.ci[1])}`, pct(a.confident_wrong)]));
+  multiples(arms);
+  table('t-truth', ['Setup', 'Real cause to find', 'Nothing is broken', "Data can't tell"], arms.map(a => [esc(a.label), pct(a.by_truth.conclusive), pct(a.by_truth.no_incident), pct(a.by_truth.inconclusive)]));
+  const maxCalls = Math.ceil(Math.max(...arms.map(a => a.calls)) / 20) * 20;
+  hbars($('c-cost'), arms, a => a.calls, { max: maxCalls, fmt: v => `${Math.round(v)}` });
+  table('t-cost', ['Setup', 'Model calls', 'vs single', 'Tokens vs single', 'Data tool calls', 'Latency*', 'Key evidence found'], arms.map(a => [esc(a.label), a.calls.toFixed(0), `${a.calls_ratio.toFixed(2)}×`, `${a.tokens_ratio.toFixed(2)}×`, a.tool_calls?.toFixed(0) ?? '', a.latency_s ? `${a.latency_s}s` : '', a.recall != null ? pct(a.recall) : '']));
+  const plain = { equivalent: 'about the same, but only at the edge of the margin and not robust', inconclusive: 'no clear difference', helps: 'better', hurts: 'worse' };
+  const label = { 'single-verified - single-agent': 'Single + critic vs single agent', 'hybrid - single-agent': 'Hybrid vs single agent', 'multi-agent - single-agent': 'Multi-agent team vs single agent' };
+  $('verdicts').innerHTML = r.decisions.map(d => `<li><b>${label[d.contrast] || d.contrast}: ${plain[d.decision] || d.decision}</b>
+    <span class="muted">Difference ${d.estimate >= 0 ? '+' : ''}${Math.round(d.estimate * 100)} points; plausibly anywhere from ${Math.round(d.ci95[0] * 100)} to +${Math.round(d.ci95[1] * 100)}.</span></li>`).join('');
+  table('t-itbench', ['Setup', 'Named the right service, confidently', 'Any confident match'], arms.map(a => {
+    const t = r.itbench[a.key] || { scenarios: 0, strict: 0, flag_target_strict: 0 };
+    return [esc(a.label), `${t.flag_target_strict} of ${t.scenarios}`, `${t.strict} of ${t.scenarios}`];
+  }));
+}
+init();
+</script><!-- hub:scripts:end -->
 </body>
 </html>
