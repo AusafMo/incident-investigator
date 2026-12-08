@@ -141,7 +141,7 @@ decision uses error logs only, never results.
 
 1. All code merged; `uv run pytest -q` passes; F and C final (d2c1137 and ae92b6b).
 2. `analyze_final.py` extended and run on existing batches (prelim2-fork, sample-itb); round-1 output unchanged.
-3. Job shuffle, one-repeat batches, `--sealed`, per-run cache and the outage check implemented and tested.
+3. Job shuffle, one-repeat batches, `--sealed`, per-run cache, the outage check and `--verify` implemented and tested.
 4. Independent review of this protocol for fairness, findings answered in §6, and a second pass on the answers.
 5. R set to a quicknet round about 20 minutes ahead; status set to FROZEN; committed; `scripts/freeze_r3.py` tags
    `eval-r3-code`, waits for R, generates and validates the worlds, writes the manifest and fills in the record below.
@@ -168,6 +168,33 @@ audited the draft at eac61ea. Its findings and what was done:
 | 12 | A's prompt asks it to be decisive ("inconclusive only when…"); V's verify prompt has no such line, which shifts verdict calibration on non-conclusive truths | Disclosed, not changed: A is round 1's baseline and changing it breaks comparability. The split by expected verdict shows the effect. |
 | 13 | Fired/not-fired split is post-treatment; the "only adds F and C" claim was inaccurate (M−H → M−V); record mode overwrote cache entries across repeats, so earlier batches cannot be replayed | Accepted. Split labelled descriptive; contrast change stated (§1); one cache directory per run (`LLM_CACHE_PER_RUN`), which also explains why the earlier replay proof failed. A replay of a recorded round-3 smoke batch is checked before launch (row 14). |
 | 14 | (Found by the author in that smoke test, not by the reviewer.) Even with one cache per run, a recorded run missed on replay at its fourth request: the "N data queries left" hint (D-52) was computed after each tool call finished, so parallel calls in one turn got numbers that depended on completion order | Fixed before freeze (daf6044): the count is taken when the call starts. With the number masked, every system's scripted requests are byte-identical before and after, so only the hint's count changed; it applies to every arm the same way. Forks run in parallel against one shared budget, so `fork` runs can still differ on replay; that arm's recordings are kept but not claimed to replay. |
+
+### Second pass
+
+The same reviewer checked the answers above against the code at 1438b13 and found no remaining blocker. What it
+raised and what changed (0f6a841):
+
+- **Outage check misread errors** (it read the wrong field, counted the nudge's quote of the model's text, counted
+  bare `TimeoutError`, which is the runtime's own per-task limit, and missed status errors whose class name was
+  lost). Fixed: `payload.error` only, the nudge and data-tool failures ignored, status-code messages matched, the
+  runtime keeps the exception type; tests inject provider errors on both the in-process and the runtime path.
+- **S1 recorded as the generation seed.** The record now lists S1 and S2 (base, beacon-derived; S1 is also the
+  shuffle seed) apart from the seeds each set was actually generated with.
+- **Nothing verified the worlds at launch.** `freeze_r3.py --verify` regenerates hy and hz from the recorded seeds
+  and checks every world and answer sheet against the manifest; it is the first launch step.
+- **Analysis lines broke after a void; no rule for a second void.** Void batches take `b`, `c`, …; every void is
+  kept; the analysis uses each repeat's last non-void batch.
+- **Pre-existing: parallel calls near the cap could spend the critic's reserve.** The reserve check compared against
+  finished queries only, so several calls issued in one turn at query 56 could all pass. Queries in flight now count.
+  A test reproduces it (fails on the old code). With the hint's count masked, every system's scripted requests are
+  identical before and after. This affected round 1 and the preliminary runs of every critic arm near the cap; it is
+  fixed for all arms in round 3.
+- **Notes taken as such:** condition 2 is a point estimate with slack on 46 scenarios and condition 3 rests on 11
+  noisy ITBench scenarios (both are guards, not tests); the beacon value is checked by two relays agreeing, not by
+  BLS verification; a missing input to the default rule now keeps V; `--sealed` also refuses `SIMULATED_VIA_MCP`.
+- **Seed residual (finding 7).** The tag is local, so an author could delete it and freeze again with a later round.
+  Publishing the FROZEN commit and tag before round R would close this; the repository has no public remote yet, so
+  instead every freeze attempt is kept in this file's git history and the tag is created once.
 
 ## Freeze record
 
