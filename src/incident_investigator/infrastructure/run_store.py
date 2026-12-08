@@ -1,4 +1,4 @@
-"""Run logs on disk: runs/<run_id>/{events.jsonl, report.json, report.md, state.json}."""
+"""Run logs on disk: runs/<run_id>/{events.jsonl, report.json, report.md, state.json, feedback.json}."""
 
 import json
 from pathlib import Path
@@ -59,3 +59,19 @@ def list_runs(root: Path) -> list[dict[str, Any]]:
         meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").exists() else {}
         runs.append({"run_id": d.name, **meta})
     return runs
+
+
+FEEDBACK = "feedback.json"
+
+
+def read_feedback(run_dir: Path) -> dict[str, Any] | None:
+    path = run_dir / FEEDBACK
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def write_feedback(run_dir: Path, feedback: dict[str, Any]) -> Path:
+    """Stored next to the run's report. Atomic, so a reader never sees half a file."""
+    tmp = run_dir / f"{FEEDBACK}.tmp"
+    tmp.write_text(json.dumps(feedback, indent=2, default=str))
+    tmp.replace(run_dir / FEEDBACK)
+    return run_dir / FEEDBACK

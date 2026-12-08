@@ -4,6 +4,9 @@
     investigations  past incidents and finished runs: symptoms, root cause, key facts, actions, status
     lessons         short reusable notes per service, written by the reporter after a run
 
+Human feedback (`record_feedback`) adds its own `investigations` documents, tagged so agents can tell a cause a
+person confirmed or corrected from one a run only proposed.
+
 `sync_from_world` stands in for the knowledge-sync integration (catalogue, CODEOWNERS, runbook repos) that a
 production deployment would run continuously. Here it upserts the scenario's system context and history.
 """
@@ -80,6 +83,46 @@ class KnowledgeBase:
             await self.store.insert_one(LESSONS, {"service": lesson.service, "lesson": lesson.lesson, "run_id": run_id,
                                                   "incident_id": report.incident_id, "created_at": _now()})
 
+    # --- human feedback --------------------------------------------------------------------------
+    async def record_feedback(self, *, run_id: str, incident: dict[str, Any], report: dict[str, Any],
+                              verdict: str, actual_cause: dict[str, Any] | None, by: str | None) -> str:
+        """Write what a human confirmed or corrected; returns the action taken.
+
+        One document per run (`feedback:<run_id>`), apart from the run's own write-back, so a later run on the same
+        incident never overwrites a human's answer. Feedback that names no cause (a "wrong" or "partly" with no actual
+        cause, or "correct" on a run that named none) teaches nothing new: it only marks this run's earlier entries as
+        disputed, so a stale confirmation cannot keep steering later runs.
+        """
+        doc_id = f"feedback:{run_id}"
+        rc = report.get("root_cause")
+        if verdict in ("wrong", "partly") and actual_cause:
+            status, action = "human_corrected", "corrected"
+            cause = {"text": actual_cause.get("note") or "", "service": actual_cause["service"],
+                     "category": str(actual_cause["category"])}
+        elif verdict == "correct" and report.get("verdict") == "conclusive" and rc:
+            status, action = "human_confirmed", "confirmed"
+            cause = {"text": " -> ".join(rc.get("causal_chain", [])), "service": rc["service"], "category": rc["category"]}
+        else:
+            # Nothing to learn. An earlier human answer for this run is withdrawn, and a "wrong" run's own entry
+            # is marked, so neither keeps steering later runs.
+            disputed = await self.store.update_one(INVESTIGATIONS, {"_id": doc_id}, {"$set": {"status": "disputed"}})
+            if verdict != "correct":
+                disputed += await self.store.update_one(INVESTIGATIONS, {"run_id": run_id, "source": "investigation"},
+                                                        {"$set": {"status": "disputed"}})
+            return "disputed" if disputed else "none"
+        services = list(dict.fromkeys([*incident.get("affected_services", []), cause["service"]]))
+        await self.store.update_one(INVESTIGATIONS, {"_id": doc_id}, {"$set": {
+            "incident_id": incident.get("id") or report.get("incident_id"), "title": incident.get("title", ""),
+            "date": _now(), "services": services, "symptom": incident.get("title", ""), "summary": report.get("summary", ""),
+            "root_cause": cause, "status": status, "run_id": run_id, "source": "human feedback",
+            "feedback_verdict": verdict, "confirmed_by": by or "unknown",
+            "model_root_cause": ({"service": rc["service"], "category": rc["category"]} if rc else None),
+            "key_facts": [f["claim"] for f in report.get("facts", [])[:8]]}}, upsert=True)
+        if action == "corrected":  # the run's own entry named the wrong cause
+            await self.store.update_one(INVESTIGATIONS, {"run_id": run_id, "source": "investigation"},
+                                        {"$set": {"status": "disputed"}})
+        return action
+
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
@@ -88,6 +131,8 @@ def _now() -> str:
 def describe_investigation(doc: dict[str, Any]) -> str:
     rc = doc.get("root_cause") or {}
     cause = rc.get("text") or "unknown"
-    tag = {"known_cause": "confirmed", "open": "unresolved", "historical": "postmortem"}.get(doc.get("status"), "")
+    tag = {"known_cause": "confirmed", "open": "unresolved", "historical": "postmortem",
+           "human_confirmed": "confirmed by a human", "human_corrected": "corrected by a human",
+           "disputed": "marked wrong by a human"}.get(doc.get("status"), "")
     return (f"{doc.get('incident_id')} ({str(doc.get('date', ''))[:10]}, {', '.join(doc.get('services', []))}, {tag}) "
             f"{doc.get('title')}: root cause: {cause}")
