@@ -1,0 +1,181 @@
+{
+ "all_tool_names": [
+  "api_resources_list",
+  "events_list",
+  "namespaces_list",
+  "nodes_log",
+  "nodes_stats_summary",
+  "nodes_top",
+  "pods_get",
+  "pods_list",
+  "pods_list_in_namespace",
+  "pods_log",
+  "pods_top",
+  "projects_list",
+  "resources_get",
+  "resources_list"
+ ],
+ "config": "read_only = true, toolsets = [\"core\"], list_output = \"yaml\", Secret denied",
+ "server": "ghcr.io/containers/kubernetes-mcp-server:v0.2.0",
+ "tools": {
+  "events_list": {
+   "properties": {
+    "continue": {
+     "description": "Opaque token from the continue field of the previous page. Send it unchanged with the same limit, namespace, and selectors to retrieve the next page. Omit on the first call.",
+     "type": "string"
+    },
+    "fieldSelector": {
+     "description": "Optional Kubernetes field selector to filter events by field values (e.g. 'type=Warning', 'involvedObject.name=my-pod'). Supported fields: involvedObject.kind, involvedObject.name, involvedObject.namespace, involvedObject.uid, involvedObject.apiVersion, involvedObject.resourceVersion, involvedObject.fieldPath, reason, reportingComponent, source, type. See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/",
+     "pattern": "^[.\\-A-Za-z0-9]+([=!,]{1,2}[./\\-A-Za-z0-9]+)+$",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Maximum number of items to return. Omit or set to 0 to list everything, which fails if the response exceeds max_backend_response_bytes. Retry with a smaller limit when that happens. The API may return fewer items than requested.",
+     "minimum": 0,
+     "type": "integer"
+    },
+    "namespace": {
+     "description": "Optional Namespace to retrieve the events from. If not provided, will list events from all namespaces",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "pods_get": {
+   "properties": {
+    "name": {
+     "description": "Name of the Pod",
+     "type": "string"
+    },
+    "namespace": {
+     "description": "Namespace to get the Pod from",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object"
+  },
+  "pods_list": {
+   "properties": {
+    "continue": {
+     "description": "Opaque token from the continue field of the previous page. Send it unchanged with the same limit, namespace, and selectors to retrieve the next page. Omit on the first call.",
+     "type": "string"
+    },
+    "fieldSelector": {
+     "description": "Optional Kubernetes field selector to filter pods by field values (e.g. 'status.phase=Running', 'spec.nodeName=node1'). Supported fields: metadata.name, metadata.namespace, spec.nodeName, spec.restartPolicy, spec.schedulerName, spec.serviceAccountName, status.phase (Pending/Running/Succeeded/Failed/Unknown), status.podIP, status.nominatedNodeName. Note: CrashLoopBackOff is a container state, not a pod phase, so it cannot be filtered directly. See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/",
+     "pattern": "^[.\\-A-Za-z0-9]+([=!,]{1,2}[./\\-A-Za-z0-9]+)+$",
+     "type": "string"
+    },
+    "labelSelector": {
+     "description": "Optional Kubernetes label selector (e.g. 'app=myapp,env=prod' or 'app in (myapp,yourapp)'), use this option when you want to filter the pods by label",
+     "pattern": "^([/_.\\-A-Za-z0-9=, ()!])+$",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Maximum number of items to return. Omit or set to 0 to list everything, which fails if the response exceeds max_backend_response_bytes. Retry with a smaller limit when that happens. The API may return fewer items than requested.",
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "pods_log": {
+   "properties": {
+    "container": {
+     "description": "Name of the Pod container to get the logs from (Optional)",
+     "type": "string"
+    },
+    "name": {
+     "description": "Name of the Pod to get the logs from",
+     "type": "string"
+    },
+    "namespace": {
+     "description": "Namespace to get the Pod logs from",
+     "type": "string"
+    },
+    "previous": {
+     "description": "Return previous terminated container logs (Optional)",
+     "type": "boolean"
+    },
+    "tail": {
+     "default": 100,
+     "description": "Number of lines to retrieve from the end of the logs (Optional, default: 100)",
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object"
+  },
+  "resources_get": {
+   "properties": {
+    "apiVersion": {
+     "description": "apiVersion of the resource (examples of valid apiVersion are: v1, apps/v1, networking.k8s.io/v1)",
+     "type": "string"
+    },
+    "kind": {
+     "description": "kind of the resource (examples of valid kind are: Pod, Service, Deployment, Ingress)",
+     "type": "string"
+    },
+    "name": {
+     "description": "Name of the resource",
+     "type": "string"
+    },
+    "namespace": {
+     "description": "Optional Namespace to retrieve the namespaced resource from (ignored in case of cluster scoped resources). If not provided, will get resource from configured namespace",
+     "type": "string"
+    }
+   },
+   "required": [
+    "apiVersion",
+    "kind",
+    "name"
+   ],
+   "type": "object"
+  },
+  "resources_list": {
+   "properties": {
+    "apiVersion": {
+     "description": "apiVersion of the resources (examples of valid apiVersion are: v1, apps/v1, networking.k8s.io/v1)",
+     "type": "string"
+    },
+    "continue": {
+     "description": "Opaque token from the continue field of the previous page. Send it unchanged with the same limit, namespace, and selectors to retrieve the next page. Omit on the first call.",
+     "type": "string"
+    },
+    "fieldSelector": {
+     "description": "Optional Kubernetes field selector to filter resources by field values (e.g. 'status.phase=Running', 'metadata.name=myresource'). Supported fields vary by resource type. For Pods: metadata.name, metadata.namespace, spec.nodeName, spec.restartPolicy, spec.schedulerName, spec.serviceAccountName, status.phase (Pending/Running/Succeeded/Failed/Unknown), status.podIP, status.nominatedNodeName. See https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/",
+     "pattern": "^[.\\-A-Za-z0-9]+([=!,]{1,2}[./\\-A-Za-z0-9]+)+$",
+     "type": "string"
+    },
+    "kind": {
+     "description": "kind of the resources (examples of valid kind are: Pod, Service, Deployment, Ingress)",
+     "type": "string"
+    },
+    "labelSelector": {
+     "description": "Optional Kubernetes label selector (e.g. 'app=myapp,env=prod' or 'app in (myapp,yourapp)'), use this option when you want to filter the resources by label",
+     "pattern": "^([/_.\\-A-Za-z0-9=, ()!])+$",
+     "type": "string"
+    },
+    "limit": {
+     "description": "Maximum number of items to return. Omit or set to 0 to list everything, which fails if the response exceeds max_backend_response_bytes. Retry with a smaller limit when that happens. The API may return fewer items than requested.",
+     "minimum": 0,
+     "type": "integer"
+    },
+    "namespace": {
+     "description": "Optional Namespace to retrieve the namespaced resources from (ignored in case of cluster scoped resources). If not provided, will list resources from all namespaces",
+     "type": "string"
+    }
+   },
+   "required": [
+    "apiVersion",
+    "kind"
+   ],
+   "type": "object"
+  }
+ }
+}

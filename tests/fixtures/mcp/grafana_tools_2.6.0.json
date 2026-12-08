@@ -1,0 +1,387 @@
+{
+ "all_tool_names": [
+  "analyze_loki_labels",
+  "check_datasources_health",
+  "diff_tempo_traces",
+  "get_datasource",
+  "get_tempo_trace",
+  "get_tempo_traceql_docs",
+  "list_datasources",
+  "list_loki_label_names",
+  "list_loki_label_values",
+  "list_prometheus_label_names",
+  "list_prometheus_label_values",
+  "list_prometheus_metric_metadata",
+  "list_prometheus_metric_names",
+  "list_tempo_attribute_names",
+  "list_tempo_attribute_values",
+  "query_loki_logs",
+  "query_loki_patterns",
+  "query_loki_stats",
+  "query_prometheus",
+  "query_prometheus_histogram",
+  "query_tempo_exceptions",
+  "query_tempo_metrics",
+  "search_tempo_traces"
+ ],
+ "flags": "--disable-write --enabled-tools prometheus,loki,tempo,datasource",
+ "server": "grafana/mcp-grafana:2.6.0",
+ "tools": {
+  "get_tempo_trace": {
+   "additionalProperties": false,
+   "properties": {
+    "datasourceUid": {
+     "description": "UID of the tempo datasource to query",
+     "type": "string"
+    },
+    "end": {
+     "description": "Optional end of the trace search range in RFC3339 format. Must be provided with start.",
+     "type": "string"
+    },
+    "focus_span_id": {
+     "description": "Optional 16-character hexadecimal span ID to select initially. The full trace remains available.",
+     "type": "string"
+    },
+    "start": {
+     "description": "Optional start of the trace search range in RFC3339 format. Must be provided with end. Narrowing the range makes the lookup much cheaper.",
+     "type": "string"
+    },
+    "trace_id": {
+     "description": "Trace ID to retrieve",
+     "type": "string"
+    }
+   },
+   "required": [
+    "datasourceUid",
+    "trace_id"
+   ],
+   "type": "object"
+  },
+  "list_datasources": {
+   "additionalProperties": false,
+   "properties": {
+    "limit": {
+     "default": 50,
+     "description": "Maximum number of datasources to return (max 100)",
+     "type": "integer"
+    },
+    "name": {
+     "description": "Case-insensitive substring match on the datasource name. For example, 'prod' matches datasources named 'prometheus-prod-eu' and 'loki-prod-us'. Useful on instances with many datasources where filtering by type alone returns too many results.",
+     "type": "string"
+    },
+    "offset": {
+     "default": 0,
+     "description": "Number of datasources to skip for pagination",
+     "type": "integer"
+    },
+    "type": {
+     "description": "The type of datasources to search for. For example, 'prometheus', 'loki', 'tempo', etc...",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "list_loki_label_values": {
+   "additionalProperties": false,
+   "properties": {
+    "datasourceUid": {
+     "description": "The UID of the datasource to query",
+     "type": "string"
+    },
+    "endRfc3339": {
+     "description": "Optionally, the end time of the query in RFC3339 format or relative time (e.g. 'now') (defaults to now)",
+     "type": "string"
+    },
+    "labelName": {
+     "description": "The name of the label to retrieve values for (e.g. 'app', 'env', 'pod')",
+     "type": "string"
+    },
+    "matcher": {
+     "description": "Optionally, a stream selector to narrow the search to matching streams (Loki: LogQL, e.g. '{namespace=\"prod\"}'; VictoriaLogs: LogsQL). Defaults to searching across all streams.",
+     "type": "string"
+    },
+    "startRfc3339": {
+     "description": "Optionally, the start time of the query in RFC3339 format or relative time (e.g. 'now-1h') (defaults to 1 hour ago)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "datasourceUid",
+    "labelName"
+   ],
+   "type": "object"
+  },
+  "list_prometheus_label_values": {
+   "additionalProperties": false,
+   "properties": {
+    "datasourceUid": {
+     "description": "The UID of the datasource to query",
+     "type": "string"
+    },
+    "endRfc3339": {
+     "description": "Optionally, the end time of the query. Supports RFC3339 or relative time (e.g. 'now')",
+     "type": "string"
+    },
+    "labelName": {
+     "description": "The name of the label to query",
+     "type": "string"
+    },
+    "limit": {
+     "default": 100,
+     "description": "Optionally, the maximum number of results to return",
+     "type": "integer"
+    },
+    "matches": {
+     "description": "Optionally, a list of selectors to filter the results by",
+     "items": {
+      "oneOf": [
+       {
+        "description": "A Prometheus selector such as {job=\"api\"}",
+        "type": "string"
+       },
+       {
+        "properties": {
+         "filters": {
+          "items": {
+           "properties": {
+            "name": {
+             "description": "The name of the label to match against",
+             "type": "string"
+            },
+            "type": {
+             "description": "One of the '=' or '!=' or '=~' or '!~'",
+             "type": "string"
+            },
+            "value": {
+             "description": "The value to match against",
+             "type": "string"
+            }
+           },
+           "required": [
+            "name",
+            "value",
+            "type"
+           ],
+           "type": "object"
+          },
+          "type": "array"
+         }
+        },
+        "type": "object"
+       }
+      ]
+     },
+     "type": "array"
+    },
+    "projectName": {
+     "description": "GCP project name to query (Cloud Monitoring datasources only). Overrides or substitutes the defaultProject configured on the datasource.",
+     "type": "string"
+    },
+    "startRfc3339": {
+     "description": "Optionally, the start time of the query. Supports RFC3339 or relative time (e.g. 'now-1h')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "datasourceUid",
+    "labelName"
+   ],
+   "type": "object"
+  },
+  "list_prometheus_metric_names": {
+   "additionalProperties": false,
+   "properties": {
+    "datasourceUid": {
+     "description": "The UID of the datasource to query",
+     "type": "string"
+    },
+    "endRfc3339": {
+     "description": "Optionally, the end time of the time range to filter the results by. Supports RFC3339 or relative time (e.g. 'now')",
+     "type": "string"
+    },
+    "limit": {
+     "default": 10,
+     "description": "The maximum number of results to return",
+     "type": "integer"
+    },
+    "page": {
+     "default": 1,
+     "description": "The page number to return",
+     "type": "integer"
+    },
+    "projectName": {
+     "description": "GCP project name to query (Cloud Monitoring datasources only). Overrides or substitutes the defaultProject configured on the datasource.",
+     "type": "string"
+    },
+    "regex": {
+     "description": "The regex to match against the metric names",
+     "type": "string"
+    },
+    "startRfc3339": {
+     "description": "Optionally, the start time of the time range to filter the results by. Supports RFC3339 or relative time (e.g. 'now-1h')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "datasourceUid"
+   ],
+   "type": "object"
+  },
+  "query_loki_logs": {
+   "additionalProperties": false,
+   "properties": {
+    "datasourceUid": {
+     "description": "The UID of the datasource to query",
+     "type": "string"
+    },
+    "direction": {
+     "description": "Optionally, the direction of the query: 'forward' (oldest first) or 'backward' (newest first, default)",
+     "type": "string"
+    },
+    "endRfc3339": {
+     "description": "Optionally, the end time of the query in RFC3339 format or relative time (e.g. 'now')",
+     "type": "string"
+    },
+    "format": {
+     "description": "Output format for log (streams) queries: 'full' (default) returns every entry with its own label metadata; 'compact' groups lines by stream so each label set is emitted only once, substantially reducing response size for broad queries. Structured metadata keys that are constant within a stream appear once on the stream header; keys that vary across lines appear per-line. Ignored for metric queries. 'loki' returns Loki's query_range JSON, also for metric queries.",
+     "enum": [
+      "full",
+      "compact",
+      "loki"
+     ],
+     "type": "string"
+    },
+    "limit": {
+     "default": 10,
+     "description": "Optionally, the maximum number of log lines to return (default max: 100, configurable by MCP server).",
+     "type": "integer"
+    },
+    "logql": {
+     "description": "The LogQL query to execute against Loki. This can be a simple label matcher or a complex query with filters, parsers, and expressions. Supports full LogQL syntax including label matchers, filter operators, pattern expressions, and pipeline operations.",
+     "type": "string"
+    },
+    "queryType": {
+     "description": "Query type: 'range' (default) or 'instant'. Instant queries return a single value at one point in time. Range queries return values over a time window. Use 'instant' for metric queries when you want the current value. On VictoriaLogs, 'instant' returns the newest log lines from the hour before endRfc3339 (default now).",
+     "enum": [
+      "range",
+      "instant"
+     ],
+     "type": "string"
+    },
+    "startRfc3339": {
+     "description": "Optionally, the start time of the query in RFC3339 format or relative time (e.g. 'now-1h')",
+     "type": "string"
+    },
+    "stepSeconds": {
+     "description": "Resolution step in seconds for range metric queries. When running metric queries with queryType='range', this controls the time resolution of the returned data points.",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "datasourceUid",
+    "logql"
+   ],
+   "type": "object"
+  },
+  "query_loki_stats": {
+   "additionalProperties": false,
+   "properties": {
+    "datasourceUid": {
+     "description": "The UID of the datasource to query",
+     "type": "string"
+    },
+    "endRfc3339": {
+     "description": "Optionally, the end time of the query in RFC3339 format or relative time (e.g. 'now')",
+     "type": "string"
+    },
+    "logql": {
+     "description": "The LogQL matcher expression to execute. This parameter only accepts label matcher expressions and does not support full LogQL queries. Line filters, pattern operations, and metric aggregations are not supported by the stats API endpoint. Only simple label selectors can be used here.",
+     "type": "string"
+    },
+    "startRfc3339": {
+     "description": "Optionally, the start time of the query in RFC3339 format or relative time (e.g. 'now-1h')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "datasourceUid",
+    "logql"
+   ],
+   "type": "object"
+  },
+  "query_prometheus": {
+   "additionalProperties": false,
+   "properties": {
+    "datasourceUid": {
+     "description": "The UID of the datasource to query",
+     "type": "string"
+    },
+    "endTime": {
+     "description": "The end time (default: now). Supported formats are RFC3339 or relative to now (e.g. 'now', 'now-1.5h', 'now-2h45m'). Valid time units are 'ns', 'us' (or '\u00b5s'), 'ms', 's', 'm', 'h', 'd'.",
+     "type": "string"
+    },
+    "expr": {
+     "description": "The PromQL expression to query",
+     "type": "string"
+    },
+    "projectName": {
+     "description": "GCP project name to query (Cloud Monitoring datasources only). Overrides or substitutes the defaultProject configured on the datasource.",
+     "type": "string"
+    },
+    "queryType": {
+     "description": "The type of query to use. Either 'range' or 'instant'",
+     "type": "string"
+    },
+    "startTime": {
+     "description": "The start time. Required if queryType is 'range', ignored if queryType is 'instant' Supported formats are RFC3339 or relative to now (e.g. 'now', 'now-1.5h', 'now-2h45m'). Valid time units are 'ns', 'us' (or '\u00b5s'), 'ms', 's', 'm', 'h', 'd'.",
+     "type": "string"
+    },
+    "stepSeconds": {
+     "description": "The time series step size in seconds. Required if queryType is 'range', ignored if queryType is 'instant'",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "datasourceUid",
+    "expr"
+   ],
+   "type": "object"
+  },
+  "search_tempo_traces": {
+   "additionalProperties": false,
+   "properties": {
+    "datasourceUid": {
+     "description": "UID of the tempo datasource to query",
+     "type": "string"
+    },
+    "end": {
+     "description": "End time for the search (RFC3339 format). If not provided will search the past 1 hour. If provided, must be after start.",
+     "type": "string"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Maximum number of traces to return",
+     "type": "integer"
+    },
+    "query": {
+     "description": "TraceQL query string",
+     "type": "string"
+    },
+    "spss": {
+     "default": 3,
+     "description": "Maximum number of matching spans to return per span set",
+     "type": "integer"
+    },
+    "start": {
+     "description": "Start time for the search (RFC3339 format). If not provided will search the past 1 hour. If provided, must be before end.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "datasourceUid",
+    "query"
+   ],
+   "type": "object"
+  }
+ }
+}

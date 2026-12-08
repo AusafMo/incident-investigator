@@ -28,7 +28,7 @@ class TracesConnector(Connector):
         return await self.run("search_traces", args, fetch)
 
     def spans_evidence(self, spans: list[dict], *, query: dict, coverage: float = 1.0,
-                       note: str | None = None) -> Evidence:
+                       note: str | None = None, attributes_from: str | None = None) -> Evidence:
         """Counts, errors, p50/p99, top operations and attributes over spans; shared by every backend."""
         durations = sorted(s["duration_ms"] for s in spans)
         p50, p99 = (quantiles(durations, n=100)[49], quantiles(durations, n=100)[98]) if len(durations) > 1 \
@@ -39,7 +39,8 @@ class TracesConnector(Connector):
         lines = [f"{len(spans)} spans, {errors} errors, p50={p50:.0f}ms p99={p99:.0f}ms",
                  "operations: " + ", ".join(f"{o} x{n}" for o, n in ops)]
         if attrs:
-            lines.append("common attributes: " + ", ".join(f"{a} x{n}" for a, n in attrs))
+            label = f"common attributes (from {attributes_from})" if attributes_from else "common attributes"
+            lines.append(f"{label}: " + ", ".join(f"{a} x{n}" for a, n in attrs))
         if coverage < 1.0:
             lines.append(f"WARNING: partial result, {int(coverage * 100)}% of spans returned")
         if note:

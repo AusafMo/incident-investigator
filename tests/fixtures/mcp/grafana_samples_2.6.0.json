@@ -1,0 +1,524 @@
+{
+ "server": "grafana/mcp-grafana:2.6.0",
+ "note": "trimmed: lists cut to 3 items, explore links removed",
+ "samples": [
+  {
+   "tool": "query_prometheus",
+   "args": {
+    "datasourceUid": "prometheus",
+    "expr": "up{service=\"loki\"}",
+    "queryType": "range",
+    "startTime": "2026-12-08T18:47:23Z",
+    "endTime": "2026-12-08T18:50:23Z",
+    "stepSeconds": 60
+   },
+   "result": {
+    "isError": false,
+    "structured": {
+     "data": [
+      {
+       "metric": {
+        "__name__": "up",
+        "instance": "loki:3100",
+        "job": "loki",
+        "service": "loki"
+       },
+       "values": [
+        [
+         1796755620,
+         "1"
+        ],
+        [
+         1796755680,
+         "1"
+        ],
+        [
+         1796755740,
+         "1"
+        ]
+       ]
+      }
+     ]
+    },
+    "text_json": {
+     "data": [
+      {
+       "metric": {
+        "__name__": "up",
+        "instance": "loki:3100",
+        "job": "loki",
+        "service": "loki"
+       },
+       "values": [
+        [
+         1796755620,
+         "1"
+        ],
+        [
+         1796755680,
+         "1"
+        ],
+        [
+         1796755740,
+         "1"
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "query_prometheus",
+   "args": {
+    "datasourceUid": "prometheus",
+    "expr": "avg_over_time(label_replace({service=~\".+\", __name__=\"up\"}, \"__metric__\", \"$1\", \"__name__\", \"(.+)\")[600s:60s])",
+    "queryType": "instant",
+    "endTime": "2026-12-08T18:50:23Z"
+   },
+   "result": {
+    "isError": false,
+    "structured": {
+     "data": [
+      {
+       "metric": {
+        "__metric__": "up",
+        "instance": "localhost:9090",
+        "job": "prometheus",
+        "service": "prometheus"
+       },
+       "value": [
+        1796755823,
+        "1"
+       ]
+      },
+      {
+       "metric": {
+        "__metric__": "up",
+        "instance": "grafana:3000",
+        "job": "grafana",
+        "service": "grafana"
+       },
+       "value": [
+        1796755823,
+        "1"
+       ]
+      },
+      {
+       "metric": {
+        "__metric__": "up",
+        "instance": "loki:3100",
+        "job": "loki",
+        "service": "loki"
+       },
+       "value": [
+        1796755823,
+        "1"
+       ]
+      }
+     ]
+    },
+    "text_json": {
+     "data": [
+      {
+       "metric": {
+        "__metric__": "up",
+        "instance": "localhost:9090",
+        "job": "prometheus",
+        "service": "prometheus"
+       },
+       "value": [
+        1796755823,
+        "1"
+       ]
+      },
+      {
+       "metric": {
+        "__metric__": "up",
+        "instance": "grafana:3000",
+        "job": "grafana",
+        "service": "grafana"
+       },
+       "value": [
+        1796755823,
+        "1"
+       ]
+      },
+      {
+       "metric": {
+        "__metric__": "up",
+        "instance": "loki:3100",
+        "job": "loki",
+        "service": "loki"
+       },
+       "value": [
+        1796755823,
+        "1"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "query_prometheus",
+   "args": {
+    "datasourceUid": "prometheus",
+    "expr": "nonexistent_metric{service=\"x\"}",
+    "queryType": "range",
+    "startTime": "2026-12-08T18:47:23Z",
+    "endTime": "2026-12-08T18:50:23Z",
+    "stepSeconds": 60
+   },
+   "result": {
+    "isError": false,
+    "structured": {
+     "data": [],
+     "hints": {
+      "reason": "metric_not_found",
+      "summary": "Metric nonexistent_metric has no series in this range.",
+      "possibleCauses": [],
+      "suggestedActions": [
+       "Find the metric name with list_prometheus_metric_names."
+      ],
+      "debug": {
+       "timeRange": "2026-12-08T18:47:23Z to 2026-12-08T18:50:23Z"
+      }
+     }
+    },
+    "text_json": {
+     "data": [],
+     "hints": {
+      "reason": "metric_not_found",
+      "summary": "Metric nonexistent_metric has no series in this range.",
+      "possibleCauses": [],
+      "suggestedActions": [
+       "Find the metric name with list_prometheus_metric_names."
+      ],
+      "debug": {
+       "timeRange": "2026-12-08T18:47:23Z to 2026-12-08T18:50:23Z"
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "query_prometheus",
+   "args": {
+    "datasourceUid": "prometheus",
+    "expr": "bad{{",
+    "queryType": "instant",
+    "endTime": "2026-12-08T18:50:23Z"
+   },
+   "result": {
+    "isError": true,
+    "text_json": {
+     "isError": true,
+     "structured": null,
+     "text": "querying Prometheus instant: query returned status 400: {\"results\":{\"A\":{\"error\":\"bad_data: invalid parameter \\\"query\\\": 1:5: parse error: unexpected left brace '{'\",\"errorSource\":\"downstream\",\"status\":400,\"frames\":[{\"schema\":{\"refId\":\"A\",\"meta\":{\"typeVersion\":[0,0],\"custom\":{\"calculatedMinStep\":60000},\"executedQueryString\":\"Expr: bad{{\\nStep: 1m0s\"},\"fields\":[]},\"data\":{\"values\":[]}}]}}}\n"
+    }
+   }
+  },
+  {
+   "tool": "list_prometheus_label_values",
+   "args": {
+    "datasourceUid": "prometheus",
+    "labelName": "__name__",
+    "matches": [
+     "{service=\"loki\"}"
+    ],
+    "limit": 3
+   },
+   "result": {
+    "isError": false,
+    "structured": null,
+    "text_json": [
+     "deprecated_flags_inuse_total",
+     "go_cgo_go_to_c_calls_calls_total",
+     "go_cpu_classes_gc_mark_assist_cpu_seconds_total"
+    ]
+   }
+  },
+  {
+   "tool": "query_loki_logs",
+   "args": {
+    "datasourceUid": "loki",
+    "logql": "{service=\"checkout\", level=\"ERROR\"}",
+    "startRfc3339": "2026-12-08T18:30:23Z",
+    "endRfc3339": "2026-12-08T18:50:23Z",
+    "limit": 3,
+    "format": "loki",
+    "direction": "forward"
+   },
+   "result": {
+    "isError": false,
+    "structured": null,
+    "text_json": {
+     "status": "success",
+     "data": {
+      "resultType": "streams",
+      "result": [
+       {
+        "stream": {
+         "detected_level": "error",
+         "level": "ERROR",
+         "service": "checkout",
+         "service_name": "checkout"
+        },
+        "values": [
+         [
+          "1796755044864847000",
+          "payment call failed: timeout after 2000ms order=8819"
+         ],
+         [
+          "1796755074864847000",
+          "payment call failed: timeout after 2000ms order=8818"
+         ],
+         [
+          "1796755104864847000",
+          "payment call failed: timeout after 2000ms order=8817"
+         ]
+        ]
+       }
+      ]
+     },
+     "metadata": {
+      "linesReturned": 3,
+      "maxLinesAllowed": 3,
+      "resultsTruncated": true,
+      "totalLinesScanned": 20,
+      "startTime": "2026-12-08T18:30:23Z",
+      "endTime": "2026-12-08T18:50:23Z"
+     }
+    }
+   }
+  },
+  {
+   "tool": "query_loki_logs",
+   "args": {
+    "datasourceUid": "loki",
+    "logql": "{service=\"nope\"}",
+    "startRfc3339": "2026-12-08T18:30:23Z",
+    "endRfc3339": "2026-12-08T18:50:23Z",
+    "limit": 3,
+    "format": "loki"
+   },
+   "result": {
+    "isError": false,
+    "structured": null,
+    "text_json": {
+     "status": "success",
+     "data": {
+      "resultType": "streams",
+      "result": []
+     },
+     "hints": {
+      "reason": "no_matching_streams",
+      "summary": "The stream selector matches no logs in this range.",
+      "possibleCauses": [],
+      "suggestedActions": [
+       "Check labels with list_loki_label_names and list_loki_label_values."
+      ],
+      "debug": {
+       "timeRange": "2026-12-08T18:30:23Z to 2026-12-08T18:50:23Z"
+      }
+     },
+     "metadata": {
+      "linesReturned": 0,
+      "maxLinesAllowed": 3,
+      "resultsTruncated": false,
+      "totalLinesScanned": 0,
+      "startTime": "2026-12-08T18:30:23Z",
+      "endTime": "2026-12-08T18:50:23Z"
+     }
+    }
+   }
+  },
+  {
+   "tool": "query_loki_logs",
+   "args": {
+    "datasourceUid": "loki",
+    "logql": "sum by (service) (count_over_time({level=~\"ERROR|WARN\"}[20m]))",
+    "endRfc3339": "2026-12-08T18:50:23Z",
+    "queryType": "instant",
+    "format": "loki"
+   },
+   "result": {
+    "isError": false,
+    "structured": null,
+    "text_json": {
+     "status": "success",
+     "data": {
+      "resultType": "vector",
+      "result": [
+       {
+        "metric": {
+         "service": "checkout"
+        },
+        "value": [
+         1796755823,
+         "20"
+        ]
+       },
+       {
+        "metric": {
+         "service": "payments"
+        },
+        "value": [
+         1796755823,
+         "40"
+        ]
+       }
+      ]
+     },
+     "metadata": {
+      "linesReturned": 2,
+      "maxLinesAllowed": 10,
+      "resultsTruncated": false,
+      "totalLinesScanned": 60,
+      "endTime": "2026-12-08T18:50:23Z"
+     }
+    }
+   }
+  },
+  {
+   "tool": "search_tempo_traces",
+   "args": {
+    "datasourceUid": "tempo",
+    "query": "{resource.service.name=\"payments\"} | select(span:name, span:status)",
+    "start": "2026-12-08T18:30:23Z",
+    "end": "2026-12-08T18:50:23Z",
+    "limit": 2,
+    "spss": 2
+   },
+   "result": {
+    "isError": false,
+    "structured": null,
+    "text_json": {
+     "traces": [
+      {
+       "traceID": "5528c67525dd71032bc82c63b0ac17fe",
+       "rootServiceName": "payments",
+       "rootTraceName": "POST /payments/charge",
+       "startTimeMs": 1796755703190,
+       "durationMs": 400,
+       "spanSets": [
+        {
+         "spans": [
+          {
+           "spanID": "b5414c5b8cbaeef3",
+           "name": "POST /payments/charge",
+           "startTimeMs": 1796755703190,
+           "durationMs": 400,
+           "attributes": {
+            "service.name": "payments",
+            "status": "ok"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "traceID": "966d18ab85b41a17b878efc0cf6794a8",
+       "rootServiceName": "payments",
+       "rootTraceName": "POST /payments/charge",
+       "startTimeMs": 1796755701190,
+       "durationMs": 160,
+       "spanSets": [
+        {
+         "spans": [
+          {
+           "spanID": "e69924d906bd4d1d",
+           "name": "POST /payments/charge",
+           "startTimeMs": 1796755701190,
+           "durationMs": 160,
+           "attributes": {
+            "service.name": "payments",
+            "status": "error"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "search_tempo_traces",
+   "args": {
+    "datasourceUid": "tempo",
+    "query": "{resource.service.name=\"nope\"}",
+    "start": "2026-12-08T18:30:23Z",
+    "end": "2026-12-08T18:50:23Z",
+    "limit": 2
+   },
+   "result": {
+    "isError": false,
+    "structured": null,
+    "text_json": {
+     "traces": []
+    }
+   }
+  },
+  {
+   "tool": "get_tempo_trace",
+   "args": {
+    "datasourceUid": "tempo",
+    "trace_id": "5528c67525dd71032bc82c63b0ac17fe"
+   },
+   "result": {
+    "isError": false,
+    "structured": {
+     "traceId": "5528c67525dd71032bc82c63b0ac17fe",
+     "datasourceUid": "tempo",
+     "spans": [
+      {
+       "id": "b5414c5b8cbaeef3",
+       "name": "POST /payments/charge",
+       "serviceName": "payments",
+       "startTimeMs": 1796755703190.777,
+       "durationMs": 400,
+       "status": "ok",
+       "attributes": {
+        "db.system": "postgresql",
+        "http.route": "/payments/charge",
+        "resource.service.name": "payments",
+        "scope.name": "probe"
+       },
+       "events": []
+      }
+     ]
+    },
+    "text_json": {
+     "traceId": "5528c67525dd71032bc82c63b0ac17fe",
+     "services": [
+      {
+       "serviceName": "payments",
+       "resource": {
+        "service.name": "payments"
+       },
+       "spans": [
+        {
+         "spanId": "b5414c5b8cbaeef3",
+         "name": "POST /payments/charge",
+         "kind": "server",
+         "scope": "probe",
+         "startTimeMs": 1796755703190.777,
+         "durationMs": 400,
+         "status": "ok",
+         "attributes": {
+          "db.system": "postgresql",
+          "http.route": "/payments/charge"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
