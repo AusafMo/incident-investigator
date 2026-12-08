@@ -69,10 +69,12 @@ class ToolGuard(FunctionMiddleware):
                     context.result = f"Not run: {why}. Record what you have and submit your findings now."
                     return
                 self.task_calls[task] += 1
+                # Taken before the call runs: parallel calls finish in any order, and a count read afterwards would
+                # make the transcript (and so recorded runs) depend on that order.
+                run_left = self.ctx.state.caps.tool_calls - self.ctx.state.usage.tool_calls - 1 - self.reserve
             try:
                 await call_next()
                 if name in DATA_TOOLS and context.result is not None:
-                    run_left = self.ctx.state.caps.tool_calls - self.ctx.state.usage.tool_calls - self.reserve
                     context.result = result_text(context.result) + f"\n({max(run_left, 0)} data queries left in this run.)"
                 left = self.max_calls - self.all_calls[task]
                 if self.submit_tool and name != self.submit_tool and left <= 3 and context.result is not None:

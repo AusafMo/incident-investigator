@@ -122,6 +122,10 @@ class RecordReplayMiddleware(ChatMiddleware):
             return
 
         await call_next()
+        if dump := os.environ.get("REPLAY_DEBUG_DIR"):  # the recorded side of a replay miss, for diffing
+            Path(dump).mkdir(parents=True, exist_ok=True)
+            (Path(dump) / f"rec-{key[:12]}.json").write_text(json.dumps(
+                _canonical(self.model, context.messages, context.options), indent=1, default=str))
         if isinstance(context.result, ChatResponse):
             path.write_text(json.dumps(context.result.to_dict(exclude={"raw_representation"}), default=str))
             self.recorded += 1
