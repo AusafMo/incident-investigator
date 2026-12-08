@@ -6,10 +6,10 @@ from pathlib import Path
 import httpx
 import pytest
 
-from incident_investigator.application.feedback import (ProtectedPathError, check_writable_kb, export_corrections,
-                                                        submit_feedback)
+from incident_investigator.application.feedback import ProtectedPathError, check_writable_kb, submit_feedback
 from incident_investigator.application.service import investigate
 from incident_investigator.domain.feedback import FeedbackIn
+from incident_investigator.evaluation.candidates import export_corrections
 from incident_investigator.infrastructure.knowledge.base import INVESTIGATIONS, describe_investigation
 from incident_investigator.infrastructure.knowledge.store import JsonStore
 from incident_investigator.interface.console.app import DEMO_RUNS, build_app
@@ -85,8 +85,10 @@ async def test_confirmed_and_corrected_answers_become_knowledge(tmp_path):
         "service": "payments-db", "category": "resource_exhaustion", "note": MARKER}}), settings)
     doc = await store.find_one(INVESTIGATIONS, {"_id": f"feedback:{run_id}"})
     assert fb.learning.action == "corrected" and doc["status"] == "human_corrected"
-    assert doc["root_cause"] == {"text": MARKER, "service": "payments-db", "category": "resource_exhaustion"}
-    assert doc["model_root_cause"]["service"] == "payments-api"
+    assert doc["root_cause"] == {"text": f"resource_exhaustion in payments-db: {MARKER}", "service": "payments-db",
+                                 "category": "resource_exhaustion"}
+    assert doc["model_root_cause"]["service"] == "payments-api" and doc["summary"].startswith("Corrected by a human")
+    assert not doc["key_facts"]  # the run's facts argued for the wrong cause
 
     fb = await submit_feedback(run_dir, FeedbackIn(verdict="wrong"), settings)  # withdrawn, no cause given
     doc = await store.find_one(INVESTIGATIONS, {"_id": f"feedback:{run_id}"})

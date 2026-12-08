@@ -8,8 +8,8 @@ The learning boundary:
 - Never written: anything under data/ (ground truth, scenarios, ITBench worlds, recorded demo runs) or a run's
   scenario-seeded knowledge base (runs/<id>/kb). A KB_DIR pointing at one of those is refused.
 - Evaluation never reads KB_DIR (it always uses a per-run read-only copy), so feedback cannot leak into scores.
-- Corrections reach the evaluation set only through `export_corrections`, which writes candidate files for a human
-  to review and refuses to write under data/.
+- Corrections reach the evaluation set only through `evaluation.candidates.export_corrections`, which writes
+  candidate files for a human to review and refuses to write under data/.
 """
 
 import json
@@ -46,6 +46,7 @@ def check_writable_kb(kb_dir: Path, settings: Settings) -> None:
 
 
 def check_writable_out(out: Path) -> None:
+    """For exports: candidate cases go to a review folder, never straight into repo data."""
     if any(_inside(out, root) for root in PROTECTED):
         raise ProtectedPathError(f"{out} is inside data/; export to a review folder and copy cases in by hand")
 
@@ -91,35 +92,3 @@ async def _learn(run_dir: Path, feedback: Feedback, report: dict, settings: Sett
 
 def get_feedback(run_dir: Path) -> dict | None:
     return read_feedback(run_dir)
-
-
-# --- export: corrected cases as candidate evaluation cases, for a human to review ------------------------------------
-def export_corrections(runs_dir: Path, out: Path) -> list[Path]:
-    """One folder per corrected run: a ground-truth stub in the evaluation schema, the incident, and where it came from.
-
-    Never added to the evaluation set: a reviewer has to build the scenario world and copy the files in by hand.
-    """
-    check_writable_out(out)
-    written = []
-    for run_dir in sorted(p for p in runs_dir.iterdir() if p.is_dir()) if runs_dir.exists() else []:
-        fb = read_feedback(run_dir)
-        if not fb or fb.get("verdict") not in ("wrong", "partly") or not fb.get("actual_cause"):
-            continue
-        report = json.loads((run_dir / "report.json").read_text()) if (run_dir / "report.json").exists() else {}
-        incident, cause, rc = run_incident(run_dir), fb["actual_cause"], report.get("root_cause") or {}
-        case = out / f"candidate-{run_dir.name}"
-        case.mkdir(parents=True, exist_ok=True)
-        truth = {"scenario": case.name, "verdict": "conclusive",
-                 "root_cause": {"service": cause["service"], "category": cause["category"]},
-                 "accept": [], "partial": [], "chain_keywords": [], "key_evidence": [],
-                 "distractors": ([f"{rc['category']} in {rc['service']} (the run's answer)"] if rc else []),
-                 "missing_evidence_keywords": [], "notes": cause.get("note", "")}
-        (case / "ground_truth.json").write_text(json.dumps(truth, indent=2) + "\n")
-        (case / "incident.json").write_text(json.dumps(incident, indent=2) + "\n")
-        (case / "source.json").write_text(json.dumps({
-            "run_id": run_dir.name, "feedback": fb,
-            "run_answer": {"verdict": report.get("verdict"), "root_cause": rc or None},
-            "status": "candidate: not part of any evaluation set until a person reviews it, builds the scenario world "
-                      "(telemetry, changes, context) and fills chain_keywords and key_evidence"}, indent=2) + "\n")
-        written.append(case)
-    return written

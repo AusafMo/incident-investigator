@@ -97,8 +97,9 @@ class KnowledgeBase:
         rc = report.get("root_cause")
         if verdict in ("wrong", "partly") and actual_cause:
             status, action = "human_corrected", "corrected"
-            cause = {"text": actual_cause.get("note") or "", "service": actual_cause["service"],
-                     "category": str(actual_cause["category"])}
+            category, note = str(actual_cause["category"]), actual_cause.get("note") or ""
+            cause = {"text": f"{category} in {actual_cause['service']}" + (f": {note}" if note else ""),
+                     "service": actual_cause["service"], "category": category}
         elif verdict == "correct" and report.get("verdict") == "conclusive" and rc:
             status, action = "human_confirmed", "confirmed"
             cause = {"text": " -> ".join(rc.get("causal_chain", [])), "service": rc["service"], "category": rc["category"]}
@@ -111,13 +112,18 @@ class KnowledgeBase:
                                                         {"$set": {"status": "disputed"}})
             return "disputed" if disputed else "none"
         services = list(dict.fromkeys([*incident.get("affected_services", []), cause["service"]]))
+        if action == "corrected":  # the run's own summary and facts argued for the wrong cause; keep only the verdict
+            said = f"{rc['category']} in {rc['service']}" if rc else "no cause"
+            summary, facts = f"Corrected by a human: the investigation said {said}; the actual cause was {cause['text']}.", []
+        else:
+            summary, facts = report.get("summary", ""), [f["claim"] for f in report.get("facts", [])[:8]]
         await self.store.update_one(INVESTIGATIONS, {"_id": doc_id}, {"$set": {
             "incident_id": incident.get("id") or report.get("incident_id"), "title": incident.get("title", ""),
-            "date": _now(), "services": services, "symptom": incident.get("title", ""), "summary": report.get("summary", ""),
+            "date": _now(), "services": services, "symptom": incident.get("title", ""), "summary": summary,
             "root_cause": cause, "status": status, "run_id": run_id, "source": "human feedback",
             "feedback_verdict": verdict, "confirmed_by": by or "unknown",
             "model_root_cause": ({"service": rc["service"], "category": rc["category"]} if rc else None),
-            "key_facts": [f["claim"] for f in report.get("facts", [])[:8]]}}, upsert=True)
+            "key_facts": facts}}, upsert=True)
         if action == "corrected":  # the run's own entry named the wrong cause
             await self.store.update_one(INVESTIGATIONS, {"run_id": run_id, "source": "investigation"},
                                         {"$set": {"status": "disputed"}})

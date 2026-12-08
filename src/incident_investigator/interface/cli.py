@@ -244,7 +244,8 @@ def _review(args) -> None:
 
 
 def _feedback(args) -> None:
-    from incident_investigator.application.feedback import ProtectedPathError, export_corrections
+    from incident_investigator.application.feedback import ProtectedPathError
+    from incident_investigator.evaluation.candidates import export_corrections
 
     try:
         cases = export_corrections(Settings().runs_dir, Path(args.out))

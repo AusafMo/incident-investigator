@@ -13,13 +13,15 @@ from incident_investigator.simulation.upstreams import SlackSink, slack_app
 NOW = datetime(2026, 12, 1, 12, tzinfo=UTC)
 
 
-def run(root, run_id, *, hours_ago, verdict="conclusive", feedback=None, results=(), finished=True, mode="on_call"):
+def run(root, run_id, *, hours_ago, verdict="conclusive", feedback=None, results=(), finished=True, mode="on_call",
+        faults=True):
     d = root / run_id
     d.mkdir(parents=True)
     events = [("tool_called", {"tool": "scan_metrics", "connector": "prometheus"})]
     events += [("tool_result", {"tool": "scan_metrics", "connector": "prometheus", "status": s}) for s in results]
-    events += [("tool_retry", {"tool": "scan_metrics", "attempt": 1}), ("circuit_opened", {"tool": "scan_metrics"}),
-               ("llm_usage", {"input_tokens": 1000, "output_tokens": 100}),
+    if faults:
+        events += [("tool_retry", {"tool": "scan_metrics", "attempt": 1}), ("circuit_opened", {"tool": "scan_metrics"})]
+    events += [("llm_usage", {"input_tokens": 1000, "output_tokens": 100}),
                ("run_terminated", {"usage": {"tool_calls": len(results), "wall_seconds": 60}})]
     (d / "events.jsonl").write_text("".join(json.dumps({"run_id": run_id, "seq": i, "type": t, "payload": p,
                                                         "at": NOW.isoformat()}) + "\n" for i, (t, p) in enumerate(events)))
@@ -53,9 +55,7 @@ def test_review_counts_flags_and_costs(tmp_path):
 
 
 def test_a_few_empty_answers_are_not_flagged(tmp_path):
-    run(tmp_path, "a", hours_ago=1, results=["NO_DATA", "OK", "OK", "OK"])
-    (tmp_path / "a" / "events.jsonl").write_text("\n".join(l for l in (tmp_path / "a" / "events.jsonl").read_text()
-                                                           .splitlines() if "circuit" not in l and "retry" not in l))
+    run(tmp_path, "a", hours_ago=1, results=["NO_DATA", "OK", "OK", "OK"], faults=False)
     review = collect(tmp_path, parse_since("1d"), now=NOW)
     assert not review.sources["prometheus"].flagged and "returning nothing (0)" in to_markdown(review)
 
