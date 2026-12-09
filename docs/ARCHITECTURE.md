@@ -10,8 +10,8 @@ The package is a lightweight core plus an `experiments` subpackage with optional
 
 | | Core (`pip install incident-investigator`) | Experiments (`[experiments]` extra) |
 |---|---|---|
-| Systems | `single-verified` (default): the single investigator plus an independent verifier; `single-agent`: the same investigator without it | `multi-agent` (the A2A team below), `hybrid`, `fork` |
-| Code | `domain/`, `application/` (investigator loop `baseline.py`, verifier tool and runner `verification.py`, evidence re-check `recheck.py`, assessment, tools, middleware, report building, the in-process agent runtime `agents/runtime.py`), `infrastructure/` (connectors, simulated and live MCP sources, LLM client, run store, knowledge base), `simulation/`, `evaluation/`, `interface/`, the SDK (`sdk.py`) | `experiments/`: `orchestrator.py`, `roster.py` (the team's roles), `runtime.py` (A2A transport), `a2a_host.py`, `hybrid.py`, `fork.py` |
+| Systems | `single-verified` (default): the single investigator plus an independent verifier; `single-agent`: the same investigator without it | `multi-agent` (the A2A team below), `team-fork` (the same team, every role a fork of one shared history), `hybrid`, `fork`, `fork-checkpoint` |
+| Code | `domain/`, `application/` (investigator loop `baseline.py`, verifier tool and runner `verification.py`, evidence re-check `recheck.py`, assessment, tools, middleware, report building, the in-process agent runtime `agents/runtime.py`), `infrastructure/` (connectors, simulated and live MCP sources, LLM client, run store, knowledge base), `simulation/`, `evaluation/`, `interface/`, the SDK (`sdk.py`) | `experiments/`: `orchestrator.py`, `roster.py` (the team's roles), `runtime.py` (A2A transport), `a2a_host.py`, `team_fork.py`, `hybrid.py`, `fork.py` |
 | Agent transport | The verifier is a separate MAF agent called in process | Every team role is an A2A 1.0 server, called over an in-process ASGI transport |
 
 Both transports share one runtime (`application/agents/runtime.py`): the A2A runtime overrides only how an agent is

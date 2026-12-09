@@ -140,7 +140,7 @@ src/incident_investigator/
   domain/          pure logic: incident, evidence, ledger + gate, hypotheses, confidence, task graph, events, report
   application/     the investigator (baseline), the verifier (verification, recheck), agent runtime, roles, prompts,
                    intent messages, tools, middleware, report building
-  experiments/     experimental systems (the [experiments] extra): multi-agent team over A2A, hybrid, fork
+  experiments/     experimental systems (the [experiments] extra): multi-agent team over A2A, team-fork, hybrid, fork
   sdk.py           the public Python API (docs/SDK.md)
   infrastructure/  connectors (Prometheus, Loki, GitHub, Slack, Firecrawl MCP, fixture-backed sources), LLM client,
                    record/replay, DeepSeek tool-call repair, telemetry, run store

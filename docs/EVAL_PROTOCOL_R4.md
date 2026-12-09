@@ -1,6 +1,9 @@
 # Evaluation protocol, round 4
 
-Status: DRAFT (not frozen; nothing has run)
+Status: NOT RUN (draft, never frozen). A preliminary on 15 already-seen worlds (`docs/eval/prelim-teamfork/`, D-55)
+showed no sign of team-fork beating the default (strict 0.80 vs single-verified 0.87 on the same worlds, older runs) at
+5× the tokens, with 4 of 15 runs past the token cap, so the full round was not run. The protocol, the independent
+review's fixes and the tooling are kept for a later attempt with a bounded shared history.
 
 Round 4 tests one new experimental system, the **forked team** (`team-fork`): the multi-agent team with every role
 started as a fork of one shared history instead of a fresh agent given a brief. Round 3's `fork` arm was a different
