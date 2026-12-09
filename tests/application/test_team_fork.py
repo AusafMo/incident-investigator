@@ -2,6 +2,8 @@
 
 from types import SimpleNamespace
 
+from agent_framework import Content, Message
+
 from incident_investigator.application.service import investigate
 from incident_investigator.application.systems import SYSTEMS, runner_for
 from incident_investigator.domain.events import EventType
@@ -89,3 +91,71 @@ async def test_a_full_investigation_where_each_role_inherits_the_team_history(tm
     assert roles.index("observability") < roles.index("change")
     activated = [e.agent for e in result.ctx.bus.events if e.type == EventType.AGENT_ACTIVATED]
     assert {"reasoning", "orchestrator", "observability", "change", "critic", "reporter"} <= set(activated)
+
+
+async def test_a_nudged_fork_sees_its_own_attempt_but_never_a_parallel_peers_work(tmp_path):
+    """Observability ends without submitting and is nudged after change, running alongside, has finished. The nudge
+    starts from the trunk as it was when the two were dispatched, plus observability's own first attempt."""
+    import asyncio
+
+    from incident_investigator.application.intent import Budget, RequestEvidence
+    from incident_investigator.infrastructure.llm.scripted import call
+
+    ctx = await make_ctx(tmp_path)
+    seen = []
+    window = {"start": "2026-01-01T09:30:00Z", "end": "2026-01-01T10:40:00Z"}
+
+    def observability(messages):
+        seen.append(list(messages))
+        mine = own_part(messages)
+        if len(seen) == 1:
+            return call("query_metric", service="payments-api", metric="db_pool_in_use", **window)
+        if len(seen) == 2:
+            return say("I looked at the pool.")  # ends without submit_findings: the runtime nudges
+        return call("submit_findings", answer="Saturated.", reasoning="read it", verification="checked it", evidence_refs=[])
+
+    def change_responder(messages):
+        if not any(c.type == "function_result" for m in own_part(messages) for c in m.contents):
+            return call("list_deployments", service="payments-api", **window)
+        return call("submit_findings", answer="v2.14.0 at 10:01.", reasoning="read it", verification="checked it", evidence_refs=[])
+
+    clients = {"observability": scripted_client(observability), "change": scripted_client(change_responder)}
+    rt = team_fork.TeamForkRuntime(ctx, lambda role: clients.get(role.name) or scripted_client(lambda m: say("x")),
+                                   roles=("observability", "change"))
+    rt.trunk = [Message(role="user", contents=[Content.from_text(f"{team_fork.MARK} earlier turn")])]
+
+    def ask(role, n):
+        return RequestEvidence(sender="orchestrator", recipient=role, incident_id=ctx.state.incident.id, round=1,
+                               question=f"question for {role}", discriminates=["H1"], expected_output="an answer",
+                               done_criteria="answered", budget=Budget(tool_calls=4, seconds=60))
+
+    await asyncio.gather(rt.ask(ask("observability", 1), "T1-observability-1"), rt.ask(ask("change", 2), "T1-change-1"))
+    await ctx.data.aclose()
+    nudge = seen[-1]
+    text = " ".join(m.text or "" for m in nudge) + " ".join(str(c.result) for m in nudge for c in m.contents
+                                                         if c.type == "function_result")
+    assert "earlier turn" in text and "I looked at the pool." in text  # the trunk at dispatch + its own attempt
+    assert "list_deployments" not in " ".join(c.name or "" for m in nudge for c in m.contents
+                                             if c.type == "function_call")  # nothing of the peer's work
+    roles = [m.text.split(":")[0].rsplit(" ", 1)[-1] for m in rt.trunk
+             if m.role == "user" and (m.text or "").startswith(f"{team_fork.MARK} From here")]
+    assert roles == ["observability", "observability", "change"]  # merged after both, in request order
+
+
+def own_part(messages):
+    starts = [i for i, m in enumerate(messages) if m.role == "user" and (m.text or "").startswith(team_fork.MARK)]
+    return messages[starts[-1]:] if starts else messages
+
+
+async def test_a_refused_tool_is_logged(tmp_path):
+    ctx = await make_ctx(tmp_path)
+    rt = team_fork.TeamForkRuntime(ctx, lambda role: scripted_client(lambda m: say("x")), roles=("critic",))
+    await ctx.data.aclose()
+    scope = next(m for m in rt.agents["critic"].middleware if isinstance(m, team_fork.RoleScope))
+
+    async def call_next():
+        raise AssertionError("must not run")
+
+    await scope.process(SimpleNamespace(function=SimpleNamespace(name="query_metric"), result=None), call_next)
+    refused = [e for e in ctx.bus.events if e.type == EventType.TOOL_REFUSED]
+    assert len(refused) == 1 and refused[0].agent == "critic" and refused[0].payload["tool"] == "query_metric"

@@ -11,8 +11,10 @@ rounds, roles, parallel dispatch, budgets, critic and stop rules) and changes on
              one user message names the role, carries the role's own instructions and the request. Everything
              before that message is the team's shared history; the fork sees all of it.
     merge    when the fork finishes, its role message and everything it did are appended to the trunk, so the
-             next fork, whatever its role, inherits them. Forks dispatched in parallel start from the same trunk
-             and are appended in the order they were started, once the last of them has finished.
+             next fork, whatever its role, inherits them. Requests dispatched in parallel form a group: every
+             attempt in the group (a retry, or the nudge to submit) starts from the trunk as it was when the group
+             began, plus that task's own earlier attempts, never a parallel peer's work. The group's turns are
+             appended in the order the requests were made, once the last of them has finished.
     roles    every fork has the same system prompt (the team's common method) and the same tools (the union of
              all roles' tools), so all forks share one prompt prefix and the provider's prompt cache. A role's
              own tool limits are enforced by middleware: a call to another role's tool is refused, not run.
@@ -41,6 +43,7 @@ from incident_investigator.application.intent import Intent, IntentError, dump_i
 from incident_investigator.application.middleware import ToolGuard, UsageTracker
 from incident_investigator.application.run_context import RunContext
 from incident_investigator.application.tools import data_tools, state_tools
+from incident_investigator.domain.events import EventType
 from incident_investigator.domain.report import Report
 from incident_investigator.experiments.orchestrator import Orchestrator
 from incident_investigator.experiments.roster import ROLES, SUBMIT_TOOL
@@ -52,7 +55,7 @@ MARK = "[Fork]"
 TEAM = ("You work in an incident-investigation team that shares one conversation. Each turn of the team starts with "
         f"a {MARK} message: the conversation up to there was copied, and the copy took on the role that message "
         "names, with that role's instructions and request. Earlier turns are other roles' work, including their tool "
-        "calls and full results: use what they found instead of querying it again. Act only as the role your "
+        "calls and full results. Act only as the role your "
         "latest " + MARK + " message gives you.\n\n")
 
 ALL_DATA = frozenset().union(*(r.data for r in ROLES.values()))
@@ -68,11 +71,13 @@ def fork_message(name: str, role: Role, request: str, unavailable: frozenset[str
 class RoleScope(FunctionMiddleware):
     """Every fork is offered every role's tools (one shared prompt prefix); only its own role's tools run."""
 
-    def __init__(self, role: str, allowed: set[str]) -> None:
-        self.role, self.allowed = role, allowed
+    def __init__(self, ctx: RunContext, role: str, allowed: set[str]) -> None:
+        self.ctx, self.role, self.allowed = ctx, role, allowed
 
     async def process(self, context: FunctionInvocationContext, call_next: Callable[[], Awaitable[None]]) -> None:
         if context.function.name not in self.allowed:
+            self.ctx.bus.emit(EventType.TOOL_REFUSED, agent=self.role, tool=context.function.name,
+                              reason="not this role's tool")
             context.result = (f"Not run: {context.function.name} is not one of the {self.role}'s tools. Yours are: "
                               f"{', '.join(sorted(self.allowed))}.")
             return
@@ -91,9 +96,10 @@ class TeamForkRuntime(AgentRuntime):
 
     def __init__(self, ctx: RunContext, client_factory: ClientFactory, roles=None, **kwargs: Any) -> None:
         self.trunk: list[Message] = []
+        self._base: list[Message] = []  # the trunk when the current group of requests began
+        self._group: dict[str, tuple[int, list[Message]]] = {}  # task id -> (request order, its turns so far)
         self._started = 0
         self._inflight = 0
-        self._pending: list[tuple[int, list[Message]]] = []
         super().__init__(ctx, client_factory, roles, **kwargs)
 
     def _build_agent(self, client_factory: ClientFactory, name: str, role: Role, guard: ToolGuard,
@@ -106,9 +112,25 @@ class TeamForkRuntime(AgentRuntime):
             name=name,
             instructions=TEAM + prompt("_common", unavailable),
             tools=data_tools(ctx, name, set(ALL_DATA)) + state_tools(ctx, name, set(ALL_STATE)),
-            middleware=[RoleScope(name, own), guard, UsageTracker(ctx, name)],
+            middleware=[RoleScope(ctx, name, own), guard, UsageTracker(ctx, name)],
             default_options=dict(default_options or {}),
         )
+
+    async def ask(self, intent: Intent, task_id: str) -> tuple[Any, str]:
+        """One request, with its retries and nudge, as a member of the current group (see the module docstring)."""
+        if self._inflight == 0:
+            self._base = list(self.trunk)
+        self._group[task_id] = (self._started, [])
+        self._started += 1
+        self._inflight += 1
+        try:
+            return await super().ask(intent, task_id)
+        finally:
+            self._inflight -= 1
+            if self._inflight == 0:
+                for _, turns in sorted(self._group.values(), key=lambda g: g[0]):
+                    self.trunk.extend(turns)
+                self._group.clear()
 
     async def _send(self, name: str, intent: Intent) -> tuple[str, str, str]:
         try:
@@ -116,25 +138,17 @@ class TeamForkRuntime(AgentRuntime):
         except IntentError as exc:
             await self._reject(name, str(exc))
             return REJECTED, str(exc), ""
-        order = self._started
-        self._started += 1
-        history = list(self.trunk)
+        task_id = self.ctx.current_task[name]
+        _, own = self._group[task_id]
         turn = Message(role="user", contents=[Content.from_text(
             fork_message(name, self.ROLES[name], request, self.ctx.data.missing_tools()))])
         agent = self.agents[name]
-        self._inflight += 1
         try:
-            response = await agent.run([*history, turn], session=agent.create_session())
-            self._pending.append((order, [turn, *response.messages]))
-            return COMPLETED, "", response.text
+            response = await agent.run([*self._base, *own, turn], session=agent.create_session())
         except Exception as exc:  # as the other runtimes: the task fails with the error's text; nothing is merged
             return FAILED, f"{type(exc).__name__}: {exc}", ""
-        finally:
-            self._inflight -= 1
-            if self._inflight == 0:
-                for _, messages in sorted(self._pending, key=lambda p: p[0]):
-                    self.trunk.extend(messages)
-                self._pending.clear()
+        own.extend([turn, *response.messages])
+        return COMPLETED, "", response.text
 
 
 async def run_team_fork(ctx: RunContext, client_factory: ClientFactory, slack: SlackNotifier | None) -> Report:

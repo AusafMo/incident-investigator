@@ -20,6 +20,7 @@ class EventType(StrEnum):
     TOOL_CALLED = "tool_called"
     TOOL_RESULT = "tool_result"
     TOOL_RETRY = "tool_retry"
+    TOOL_REFUSED = "tool_refused"
     CIRCUIT_OPENED = "circuit_opened"
     LLM_USAGE = "llm_usage"
     LEDGER_WRITTEN = "ledger_written"

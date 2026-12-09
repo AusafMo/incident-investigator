@@ -9,7 +9,8 @@ seed and generation code it reuses unchanged; only the sets, arms and batch name
 Steps, in order; it stops on the first failure:
     1. the working tree is clean, the protocol says `Status: FROZEN` and names a drand quicknet round that has not
        been published yet; tag HEAD `eval-r4-code` (once: the tag must not exist)
-    2. wait for that round; read its randomness from four drand relays, which must all agree
+    2. wait for that round; read its randomness from four drand relays: at least three must answer and every answer
+       must agree (round 3 needed amendment A1 when one relay refused; `--resume` finishes a freeze whose tag exists)
     3. S1 = SHA-256("<tag SHA>:<randomness>") (first 40 hex), S2 = SHA-256(S1) (first 40 hex)
     4. generate hv-01..30 with S1 and hw-01..30 with S2 (scripts/scenarios/heldout.py, unchanged) and validate each
        set; logged deterministic retries as in round 3
@@ -49,6 +50,11 @@ def manifest_lines() -> list[str]:
 
 
 def verify(text: str) -> None:
+    """The run location holds the frozen code and the frozen worlds."""
+    changed = r3.run("git", "diff", "--name-only", TAG, "HEAD", "--", "src", "scripts", "tests", "pyproject.toml",
+                     "uv.lock")
+    if changed or r3.run("git", "status", "--porcelain", "--untracked-files=no"):
+        sys.exit(f"the code here differs from {TAG}: {changed or 'uncommitted changes'}")
     for prefix in SETS:
         m = re.search(rf"^- {prefix} generated with seed `([0-9a-f]{{40}})`", text, re.M)
         if not m:
@@ -60,28 +66,35 @@ def verify(text: str) -> None:
     print(f"worlds and answer sheets match the manifest ({len(manifest_lines())} entries)")
 
 
+QUORUM = 3
+
+
 def read_beacon(round_: int) -> str:
-    values = set()
+    """The round's randomness: at least QUORUM of the relays answer, and every answer agrees."""
+    answers: list[str] = []
     for _ in range(60):
-        values = {r3.beacon(round_, relay) for relay in RELAYS}
-        if None not in values:
+        answers = [v for v in (r3.beacon(round_, relay) for relay in RELAYS) if v is not None]
+        if len(answers) >= QUORUM:
             break
         time.sleep(10)
-    if None in values or len(values) != 1:
-        sys.exit(f"beacon round {round_}: relays disagree or are unreachable: {values}")
-    return values.pop()
+    if len(answers) < QUORUM or len(set(answers)) != 1:
+        sys.exit(f"beacon round {round_}: {len(answers)} relays answered, values {set(answers)}")
+    print(f"beacon round {round_}: {len(answers)} of {len(RELAYS)} relays agree")
+    return answers[0]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dry-run", action="store_true", help="No tag, a stand-in beacon value; nothing is recorded")
     parser.add_argument("--verify", action="store_true", help="Check the run location against the manifest")
+    parser.add_argument("--resume", action="store_true",
+                        help="Finish a freeze whose tag exists but which stopped before recording (e.g. a relay)")
     args = parser.parse_args()
     text = PROTOCOL.read_text()
     if args.verify:
         verify(text)
         return
-    m = re.search(r"drand quicknet round `(\d+)`", text)
+    m = re.search(r"^R = drand quicknet round `(\d+)`", text, re.M)
     if not m:
         sys.exit("the protocol must name the drand quicknet round")
     round_ = int(m.group(1))
@@ -89,6 +102,14 @@ def main() -> None:
 
     if args.dry_run:
         head, randomness = r3.run("git", "rev-parse", "HEAD"), "0" * 64
+    elif args.resume:
+        if "<!-- freeze record -->" not in text:
+            sys.exit("the freeze record is already filled in")
+        head = r3.run("git", "rev-parse", f"{TAG}^{{commit}}")
+        if time.time() < due + 5:
+            sys.exit(f"round {round_} is not published yet")
+        randomness = read_beacon(round_)
+        print(f"resuming {TAG} = {head}")
     else:
         if r3.run("git", "status", "--porcelain", "--untracked-files=no"):
             sys.exit("working tree not clean: commit first")
@@ -133,7 +154,7 @@ def main() -> None:
         "uv run python scripts/analyze_final.py docs/itbench/r4-itb-{1,2,3} --round 4 --out docs/itbench/r4-itb-analysis.md\n"
         "uv run python scripts/analyze_final.py --round 4 --default-rule docs/eval/r4-fresh-analysis.json "
         "docs/itbench/r4-itb-analysis.json --out docs/eval/r4-default-rule.md\n```\n")
-    record = (f"- Beacon: drand quicknet round `{round_}`, randomness `{randomness}` ({len(RELAYS)} relays agreed)\n"
+    record = (f"- Beacon: drand quicknet round `{round_}`, randomness `{randomness}` (at least {QUORUM} of {len(RELAYS)} relays answered, all agreeing)\n"
               f"- `{TAG}` = `{head}`\n- S1 = `{s1}` (also the shuffle seed)\n- S2 = `{s2}`\n"
               f"- {SETS[0]} generated with seed `{seed_a}`\n- {SETS[1]} generated with seed `{seed_b}`\n"
               f"- Answer-sheet and world manifest: `{digest}` ({len(lines)} entries)\n"

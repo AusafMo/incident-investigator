@@ -36,6 +36,13 @@ def test_other_failures_do_not_count(tmp_path):
     assert not outcome(tmp_path / "d", [{"type": "tool_result", "payload": {"text": "RateLimitError in app logs"}}], [])
 
 
+def test_a_context_length_error_is_the_arms_failure_not_an_outage(tmp_path):
+    msg = ("_TaskFailed: BadRequestError: Error code: 400 - {'error': {'message': \"This model's maximum context "
+           "length is 1048576 tokens\", 'code': 'context_length_exceeded'}}")
+    assert not outcome(tmp_path / "a", [failed(msg)], [])
+    assert outcome(tmp_path / "b", [failed("_TaskFailed: BadRequestError: Error code: 400 - invalid tool schema")], [])
+
+
 def test_a_crash_counts(tmp_path):
     (tmp_path / "x").mkdir()
     assert outage.hit(tmp_path / "x", {"outcome": "CRASH"}) == "crash"
