@@ -20,8 +20,8 @@ tests
 scripts
 *.pdf
 
-# Generated worlds (deterministic, not in git) and held-out answer sheets; the console never offers them.
+# Generated worlds (deterministic, not in git: hx, hy, hz, hv, hw, sx) and held-out answer sheets; the console never offers them.
 data/scenarios/sx-*
-data/scenarios/hx-*
+data/scenarios/h?-*
 data/ground_truth/sx-*.json
-data/ground_truth/hx-*.json
+data/ground_truth/h?-*.json
