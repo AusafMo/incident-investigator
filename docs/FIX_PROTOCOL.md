@@ -68,3 +68,46 @@ Reported per arm, with the default (`single-verified`) first:
 - If the gate is changed after these numbers are seen, that is recorded as an amendment, and the changed gate is
   measured on worlds it has not been tuned on before `draft` is supported.
 - A person always merges. No mode merges.
+
+## Amendment A1 (after the first scoring run, before any result was written up)
+
+Two departures from the text above were found on the first run and corrected to match it; neither changes a rule.
+- **Gate step 2 (code).** The gate read the report's `critic_approved` check, which the single agent sets from its own
+  judgement, so the single agent opened PRs; the text says it never does. The gate now also requires the critic's last
+  verdict to be `approve` (`critic_verdict` argument; None for a system without a critic).
+- **Fix truth (scorer).** The scorer took a culprit release from any answer sheet that names one, which made 18
+  worlds fixable instead of the 14 with a repository category. It now follows the text: only the 14.
+
+## Results (`docs/eval/fix-gate-r3/`)
+
+| Arm | PRs | Wrong (protocol) | Wrong share, 95% upper | Recall on the 14 fixable worlds | Tier 1 / 3 |
+|---|---|---|---|---|---|
+| single-verified | 51 | 12 | 0.235, 0.375 | 39/42 (0.93) | 39 / 12 |
+| hybrid | 57 | 15 | 0.263, 0.397 | 42/42 | 45 / 12 |
+| multi-agent | 29 | 8 | 0.276, 0.472 | 21/42 | 27 / 2 |
+| fork | 53 | 13 | 0.245, 0.383 | 40/42 | 42 / 11 |
+| fork-checkpoint | 50 | 10 | 0.200, 0.337 | 40/42 | 38 / 12 |
+| single-agent | 0 | 0 | – | 0/42 (no critic) | – |
+
+Every tier-1 plan on a fixable world is exactly the inverse of the culprit diff (27/27 for single-verified). No
+release had several commits, so tier 2 never occurred here.
+
+**Decision (pre-registered rule): `draft` is not supported; the default stays dry run.** single-verified's upper bound
+is 0.375, above 0.10.
+
+What the wrong PRs are (not pre-registered, for the next gate):
+- 9 of single-verified's 12 revert the very release the answer sheet names as key evidence on worlds whose category is
+  not a repository cause: zero-backoff retries shipped in a release (`retry_storm`, 2 worlds) and an exporter config
+  that stopped metrics (`telemetry_gap`, 2 worlds). The report called them `config_change`, which those answer sheets
+  accept or which describes the shipped change. Such a revert would plausibly fix the incident; the protocol counts it
+  wrong because the fix truth was defined by category. Counted right, single-verified has 3 wrong of 51, upper bound
+  0.16: still above 0.10, so the decision is the same either way.
+- The 3 that are wrong on any reading are all `hz-21`: a DNS zone edit broke a record; the report named a
+  `config_change` on dns-core (an accepted alternative), and the only dns-core diff the run fetched was a harmless
+  timeout tweak, which the gate planned to revert. The gate checks that the diff is the live release of the named
+  service, not that it contains the mechanism. Requiring the diff to be cited by a report fact would not have stopped
+  it (cited in 1 of the 3, and 7 of the other arms' 8 truly wrong PRs were cited).
+
+Next gate (to be measured on worlds it was not tuned on): the plan must show that the diff carries the mechanism, e.g.
+the changed key or file appears in the causal chain's cited evidence, and the release must be the only change to that
+service in the window.

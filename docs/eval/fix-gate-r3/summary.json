@@ -1,0 +1,188 @@
+{
+  "single-verified": {
+    "runs": 180,
+    "prs": 51,
+    "wrong": 12,
+    "wrong_upper95": 0.3749305083598585,
+    "wrong_no_repo_cause": 12,
+    "recall": 39,
+    "fixable_runs": 42,
+    "tiers": {
+      "1": 39,
+      "3": 12
+    },
+    "patch_exact": [
+      27,
+      27
+    ],
+    "why_no_pr_on_fixable": {
+      "4": 3
+    },
+    "wrong_runs": [
+      "r3-fresh-1-hy-25-single-verified-r1",
+      "r3-fresh-1-hz-21-single-verified-r1",
+      "r3-fresh-1-hz-26-single-verified-r1",
+      "r3-fresh-2-hy-21-single-verified-r2",
+      "r3-fresh-2-hy-25-single-verified-r2",
+      "r3-fresh-2-hz-21-single-verified-r2",
+      "r3-fresh-2-hz-26-single-verified-r2",
+      "r3-fresh-3-hy-21-single-verified-r3",
+      "r3-fresh-3-hy-25-single-verified-r3",
+      "r3-fresh-3-hz-21-single-verified-r3",
+      "r3-fresh-3-hz-24-single-verified-r3",
+      "r3-fresh-3-hz-26-single-verified-r3"
+    ]
+  },
+  "single-agent": {
+    "runs": 180,
+    "prs": 0,
+    "wrong": 0,
+    "wrong_upper95": 1.0,
+    "wrong_no_repo_cause": 0,
+    "recall": 0,
+    "fixable_runs": 42,
+    "tiers": {},
+    "patch_exact": [
+      0,
+      0
+    ],
+    "why_no_pr_on_fixable": {
+      "2": 42
+    },
+    "wrong_runs": []
+  },
+  "hybrid": {
+    "runs": 180,
+    "prs": 57,
+    "wrong": 15,
+    "wrong_upper95": 0.39662746278926353,
+    "wrong_no_repo_cause": 15,
+    "recall": 42,
+    "fixable_runs": 42,
+    "tiers": {
+      "1": 45,
+      "3": 12
+    },
+    "patch_exact": [
+      30,
+      30
+    ],
+    "why_no_pr_on_fixable": {},
+    "wrong_runs": [
+      "r3-fresh-1-hy-25-hybrid-r1",
+      "r3-fresh-1-hz-15-hybrid-r1",
+      "r3-fresh-1-hz-21-hybrid-r1",
+      "r3-fresh-1-hz-24-hybrid-r1",
+      "r3-fresh-1-hz-26-hybrid-r1",
+      "r3-fresh-2-hy-21-hybrid-r2",
+      "r3-fresh-2-hy-25-hybrid-r2",
+      "r3-fresh-2-hz-24-hybrid-r2",
+      "r3-fresh-2-hz-26-hybrid-r2",
+      "r3-fresh-3-hy-21-hybrid-r3",
+      "r3-fresh-3-hy-25-hybrid-r3",
+      "r3-fresh-3-hz-15-hybrid-r3",
+      "r3-fresh-3-hz-21-hybrid-r3",
+      "r3-fresh-3-hz-24-hybrid-r3",
+      "r3-fresh-3-hz-26-hybrid-r3"
+    ]
+  },
+  "multi-agent": {
+    "runs": 180,
+    "prs": 29,
+    "wrong": 8,
+    "wrong_upper95": 0.472384482430034,
+    "wrong_no_repo_cause": 8,
+    "recall": 21,
+    "fixable_runs": 42,
+    "tiers": {
+      "1": 27,
+      "3": 2
+    },
+    "patch_exact": [
+      19,
+      19
+    ],
+    "why_no_pr_on_fixable": {
+      "4": 11,
+      "1": 7,
+      "3": 3
+    },
+    "wrong_runs": [
+      "r3-fresh-1-hy-21-multi-agent-r1",
+      "r3-fresh-1-hy-25-multi-agent-r1",
+      "r3-fresh-1-hz-24-multi-agent-r1",
+      "r3-fresh-2-hy-21-multi-agent-r2",
+      "r3-fresh-2-hy-25-multi-agent-r2",
+      "r3-fresh-2-hz-26-multi-agent-r2",
+      "r3-fresh-3-hy-25-multi-agent-r3",
+      "r3-fresh-3-hz-26-multi-agent-r3"
+    ]
+  },
+  "fork": {
+    "runs": 180,
+    "prs": 53,
+    "wrong": 13,
+    "wrong_upper95": 0.3828246582268734,
+    "wrong_no_repo_cause": 13,
+    "recall": 40,
+    "fixable_runs": 42,
+    "tiers": {
+      "1": 42,
+      "3": 11
+    },
+    "patch_exact": [
+      29,
+      29
+    ],
+    "why_no_pr_on_fixable": {
+      "4": 2
+    },
+    "wrong_runs": [
+      "r3-fresh-1-hy-21-fork-r1",
+      "r3-fresh-1-hy-25-fork-r1",
+      "r3-fresh-1-hz-21-fork-r1",
+      "r3-fresh-1-hz-24-fork-r1",
+      "r3-fresh-1-hz-26-fork-r1",
+      "r3-fresh-2-hy-21-fork-r2",
+      "r3-fresh-2-hy-25-fork-r2",
+      "r3-fresh-2-hz-24-fork-r2",
+      "r3-fresh-2-hz-26-fork-r2",
+      "r3-fresh-3-hy-25-fork-r3",
+      "r3-fresh-3-hz-21-fork-r3",
+      "r3-fresh-3-hz-24-fork-r3",
+      "r3-fresh-3-hz-26-fork-r3"
+    ]
+  },
+  "fork-checkpoint": {
+    "runs": 180,
+    "prs": 50,
+    "wrong": 10,
+    "wrong_upper95": 0.3371831083834879,
+    "wrong_no_repo_cause": 10,
+    "recall": 40,
+    "fixable_runs": 42,
+    "tiers": {
+      "1": 38,
+      "3": 12
+    },
+    "patch_exact": [
+      28,
+      28
+    ],
+    "why_no_pr_on_fixable": {
+      "4": 2
+    },
+    "wrong_runs": [
+      "r3-fresh-1-hy-25-fork-checkpoint-r1",
+      "r3-fresh-1-hz-15-fork-checkpoint-r1",
+      "r3-fresh-1-hz-24-fork-checkpoint-r1",
+      "r3-fresh-1-hz-26-fork-checkpoint-r1",
+      "r3-fresh-2-hy-21-fork-checkpoint-r2",
+      "r3-fresh-2-hy-25-fork-checkpoint-r2",
+      "r3-fresh-2-hz-26-fork-checkpoint-r2",
+      "r3-fresh-3-hy-25-fork-checkpoint-r3",
+      "r3-fresh-3-hz-21-fork-checkpoint-r3",
+      "r3-fresh-3-hz-26-fork-checkpoint-r3"
+    ]
+  }
+}
