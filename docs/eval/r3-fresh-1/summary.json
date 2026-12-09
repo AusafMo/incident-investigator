@@ -1,0 +1,7893 @@
+{
+  "systems": {
+    "fork": {
+      "runs": 60,
+      "accuracy_mean": 0.783,
+      "accuracy_median_of_repeats": 0.783,
+      "accuracy_strict": 0.767,
+      "score_calibrated": 0.675,
+      "confident_wrong": 0.233,
+      "outcomes_v2": {
+        "FAIL": 11,
+        "MATCH": 43,
+        "MISMATCH": 1,
+        "PASS": 3,
+        "SERVICE_ONLY": 2
+      },
+      "crashes": 0,
+      "cap_bound": 0,
+      "outcomes": {
+        "FAIL": 11,
+        "MATCH": 43,
+        "MISMATCH": 1,
+        "PARTIAL": 2,
+        "PASS": 3
+      },
+      "chain_coverage": 0.949,
+      "grounding_precision": 1.0,
+      "key_evidence_recall": 0.956,
+      "tool_calls": 46.217,
+      "model_calls": 46.067,
+      "input_tokens": 749724.45,
+      "cached_tokens": 699626.667,
+      "output_tokens": 45086.467,
+      "latency_s": 215.708,
+      "failed_tasks": 0.0
+    },
+    "fork-checkpoint": {
+      "runs": 60,
+      "accuracy_mean": 0.808,
+      "accuracy_median_of_repeats": 0.808,
+      "accuracy_strict": 0.783,
+      "score_calibrated": 0.721,
+      "confident_wrong": 0.2,
+      "outcomes_v2": {
+        "FAIL": 9,
+        "MATCH": 42,
+        "PASS": 5,
+        "SERVICE_ONLY": 3,
+        "UNDECIDED_WRONG": 1
+      },
+      "crashes": 0,
+      "cap_bound": 0,
+      "outcomes": {
+        "FAIL": 9,
+        "MATCH": 42,
+        "MISMATCH": 1,
+        "PARTIAL": 3,
+        "PASS": 5
+      },
+      "chain_coverage": 0.935,
+      "grounding_precision": 1.0,
+      "key_evidence_recall": 0.981,
+      "tool_calls": 40.5,
+      "model_calls": 33.55,
+      "input_tokens": 532589.483,
+      "cached_tokens": 495123.2,
+      "output_tokens": 37409.333,
+      "latency_s": 218.583,
+      "failed_tasks": 0.0
+    },
+    "hybrid": {
+      "runs": 60,
+      "accuracy_mean": 0.717,
+      "accuracy_median_of_repeats": 0.717,
+      "accuracy_strict": 0.683,
+      "score_calibrated": 0.588,
+      "confident_wrong": 0.283,
+      "outcomes_v2": {
+        "FAIL": 12,
+        "MATCH": 39,
+        "MISMATCH": 2,
+        "PASS": 2,
+        "SERVICE_ONLY": 3,
+        "UNDECIDED_RIGHT": 1,
+        "UNDECIDED_WRONG": 1
+      },
+      "crashes": 0,
+      "cap_bound": 5,
+      "outcomes": {
+        "FAIL": 12,
+        "MATCH": 39,
+        "MISMATCH": 3,
+        "PARTIAL": 4,
+        "PASS": 2
+      },
+      "chain_coverage": 0.884,
+      "grounding_precision": 1.0,
+      "key_evidence_recall": 0.978,
+      "tool_calls": 48.683,
+      "model_calls": 44.517,
+      "input_tokens": 729725.283,
+      "cached_tokens": 670929.067,
+      "output_tokens": 51401.083,
+      "latency_s": 293.748,
+      "failed_tasks": 0.0
+    },
+    "multi-agent": {
+      "runs": 60,
+      "accuracy_mean": 0.733,
+      "accuracy_median_of_repeats": 0.733,
+      "accuracy_strict": 0.667,
+      "score_calibrated": 0.629,
+      "confident_wrong": 0.2,
+      "outcomes_v2": {
+        "FAIL": 7,
+        "MATCH": 33,
+        "MISMATCH": 2,
+        "PASS": 7,
+        "SERVICE_ONLY": 3,
+        "UNDECIDED_RIGHT": 3,
+        "UNDECIDED_WRONG": 5
+      },
+      "crashes": 0,
+      "cap_bound": 1,
+      "outcomes": {
+        "FAIL": 7,
+        "MATCH": 33,
+        "MISMATCH": 5,
+        "PARTIAL": 8,
+        "PASS": 7
+      },
+      "chain_coverage": 0.717,
+      "grounding_precision": 1.0,
+      "key_evidence_recall": 0.839,
+      "tool_calls": 37.333,
+      "model_calls": 79.333,
+      "input_tokens": 917813.367,
+      "cached_tokens": 765730.133,
+      "output_tokens": 110153.8,
+      "latency_s": 527.537,
+      "failed_tasks": 0.017
+    },
+    "single-agent": {
+      "runs": 60,
+      "accuracy_mean": 0.792,
+      "accuracy_median_of_repeats": 0.792,
+      "accuracy_strict": 0.767,
+      "score_calibrated": 0.688,
+      "confident_wrong": 0.233,
+      "outcomes_v2": {
+        "FAIL": 11,
+        "MATCH": 43,
+        "PASS": 3,
+        "SERVICE_ONLY": 3
+      },
+      "crashes": 0,
+      "cap_bound": 7,
+      "outcomes": {
+        "FAIL": 11,
+        "MATCH": 43,
+        "PARTIAL": 3,
+        "PASS": 3
+      },
+      "chain_coverage": 0.942,
+      "grounding_precision": 1.0,
+      "key_evidence_recall": 0.981,
+      "tool_calls": 47.117,
+      "model_calls": 31.033,
+      "input_tokens": 587203.983,
+      "cached_tokens": 554781.867,
+      "output_tokens": 35737.317,
+      "latency_s": 207.298,
+      "failed_tasks": 0.0
+    },
+    "single-verified": {
+      "runs": 60,
+      "accuracy_mean": 0.8,
+      "accuracy_median_of_repeats": 0.8,
+      "accuracy_strict": 0.8,
+      "score_calibrated": 0.708,
+      "confident_wrong": 0.183,
+      "outcomes_v2": {
+        "FAIL": 11,
+        "MATCH": 45,
+        "PASS": 3,
+        "UNDECIDED_WRONG": 1
+      },
+      "crashes": 0,
+      "cap_bound": 2,
+      "outcomes": {
+        "FAIL": 11,
+        "MATCH": 45,
+        "MISMATCH": 1,
+        "PASS": 3
+      },
+      "chain_coverage": 0.92,
+      "grounding_precision": 1.0,
+      "key_evidence_recall": 0.964,
+      "tool_calls": 44.517,
+      "model_calls": 34.817,
+      "input_tokens": 565525.667,
+      "cached_tokens": 528317.867,
+      "output_tokens": 39462.65,
+      "latency_s": 227.142,
+      "failed_tasks": 0.0
+    }
+  },
+  "scenarios": {
+    "hy-01": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "fx-gw",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 732302.0,
+        "latency_s": 305.3
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "fx-gw",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 591059.0,
+        "latency_s": 314.4
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "fx-gw",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1279624.0,
+        "latency_s": 557.2
+      },
+      "multi-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "fx-gw",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1280090.0,
+        "latency_s": 761.7
+      },
+      "single-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "fx-gw",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 867229.0,
+        "latency_s": 304.5
+      },
+      "single-verified": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "fx-gw",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 596508.0,
+        "latency_s": 267.5
+      }
+    },
+    "hy-02": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "stock-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 714750.0,
+        "latency_s": 143.7
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "stock-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 406262.0,
+        "latency_s": 157.9
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "stock-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 555364.0,
+        "latency_s": 209.2
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "stock-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 306560.0,
+        "latency_s": 153.4
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "stock-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 245388.0,
+        "latency_s": 70.7
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "stock-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 568330.0,
+        "latency_s": 193.0
+      }
+    },
+    "hy-03": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "risk-svc",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 762556.0,
+        "latency_s": 229.5
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "risk-svc",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 678895.0,
+        "latency_s": 279.1
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "risk-svc",
+            "category": "code_defect"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 481383.0,
+        "latency_s": 201.1
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 1932137.0,
+        "latency_s": 935.3
+      },
+      "single-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "risk-svc",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 770027.0,
+        "latency_s": 341.1
+      },
+      "single-verified": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "risk-svc",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 575215.0,
+        "latency_s": 291.4
+      }
+    },
+    "hy-04": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "dns_failure"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 752025.0,
+        "latency_s": 130.7
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 379524.0,
+        "latency_s": 101.7
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 345966.0,
+        "latency_s": 144.4
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 339410.0,
+        "latency_s": 168.5
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 374021.0,
+        "latency_s": 111.0
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 554987.0,
+        "latency_s": 144.5
+      }
+    },
+    "hy-05": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "session-api",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "session-api",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 763468.0,
+        "latency_s": 153.0
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "session-api",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "session-api",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 443101.0,
+        "latency_s": 145.0
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "session-api",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "session-api",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 383634.0,
+        "latency_s": 146.9
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "session-api",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "session-api",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 899463.0,
+        "latency_s": 411.1
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "session-api",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "session-api",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 495950.0,
+        "latency_s": 126.4
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "session-api",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "session-api",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 437899.0,
+        "latency_s": 172.8
+      }
+    },
+    "hy-06": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "subscription-store",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 824624.0,
+        "latency_s": 453.6
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "subscription-store",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1192193.0,
+        "latency_s": 642.5
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "subscription-store",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 891858.0,
+        "latency_s": 423.2
+      },
+      "multi-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "subscription-store",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1141515.0,
+        "latency_s": 678.6
+      },
+      "single-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "subscription-store",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 900424.0,
+        "latency_s": 401.8
+      },
+      "single-verified": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "subscription-store",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 725441.0,
+        "latency_s": 284.7
+      }
+    },
+    "hy-07": {
+      "fork": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1266467.0,
+        "latency_s": 407.7
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1340903.0,
+        "latency_s": 543.6
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "export-store",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 843304.0,
+        "latency_s": 348.7
+      },
+      "multi-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "export-store",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 889044.0,
+        "latency_s": 576.0
+      },
+      "single-agent": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 799220.0,
+        "latency_s": 324.7
+      },
+      "single-verified": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "export-store",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 478097.0,
+        "latency_s": 252.3
+      }
+    },
+    "hy-08": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pricing-svc",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "pricing-svc",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 660085.0,
+        "latency_s": 151.7
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pricing-svc",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "pricing-svc",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 408705.0,
+        "latency_s": 134.0
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pricing-svc",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "pricing-svc",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 644266.0,
+        "latency_s": 193.8
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pricing-svc",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "pricing-svc",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 455682.0,
+        "latency_s": 231.9
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pricing-svc",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "pricing-svc",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 552763.0,
+        "latency_s": 138.4
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pricing-svc",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "pricing-svc",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 380997.0,
+        "latency_s": 96.6
+      }
+    },
+    "hy-09": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "usage-worker",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 797879.0,
+        "latency_s": 203.8
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "usage-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 731283.0,
+        "latency_s": 235.3
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "usage-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 870317.0,
+        "latency_s": 291.1
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1628328.0,
+        "latency_s": 779.4
+      },
+      "single-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "usage-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 602167.0,
+        "latency_s": 187.3
+      },
+      "single-verified": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "usage-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 986386.0,
+        "latency_s": 341.3
+      }
+    },
+    "hy-10": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fraud-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "fraud-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 612250.0,
+        "latency_s": 107.3
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fraud-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "fraud-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 426245.0,
+        "latency_s": 130.6
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fraud-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "fraud-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 478565.0,
+        "latency_s": 154.7
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fraud-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "fraud-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1186313.0,
+        "latency_s": 549.8
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fraud-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "fraud-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 623827.0,
+        "latency_s": 133.8
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fraud-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "fraud-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 587088.0,
+        "latency_s": 188.3
+      }
+    },
+    "hy-11": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "upload-svc",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "upload-svc",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 593901.0,
+        "latency_s": 151.1
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "upload-svc",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "upload-svc",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 294907.0,
+        "latency_s": 123.9
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "upload-svc",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "upload-svc",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 697000.0,
+        "latency_s": 192.3
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "upload-svc",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 443544.0,
+        "latency_s": 217.1
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "upload-svc",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "upload-svc",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 504624.0,
+        "latency_s": 139.9
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "upload-svc",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "upload-svc",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 455057.0,
+        "latency_s": 156.5
+      }
+    },
+    "hy-12": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "coupon-store",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "coupon-store",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 590908.0,
+        "latency_s": 127.8
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "coupon-store",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "coupon-store",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 343853.0,
+        "latency_s": 102.4
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "coupon-store",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "coupon-store",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 295197.0,
+        "latency_s": 102.9
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "coupon-store",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1635697.0,
+        "latency_s": 813.8
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "coupon-store",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "coupon-store",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 556648.0,
+        "latency_s": 142.6
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "coupon-store",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "coupon-store",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 351233.0,
+        "latency_s": 92.1
+      }
+    },
+    "hy-13": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "geo-svc",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "geo-svc",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 650991.0,
+        "latency_s": 156.7
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "geo-svc",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "geo-svc",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 617503.0,
+        "latency_s": 155.6
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "geo-svc",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "geo-svc",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 370478.0,
+        "latency_s": 119.1
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "geo-svc",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "geo-svc",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 904151.0,
+        "latency_s": 533.6
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "geo-svc",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "geo-svc",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 851507.0,
+        "latency_s": 269.0
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "geo-svc",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "geo-svc",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 624018.0,
+        "latency_s": 182.5
+      }
+    },
+    "hy-14": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "push-store",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "push-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 588003.0,
+        "latency_s": 165.7
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "push-store",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "push-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 455103.0,
+        "latency_s": 226.6
+      },
+      "hybrid": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "push-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1544391.0,
+        "latency_s": 599.4
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "push-store",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "push-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 869130.0,
+        "latency_s": 498.9
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "push-store",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "push-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 736056.0,
+        "latency_s": 237.3
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "push-store",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "push-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 695787.0,
+        "latency_s": 366.9
+      }
+    },
+    "hy-15": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-svc",
+            "category": "gc_pause"
+          }
+        ],
+        "expected": {
+          "service": "ranking-svc",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 700614.0,
+        "latency_s": 141.7
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-svc",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "ranking-svc",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 723393.0,
+        "latency_s": 203.5
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-svc",
+            "category": "gc_pause"
+          }
+        ],
+        "expected": {
+          "service": "ranking-svc",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 990068.0,
+        "latency_s": 315.5
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-svc",
+            "category": "gc_pause"
+          }
+        ],
+        "expected": {
+          "service": "ranking-svc",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1717976.0,
+        "latency_s": 892.5
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-svc",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "ranking-svc",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 724823.0,
+        "latency_s": 225.1
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-svc",
+            "category": "gc_pause"
+          }
+        ],
+        "expected": {
+          "service": "ranking-svc",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 651010.0,
+        "latency_s": 232.2
+      }
+    },
+    "hy-16": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "coupon-gw",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "coupon-gw",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 938492.0,
+        "latency_s": 202.5
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "coupon-gw",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "coupon-gw",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 531605.0,
+        "latency_s": 163.6
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "coupon-gw",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "coupon-gw",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1011609.0,
+        "latency_s": 316.3
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "coupon-gw",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "coupon-gw",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 445574.0,
+        "latency_s": 252.0
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "coupon-gw",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "coupon-gw",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 597328.0,
+        "latency_s": 138.0
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "coupon-gw",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "coupon-gw",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 522005.0,
+        "latency_s": 139.3
+      }
+    },
+    "hy-17": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 564117.0,
+        "latency_s": 144.9
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 424947.0,
+        "latency_s": 179.6
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1007562.0,
+        "latency_s": 313.3
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 345272.0,
+        "latency_s": 212.1
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 870565.0,
+        "latency_s": 292.8
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 470648.0,
+        "latency_s": 150.6
+      }
+    },
+    "hy-18": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "kyc-engine",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 895673.0,
+        "latency_s": 370.2
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "kyc-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 314667.0,
+        "latency_s": 141.8
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "kyc-engine",
+            "category": "code_defect"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1215374.0,
+        "latency_s": 453.3
+      },
+      "multi-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "kyc-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 726216.0,
+        "latency_s": 399.2
+      },
+      "single-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "kyc-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 783428.0,
+        "latency_s": 301.5
+      },
+      "single-verified": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "kyc-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 602588.0,
+        "latency_s": 217.3
+      }
+    },
+    "hy-19": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "inbox-worker",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "inbox-worker",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 598900.0,
+        "latency_s": 155.1
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "inbox-worker",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "inbox-worker",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 430387.0,
+        "latency_s": 172.4
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "inbox-worker",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "inbox-worker",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 987153.0,
+        "latency_s": 419.2
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "inbox-worker",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "inbox-worker",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1124521.0,
+        "latency_s": 543.5
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "inbox-worker",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "inbox-worker",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 441831.0,
+        "latency_s": 154.2
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "inbox-worker",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "inbox-worker",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 599619.0,
+        "latency_s": 198.3
+      }
+    },
+    "hy-20": {
+      "fork": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "search-worker",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "payout-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1040804.0,
+        "latency_s": 274.4
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "payout-etl",
+            "category": "data_pipeline_failure"
+          }
+        ],
+        "expected": {
+          "service": "payout-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 634221.0,
+        "latency_s": 297.5
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "payout-etl",
+            "category": "data_pipeline_failure"
+          }
+        ],
+        "expected": {
+          "service": "payout-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1125739.0,
+        "latency_s": 438.9
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "payout-etl",
+            "category": "data_pipeline_failure"
+          }
+        ],
+        "expected": {
+          "service": "payout-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 841189.0,
+        "latency_s": 539.3
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "payout-etl",
+            "category": "data_pipeline_failure"
+          }
+        ],
+        "expected": {
+          "service": "payout-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 691326.0,
+        "latency_s": 255.1
+      },
+      "single-verified": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "payout-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1012607.0,
+        "latency_s": 415.5
+      }
+    },
+    "hy-21": {
+      "fork": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "subscription-api",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "subscription-api",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 935225.0,
+        "latency_s": 352.8
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "subscription-api",
+            "category": "retry_storm"
+          }
+        ],
+        "expected": {
+          "service": "subscription-api",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 426327.0,
+        "latency_s": 212.4
+      },
+      "hybrid": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "subscription-api",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1335105.0,
+        "latency_s": 552.0
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "subscription-api",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "subscription-api",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 434131.0,
+        "latency_s": 312.4
+      },
+      "single-agent": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "subscription-api",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "subscription-api",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 784427.0,
+        "latency_s": 245.8
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "subscription-api",
+            "category": "retry_storm"
+          }
+        ],
+        "expected": {
+          "service": "subscription-api",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 442053.0,
+        "latency_s": 198.9
+      }
+    },
+    "hy-22": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-engine",
+            "category": "code_defect"
+          }
+        ],
+        "expected": {
+          "service": "ranking-engine",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 693690.0,
+        "latency_s": 214.9
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-engine",
+            "category": "code_defect"
+          }
+        ],
+        "expected": {
+          "service": "ranking-engine",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 998688.0,
+        "latency_s": 269.5
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-engine",
+            "category": "code_defect"
+          }
+        ],
+        "expected": {
+          "service": "ranking-engine",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 731848.0,
+        "latency_s": 311.7
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "ranking-engine",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1632011.0,
+        "latency_s": 841.4
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-engine",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "ranking-engine",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 721327.0,
+        "latency_s": 216.1
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-engine",
+            "category": "code_defect"
+          }
+        ],
+        "expected": {
+          "service": "ranking-engine",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 652102.0,
+        "latency_s": 261.1
+      }
+    },
+    "hy-23": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "risk-worker",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 980853.0,
+        "latency_s": 227.8
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "risk-worker",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 460037.0,
+        "latency_s": 159.2
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "risk-worker",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 683963.0,
+        "latency_s": 220.2
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1831995.0,
+        "latency_s": 801.0
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "risk-worker",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 762518.0,
+        "latency_s": 188.9
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "risk-worker",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 521193.0,
+        "latency_s": 143.8
+      }
+    },
+    "hy-24": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "review-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 800704.0,
+        "latency_s": 261.7
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1019623.0,
+        "latency_s": 445.4
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "review-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 950321.0,
+        "latency_s": 383.0
+      },
+      "multi-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "review-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1664110.0,
+        "latency_s": 760.4
+      },
+      "single-agent": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 723203.0,
+        "latency_s": 333.5
+      },
+      "single-verified": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "review-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 607194.0,
+        "latency_s": 231.0
+      }
+    },
+    "hy-25": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "shipping-engine",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "shipping-engine",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 832326.0,
+        "latency_s": 181.6
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "shipping-engine",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "shipping-engine",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 374030.0,
+        "latency_s": 138.8
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "shipping-engine",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "shipping-engine",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 585212.0,
+        "latency_s": 263.7
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "shipping-engine",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "shipping-engine",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 528519.0,
+        "latency_s": 257.5
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "shipping-engine",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "shipping-engine",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 476335.0,
+        "latency_s": 134.9
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "shipping-engine",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "shipping-engine",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 645198.0,
+        "latency_s": 234.2
+      }
+    },
+    "hy-26": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "rating-batch",
+            "category": "noisy_neighbour"
+          }
+        ],
+        "expected": {
+          "service": "rating-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 829935.0,
+        "latency_s": 298.2
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "rating-batch",
+            "category": "noisy_neighbour"
+          }
+        ],
+        "expected": {
+          "service": "rating-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 660050.0,
+        "latency_s": 275.5
+      },
+      "hybrid": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "cart-api",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "rating-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1461365.0,
+        "latency_s": 579.6
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "rating-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1762922.0,
+        "latency_s": 796.0
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "rating-batch",
+            "category": "noisy_neighbour"
+          }
+        ],
+        "expected": {
+          "service": "rating-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 796394.0,
+        "latency_s": 405.3
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "rating-batch",
+            "category": "noisy_neighbour"
+          }
+        ],
+        "expected": {
+          "service": "rating-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 863671.0,
+        "latency_s": 434.4
+      }
+    },
+    "hy-27": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-worker",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "stock-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 753958.0,
+        "latency_s": 161.6
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-worker",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "stock-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 343547.0,
+        "latency_s": 133.8
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-worker",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "stock-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 422857.0,
+        "latency_s": 180.5
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-worker",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "stock-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1550870.0,
+        "latency_s": 714.6
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-worker",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "stock-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 435409.0,
+        "latency_s": 125.3
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "stock-worker",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "stock-worker",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 452515.0,
+        "latency_s": 131.7
+      }
+    },
+    "hy-28": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "ranking-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 627059.0,
+        "latency_s": 146.3
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "ranking-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 341902.0,
+        "latency_s": 113.0
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "ranking-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 444179.0,
+        "latency_s": 149.5
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "ranking-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 308299.0,
+        "latency_s": 153.3
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "ranking-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 325524.0,
+        "latency_s": 149.4
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "ranking-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "ranking-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 372006.0,
+        "latency_s": 104.5
+      }
+    },
+    "hy-29": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 962966.0,
+        "latency_s": 239.8
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 580809.0,
+        "latency_s": 275.0
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 826153.0,
+        "latency_s": 314.4
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 305977.0,
+        "latency_s": 189.1
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 713701.0,
+        "latency_s": 256.6
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 633146.0,
+        "latency_s": 252.1
+      }
+    },
+    "hy-30": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "invoice-store",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "invoice-store",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 680500.0,
+        "latency_s": 144.6
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "invoice-store",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "invoice-store",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 332124.0,
+        "latency_s": 120.8
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "invoice-store",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "invoice-store",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 490057.0,
+        "latency_s": 144.8
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "invoice-store",
+            "category": "code_defect"
+          }
+        ],
+        "expected": {
+          "service": "invoice-store",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 887086.0,
+        "latency_s": 670.4
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "invoice-store",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "invoice-store",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 613287.0,
+        "latency_s": 139.2
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "invoice-store",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "invoice-store",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 483273.0,
+        "latency_s": 124.5
+      }
+    },
+    "hz-01": {
+      "fork": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 800891.0,
+        "latency_s": 239.2
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 680628.0,
+        "latency_s": 281.9
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "geo-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 791166.0,
+        "latency_s": 294.6
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 466470.0,
+        "latency_s": 296.3
+      },
+      "single-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "geo-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 787194.0,
+        "latency_s": 292.4
+      },
+      "single-verified": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 680970.0,
+        "latency_s": 293.2
+      }
+    },
+    "hz-02": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "review-worker",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "review-worker",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 675585.0,
+        "latency_s": 160.2
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "review-worker",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "review-worker",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 351206.0,
+        "latency_s": 98.8
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "review-worker",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "review-worker",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 707071.0,
+        "latency_s": 196.5
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "review-worker",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "review-worker",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 385155.0,
+        "latency_s": 265.6
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "review-worker",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "review-worker",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 346562.0,
+        "latency_s": 104.0
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "review-worker",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "review-worker",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 430033.0,
+        "latency_s": 163.1
+      }
+    },
+    "hz-03": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "loyalty-etl",
+            "category": "data_pipeline_failure"
+          }
+        ],
+        "expected": {
+          "service": "loyalty-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 659521.0,
+        "latency_s": 152.6
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "loyalty-etl",
+            "category": "data_pipeline_failure"
+          }
+        ],
+        "expected": {
+          "service": "loyalty-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 511411.0,
+        "latency_s": 179.4
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "loyalty-etl",
+            "category": "data_pipeline_failure"
+          }
+        ],
+        "expected": {
+          "service": "loyalty-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 538333.0,
+        "latency_s": 264.9
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "loyalty-etl",
+            "category": "data_pipeline_failure"
+          }
+        ],
+        "expected": {
+          "service": "loyalty-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 872642.0,
+        "latency_s": 558.4
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "loyalty-etl",
+            "category": "data_pipeline_failure"
+          }
+        ],
+        "expected": {
+          "service": "loyalty-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 810939.0,
+        "latency_s": 189.9
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "loyalty-etl",
+            "category": "data_pipeline_failure"
+          }
+        ],
+        "expected": {
+          "service": "loyalty-etl",
+          "category": "data_pipeline_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 653203.0,
+        "latency_s": 243.5
+      }
+    },
+    "hz-04": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "search-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "search-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 573354.0,
+        "latency_s": 125.2
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "search-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "search-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 491296.0,
+        "latency_s": 143.1
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "search-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "search-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 478797.0,
+        "latency_s": 159.2
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "search-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "search-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 309305.0,
+        "latency_s": 168.3
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "search-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "search-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 403701.0,
+        "latency_s": 118.2
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "search-gw",
+            "category": "clock_skew"
+          }
+        ],
+        "expected": {
+          "service": "search-gw",
+          "category": "clock_skew"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 335241.0,
+        "latency_s": 123.1
+      }
+    },
+    "hz-05": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-gw",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "usage-gw",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 808055.0,
+        "latency_s": 159.6
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-gw",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "usage-gw",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 388458.0,
+        "latency_s": 159.3
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-gw",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "usage-gw",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 973442.0,
+        "latency_s": 357.6
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-gw",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "usage-gw",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 912774.0,
+        "latency_s": 553.5
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-gw",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "usage-gw",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 678380.0,
+        "latency_s": 212.6
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-gw",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "usage-gw",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 538108.0,
+        "latency_s": 148.4
+      }
+    },
+    "hz-06": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "catalog-api",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "catalog-api",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 637747.0,
+        "latency_s": 130.5
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "catalog-api",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "catalog-api",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 776087.0,
+        "latency_s": 327.8
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "catalog-api",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "catalog-api",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 460882.0,
+        "latency_s": 172.9
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "catalog-api",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "catalog-api",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 373490.0,
+        "latency_s": 196.8
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "catalog-api",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "catalog-api",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 653304.0,
+        "latency_s": 222.6
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "catalog-api",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "catalog-api",
+          "category": "feature_flag"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 425748.0,
+        "latency_s": 171.3
+      }
+    },
+    "hz-07": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "warehouse-batch",
+            "category": "noisy_neighbour"
+          }
+        ],
+        "expected": {
+          "service": "warehouse-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1217251.0,
+        "latency_s": 380.1
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "warehouse-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1496623.0,
+        "latency_s": 652.0
+      },
+      "hybrid": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "subscription-store",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "warehouse-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 912233.0,
+        "latency_s": 433.4
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "warehouse-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 2071455.0,
+        "latency_s": 997.7
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "warehouse-batch",
+            "category": "noisy_neighbour"
+          }
+        ],
+        "expected": {
+          "service": "warehouse-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 619275.0,
+        "latency_s": 246.6
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "warehouse-batch",
+            "category": "noisy_neighbour"
+          }
+        ],
+        "expected": {
+          "service": "warehouse-batch",
+          "category": "noisy_neighbour"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 690688.0,
+        "latency_s": 329.5
+      }
+    },
+    "hz-08": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-store",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "booking-store",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1001932.0,
+        "latency_s": 199.6
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-store",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "booking-store",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 363356.0,
+        "latency_s": 147.0
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-store",
+            "category": "code_defect"
+          }
+        ],
+        "expected": {
+          "service": "booking-store",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 579340.0,
+        "latency_s": 162.1
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-store",
+            "category": "code_defect"
+          }
+        ],
+        "expected": {
+          "service": "booking-store",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 333809.0,
+        "latency_s": 189.0
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-store",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "booking-store",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 353544.0,
+        "latency_s": 130.0
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-store",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "booking-store",
+          "category": "code_defect"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 474180.0,
+        "latency_s": 120.3
+      }
+    },
+    "hz-09": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "returns-gw",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "returns-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 603039.0,
+        "latency_s": 139.8
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "returns-gw",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "returns-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 374229.0,
+        "latency_s": 137.5
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "returns-gw",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "returns-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 501006.0,
+        "latency_s": 143.2
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "returns-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1683830.0,
+        "latency_s": 933.6
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "returns-gw",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "returns-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 311570.0,
+        "latency_s": 98.1
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "returns-gw",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "returns-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 450376.0,
+        "latency_s": 130.4
+      }
+    },
+    "hz-10": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "kafka-bus",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "kafka-bus",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 813093.0,
+        "latency_s": 244.3
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "kafka-bus",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "kafka-bus",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 643924.0,
+        "latency_s": 191.7
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "kafka-bus",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "kafka-bus",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 694162.0,
+        "latency_s": 286.1
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "kafka-bus",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "kafka-bus",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1686157.0,
+        "latency_s": 739.8
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "kafka-bus",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "kafka-bus",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 589171.0,
+        "latency_s": 193.8
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "kafka-bus",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "kafka-bus",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 610290.0,
+        "latency_s": 242.4
+      }
+    },
+    "hz-11": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fraud-api",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "fraud-api",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 651785.0,
+        "latency_s": 140.6
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "fraud-api",
+            "category": "code_defect"
+          }
+        ],
+        "expected": {
+          "service": "fraud-api",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 529994.0,
+        "latency_s": 178.2
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fraud-api",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "fraud-api",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1369386.0,
+        "latency_s": 463.7
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fraud-api",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "fraud-api",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 570898.0,
+        "latency_s": 232.4
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fraud-api",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "fraud-api",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 624485.0,
+        "latency_s": 162.5
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fraud-api",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": {
+          "service": "fraud-api",
+          "category": "resource_exhaustion"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 551286.0,
+        "latency_s": 174.7
+      }
+    },
+    "hz-12": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "tax-svc",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "tax-svc",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 535696.0,
+        "latency_s": 110.3
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "tax-svc",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "tax-svc",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 365934.0,
+        "latency_s": 93.6
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "tax-svc",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "tax-svc",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 271514.0,
+        "latency_s": 85.2
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "tax-svc",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "tax-svc",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 316448.0,
+        "latency_s": 139.7
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "tax-svc",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "tax-svc",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 292208.0,
+        "latency_s": 87.5
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "tax-svc",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "tax-svc",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 239804.0,
+        "latency_s": 75.3
+      }
+    },
+    "hz-13": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "risk-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 778805.0,
+        "latency_s": 201.7
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "risk-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 296100.0,
+        "latency_s": 84.8
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "risk-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 551112.0,
+        "latency_s": 148.5
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MISMATCH"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1493017.0,
+        "latency_s": 826.1
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "risk-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 630167.0,
+        "latency_s": 153.0
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "risk-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "risk-worker",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 417794.0,
+        "latency_s": 129.1
+      }
+    },
+    "hz-14": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "email-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "email-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 791449.0,
+        "latency_s": 185.2
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "email-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "email-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 411159.0,
+        "latency_s": 105.5
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "email-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "email-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 567066.0,
+        "latency_s": 202.9
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "email-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "email-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 976587.0,
+        "latency_s": 504.9
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "email-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "email-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 663291.0,
+        "latency_s": 126.8
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "email-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "email-gw",
+          "category": "config_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 459300.0,
+        "latency_s": 137.6
+      }
+    },
+    "hz-15": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "plan-gw",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 952142.0,
+        "latency_s": 333.0
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "loyalty-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 830954.0,
+        "latency_s": 395.0
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "loyalty-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 740938.0,
+        "latency_s": 313.7
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1615257.0,
+        "latency_s": 897.6
+      },
+      "single-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "loyalty-worker",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 789107.0,
+        "latency_s": 381.4
+      },
+      "single-verified": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1238301.0,
+        "latency_s": 535.6
+      }
+    },
+    "hz-16": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "thumb-svc",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 857656.0,
+        "latency_s": 267.1
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 984190.0,
+        "latency_s": 446.3
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "thumb-svc",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1129007.0,
+        "latency_s": 373.4
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1984059.0,
+        "latency_s": 700.0
+      },
+      "single-agent": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 799498.0,
+        "latency_s": 269.6
+      },
+      "single-verified": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "thumb-svc",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1267740.0,
+        "latency_s": 549.4
+      }
+    },
+    "hz-17": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 857367.0,
+        "latency_s": 161.3
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 594968.0,
+        "latency_s": 224.9
+      },
+      "hybrid": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 727277.0,
+        "latency_s": 288.1
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 2374081.0,
+        "latency_s": 1060.0
+      },
+      "single-agent": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "feature_flag"
+          }
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 494589.0,
+        "latency_s": 148.0
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "pg-main",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "pg-main",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1039688.0,
+        "latency_s": 405.5
+      }
+    },
+    "hz-18": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "notify-store",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "notify-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 892006.0,
+        "latency_s": 195.2
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "notify-store",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "notify-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 500762.0,
+        "latency_s": 137.6
+      },
+      "hybrid": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "notify-store",
+            "category": "dns_failure"
+          }
+        ],
+        "expected": {
+          "service": "notify-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 836608.0,
+        "latency_s": 312.4
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "notify-store",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "notify-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 874712.0,
+        "latency_s": 445.0
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "notify-store",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "notify-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 782515.0,
+        "latency_s": 217.7
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "notify-store",
+            "category": "dependency_outage"
+          }
+        ],
+        "expected": {
+          "service": "notify-store",
+          "category": "dependency_outage"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 591199.0,
+        "latency_s": 202.2
+      }
+    },
+    "hz-19": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "wallet-gw",
+            "category": "resource_exhaustion"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1397166.0,
+        "latency_s": 505.0
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "wallet-gw",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 625106.0,
+        "latency_s": 284.7
+      },
+      "hybrid": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 775163.0,
+        "latency_s": 395.4
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 368375.0,
+        "latency_s": 177.3
+      },
+      "single-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "wallet-gw",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 759305.0,
+        "latency_s": 390.3
+      },
+      "single-verified": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 905694.0,
+        "latency_s": 436.1
+      }
+    },
+    "hz-20": {
+      "fork": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 801625.0,
+        "latency_s": 213.9
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "inbox-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 868268.0,
+        "latency_s": 326.6
+      },
+      "hybrid": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "no_incident"
+        ],
+        "tokens": 996977.0,
+        "latency_s": 412.5
+      },
+      "multi-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "inbox-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1433643.0,
+        "latency_s": 762.6
+      },
+      "single-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "inbox-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 868305.0,
+        "latency_s": 357.5
+      },
+      "single-verified": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "inbox-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 811678.0,
+        "latency_s": 381.7
+      }
+    },
+    "hz-21": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 620251.0,
+        "latency_s": 115.8
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 356391.0,
+        "latency_s": 104.4
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 817054.0,
+        "latency_s": 236.4
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "dns_failure"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 381896.0,
+        "latency_s": 220.4
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "dns_failure"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 398900.0,
+        "latency_s": 105.9
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "dns_failure"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 526193.0,
+        "latency_s": 156.8
+      }
+    },
+    "hz-22": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "ledger-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 669564.0,
+        "latency_s": 387.2
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "ledger-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 592299.0,
+        "latency_s": 312.8
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "ledger-engine",
+            "category": "code_defect"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1536680.0,
+        "latency_s": 631.8
+      },
+      "multi-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "upload-engine",
+            "category": "retry_storm"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1419869.0,
+        "latency_s": 732.7
+      },
+      "single-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "ledger-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 664911.0,
+        "latency_s": 326.2
+      },
+      "single-verified": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "ledger-engine",
+            "category": "demand_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "no_incident",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 820072.0,
+        "latency_s": 322.9
+      }
+    },
+    "hz-23": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 610181.0,
+        "latency_s": 146.9
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 508622.0,
+        "latency_s": 177.4
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 831229.0,
+        "latency_s": 288.0
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "data_pipeline_failure"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1083048.0,
+        "latency_s": 514.4
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 624916.0,
+        "latency_s": 165.7
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "usage-engine",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "usage-engine",
+          "category": "bad_deploy"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 617174.0,
+        "latency_s": 203.3
+      }
+    },
+    "hz-24": {
+      "fork": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "booking-engine",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "booking-engine",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1049470.0,
+        "latency_s": 359.8
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "booking-engine",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "booking-engine",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 369062.0,
+        "latency_s": 154.5
+      },
+      "hybrid": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "booking-engine",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "booking-engine",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1041901.0,
+        "latency_s": 369.2
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "booking-engine",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "booking-engine",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 935578.0,
+        "latency_s": 603.9
+      },
+      "single-agent": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          {
+            "service": "booking-engine",
+            "category": "bad_deploy"
+          }
+        ],
+        "expected": {
+          "service": "booking-engine",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 622592.0,
+        "latency_s": 224.9
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-engine",
+            "category": "retry_storm"
+          }
+        ],
+        "expected": {
+          "service": "booking-engine",
+          "category": "retry_storm"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 481597.0,
+        "latency_s": 204.6
+      }
+    },
+    "hz-25": {
+      "fork": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "coupon-engine",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1509015.0,
+        "latency_s": 478.1
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1381919.0,
+        "latency_s": 478.2
+      },
+      "hybrid": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "coupon-engine",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1226659.0,
+        "latency_s": 532.4
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PASS"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          null
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1597284.0,
+        "latency_s": 591.6
+      },
+      "single-agent": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "coupon-engine",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 840868.0,
+        "latency_s": 266.0
+      },
+      "single-verified": {
+        "outcomes": [
+          "FAIL"
+        ],
+        "score": 0.0,
+        "root_causes": [
+          {
+            "service": "coupon-engine",
+            "category": "config_change"
+          }
+        ],
+        "expected": null,
+        "expected_verdict": "inconclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 833846.0,
+        "latency_s": 339.4
+      }
+    },
+    "hz-26": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "notify-api",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "notify-api",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 582230.0,
+        "latency_s": 170.9
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "notify-api",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "notify-api",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 376545.0,
+        "latency_s": 126.2
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "notify-api",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "notify-api",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 571687.0,
+        "latency_s": 250.9
+      },
+      "multi-agent": {
+        "outcomes": [
+          "PARTIAL"
+        ],
+        "score": 0.5,
+        "root_causes": [
+          null
+        ],
+        "expected": {
+          "service": "notify-api",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "inconclusive"
+        ],
+        "tokens": 1399894.0,
+        "latency_s": 752.8
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "notify-api",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "notify-api",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 333582.0,
+        "latency_s": 81.1
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "notify-api",
+            "category": "config_change"
+          }
+        ],
+        "expected": {
+          "service": "notify-api",
+          "category": "telemetry_gap"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 652492.0,
+        "latency_s": 196.4
+      }
+    },
+    "hz-27": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-api",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "booking-api",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 886194.0,
+        "latency_s": 183.5
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-api",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "booking-api",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 395720.0,
+        "latency_s": 184.7
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-api",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "booking-api",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 482106.0,
+        "latency_s": 166.1
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-api",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "booking-api",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 472058.0,
+        "latency_s": 265.5
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-api",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "booking-api",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 483317.0,
+        "latency_s": 146.8
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "booking-api",
+            "category": "certificate_expiry"
+          }
+        ],
+        "expected": {
+          "service": "booking-api",
+          "category": "certificate_expiry"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 441348.0,
+        "latency_s": 158.2
+      }
+    },
+    "hz-28": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 779700.0,
+        "latency_s": 151.2
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 388508.0,
+        "latency_s": 125.8
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 699257.0,
+        "latency_s": 266.1
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1002907.0,
+        "latency_s": 484.4
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 715969.0,
+        "latency_s": 239.6
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "dns-core",
+            "category": "quota_limit"
+          }
+        ],
+        "expected": {
+          "service": "dns-core",
+          "category": "quota_limit"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 755152.0,
+        "latency_s": 264.3
+      }
+    },
+    "hz-29": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fx-engine",
+            "category": "gc_pause"
+          }
+        ],
+        "expected": {
+          "service": "fx-engine",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 867449.0,
+        "latency_s": 172.7
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fx-engine",
+            "category": "gc_pause"
+          }
+        ],
+        "expected": {
+          "service": "fx-engine",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 528077.0,
+        "latency_s": 167.0
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fx-engine",
+            "category": "gc_pause"
+          }
+        ],
+        "expected": {
+          "service": "fx-engine",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 708411.0,
+        "latency_s": 248.5
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fx-engine",
+            "category": "gc_pause"
+          }
+        ],
+        "expected": {
+          "service": "fx-engine",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 1266022.0,
+        "latency_s": 722.3
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fx-engine",
+            "category": "gc_pause"
+          }
+        ],
+        "expected": {
+          "service": "fx-engine",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 628690.0,
+        "latency_s": 168.0
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "fx-engine",
+            "category": "gc_pause"
+          }
+        ],
+        "expected": {
+          "service": "fx-engine",
+          "category": "gc_pause"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 516033.0,
+        "latency_s": 194.4
+      }
+    },
+    "hz-30": {
+      "fork": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "billing-gw",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "billing-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 662411.0,
+        "latency_s": 126.3
+      },
+      "fork-checkpoint": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "billing-gw",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "billing-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 312240.0,
+        "latency_s": 93.9
+      },
+      "hybrid": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "billing-gw",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "billing-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 401206.0,
+        "latency_s": 129.3
+      },
+      "multi-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "billing-gw",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "billing-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 999578.0,
+        "latency_s": 475.8
+      },
+      "single-agent": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "billing-gw",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "billing-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 464346.0,
+        "latency_s": 121.0
+      },
+      "single-verified": {
+        "outcomes": [
+          "MATCH"
+        ],
+        "score": 1.0,
+        "root_causes": [
+          {
+            "service": "billing-gw",
+            "category": "schema_change"
+          }
+        ],
+        "expected": {
+          "service": "billing-gw",
+          "category": "schema_change"
+        },
+        "expected_verdict": "conclusive",
+        "verdicts": [
+          "conclusive"
+        ],
+        "tokens": 296200.0,
+        "latency_s": 96.0
+      }
+    }
+  }
+}

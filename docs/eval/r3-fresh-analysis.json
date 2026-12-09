@@ -1,0 +1,739 @@
+{
+  "batch": "r3-fresh-1 + r3-fresh-2 + r3-fresh-3",
+  "runs": 1080,
+  "arms": [
+    "fork",
+    "fork-checkpoint",
+    "hybrid",
+    "multi-agent",
+    "single-agent",
+    "single-verified"
+  ],
+  "delta": 0.15,
+  "alpha": 0.05,
+  "metrics": {
+    "score_strict": {
+      "single-verified - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": 0.0111,
+        "ci95": [
+          -0.07222222222222223,
+          0.09444444444444446
+        ],
+        "ci90": [
+          -0.06111111111111111,
+          0.08333333333333333
+        ],
+        "p": 0.8894811051889481,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "hybrid - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": -0.0444,
+        "ci95": [
+          -0.1277777777777778,
+          0.03333333333333333
+        ],
+        "ci90": [
+          -0.11111111111111112,
+          0.022222222222222216
+        ],
+        "p": 0.28558714412855873,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "multi-agent - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": -0.1056,
+        "ci95": [
+          -0.2277777777777778,
+          0.016666666666666656
+        ],
+        "ci90": [
+          -0.20555555555555557,
+          -0.0055555555555555644
+        ],
+        "p": 0.07886921130788692,
+        "p_holm": 0.3943460565394346,
+        "decision": "inconclusive"
+      },
+      "fork - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": 0.0167,
+        "ci95": [
+          -0.06666666666666667,
+          0.1
+        ],
+        "ci90": [
+          -0.05,
+          0.08333333333333333
+        ],
+        "p": 0.7669023309766902,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "fork-checkpoint - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": 0.0222,
+        "ci95": [
+          -0.05555555555555556,
+          0.1
+        ],
+        "ci90": [
+          -0.03888888888888889,
+          0.08333333333333333
+        ],
+        "p": 0.6150538494615054,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "hybrid - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": -0.0556,
+        "ci95": [
+          -0.1277777777777778,
+          0.016666666666666666
+        ],
+        "ci90": [
+          -0.11666666666666668,
+          0.005555555555555553
+        ],
+        "p": 0.08731912680873191,
+        "p_holm": 0.08731912680873191,
+        "decision": "exploratory"
+      },
+      "multi-agent - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": -0.1167,
+        "ci95": [
+          -0.21666666666666667,
+          -0.02222222222222222
+        ],
+        "ci90": [
+          -0.2,
+          -0.03333333333333334
+        ],
+        "p": 0.008419915800841992,
+        "p_holm": 0.008419915800841992,
+        "decision": "exploratory"
+      },
+      "fork - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": 0.0056,
+        "ci95": [
+          -0.06666666666666667,
+          0.07222222222222223
+        ],
+        "ci90": [
+          -0.05555555555555555,
+          0.061111111111111116
+        ],
+        "p": 1.0,
+        "p_holm": 1.0,
+        "decision": "exploratory"
+      },
+      "fork-checkpoint - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": 0.0111,
+        "ci95": [
+          -0.05555555555555556,
+          0.08333333333333333
+        ],
+        "ci90": [
+          -0.044444444444444446,
+          0.06666666666666667
+        ],
+        "p": 0.8409815901840981,
+        "p_holm": 0.8409815901840981,
+        "decision": "exploratory"
+      },
+      "fork - fork-checkpoint": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": -0.0056,
+        "ci95": [
+          -0.08333333333333333,
+          0.07222222222222223
+        ],
+        "ci90": [
+          -0.07222222222222222,
+          0.061111111111111116
+        ],
+        "p": 1.0,
+        "p_holm": 1.0,
+        "decision": "exploratory"
+      }
+    },
+    "score_calibrated": {
+      "single-verified - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": 0.0069,
+        "ci95": [
+          -0.10416666666666667,
+          0.12222222222222222
+        ],
+        "ci90": [
+          -0.08472222222222221,
+          0.10277777777777779
+        ],
+        "p": 0.9193008069919301,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "hybrid - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": -0.0583,
+        "ci95": [
+          -0.16944444444444443,
+          0.05277777777777778
+        ],
+        "ci90": [
+          -0.1513888888888889,
+          0.03333333333333333
+        ],
+        "p": 0.24347756522434777,
+        "p_holm": 1.0,
+        "decision": "inconclusive"
+      },
+      "multi-agent - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": -0.0569,
+        "ci95": [
+          -0.21527777777777776,
+          0.10555555555555556
+        ],
+        "ci90": [
+          -0.1861111111111111,
+          0.075
+        ],
+        "p": 0.47020529794702054,
+        "p_holm": 1.0,
+        "decision": "inconclusive"
+      },
+      "fork - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": 0.0028,
+        "ci95": [
+          -0.10277777777777779,
+          0.11111111111111112
+        ],
+        "ci90": [
+          -0.08611111111111111,
+          0.09027777777777778
+        ],
+        "p": 0.979880201197988,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "fork-checkpoint - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": 0.025,
+        "ci95": [
+          -0.07083333333333333,
+          0.12916666666666668
+        ],
+        "ci90": [
+          -0.05694444444444445,
+          0.10972222222222222
+        ],
+        "p": 0.6099439005609943,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "hybrid - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": -0.0653,
+        "ci95": [
+          -0.15694444444444444,
+          0.02222222222222222
+        ],
+        "ci90": [
+          -0.1388888888888889,
+          0.006944444444444443
+        ],
+        "p": 0.06195938040619594,
+        "p_holm": 0.06195938040619594,
+        "decision": "exploratory"
+      },
+      "multi-agent - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": -0.0639,
+        "ci95": [
+          -0.1888888888888889,
+          0.05972222222222222
+        ],
+        "ci90": [
+          -0.16805555555555557,
+          0.03888888888888888
+        ],
+        "p": 0.2685173148268517,
+        "p_holm": 0.2685173148268517,
+        "decision": "exploratory"
+      },
+      "fork - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": -0.0042,
+        "ci95": [
+          -0.09166666666666666,
+          0.07916666666666666
+        ],
+        "ci90": [
+          -0.07916666666666666,
+          0.06805555555555555
+        ],
+        "p": 0.9472405275947241,
+        "p_holm": 0.9472405275947241,
+        "decision": "exploratory"
+      },
+      "fork-checkpoint - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": 0.0181,
+        "ci95": [
+          -0.06805555555555555,
+          0.10972222222222222
+        ],
+        "ci90": [
+          -0.052777777777777785,
+          0.09305555555555554
+        ],
+        "p": 0.6782232177678224,
+        "p_holm": 0.6782232177678224,
+        "decision": "exploratory"
+      },
+      "fork - fork-checkpoint": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": -0.0222,
+        "ci95": [
+          -0.12222222222222222,
+          0.07222222222222223
+        ],
+        "ci90": [
+          -0.10555555555555556,
+          0.05972222222222223
+        ],
+        "p": 0.6221237787622124,
+        "p_holm": 0.6221237787622124,
+        "decision": "exploratory"
+      }
+    },
+    "score": {
+      "single-verified - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": 0.0028,
+        "ci95": [
+          -0.075,
+          0.08055555555555555
+        ],
+        "ci90": [
+          -0.061111111111111116,
+          0.06944444444444445
+        ],
+        "p": 1.0,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "hybrid - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": -0.0361,
+        "ci95": [
+          -0.10833333333333334,
+          0.03611111111111111
+        ],
+        "ci90": [
+          -0.09722222222222222,
+          0.02222222222222222
+        ],
+        "p": 0.3027369726302737,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "multi-agent - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": -0.05,
+        "ci95": [
+          -0.1527777777777778,
+          0.05555555555555556
+        ],
+        "ci90": [
+          -0.1388888888888889,
+          0.03888888888888888
+        ],
+        "p": 0.3584964150358496,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "fork - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": 0.0083,
+        "ci95": [
+          -0.061111111111111116,
+          0.08055555555555555
+        ],
+        "ci90": [
+          -0.05,
+          0.06666666666666667
+        ],
+        "p": 0.8661213387866121,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "fork-checkpoint - single-agent": {
+        "kind": "primary",
+        "n": 60,
+        "estimate": 0.0167,
+        "ci95": [
+          -0.05,
+          0.08611111111111111
+        ],
+        "ci90": [
+          -0.038888888888888896,
+          0.07222222222222223
+        ],
+        "p": 0.6630933690663093,
+        "p_holm": 1.0,
+        "decision": "equivalent"
+      },
+      "hybrid - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": -0.0389,
+        "ci95": [
+          -0.1,
+          0.019444444444444445
+        ],
+        "ci90": [
+          -0.08888888888888889,
+          0.011111111111111105
+        ],
+        "p": 0.11716882831171688,
+        "p_holm": 0.11716882831171688,
+        "decision": "exploratory"
+      },
+      "multi-agent - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": -0.0528,
+        "ci95": [
+          -0.13055555555555556,
+          0.027777777777777776
+        ],
+        "ci90": [
+          -0.11944444444444445,
+          0.011111111111111112
+        ],
+        "p": 0.15878841211587885,
+        "p_holm": 0.15878841211587885,
+        "decision": "exploratory"
+      },
+      "fork - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": 0.0056,
+        "ci95": [
+          -0.05555555555555556,
+          0.0638888888888889
+        ],
+        "ci90": [
+          -0.047222222222222214,
+          0.05555555555555555
+        ],
+        "p": 0.9152108478915211,
+        "p_holm": 0.9152108478915211,
+        "decision": "exploratory"
+      },
+      "fork-checkpoint - single-verified": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": 0.0139,
+        "ci95": [
+          -0.04444444444444444,
+          0.07777777777777778
+        ],
+        "ci90": [
+          -0.03333333333333333,
+          0.06666666666666667
+        ],
+        "p": 0.6715432845671543,
+        "p_holm": 0.6715432845671543,
+        "decision": "exploratory"
+      },
+      "fork - fork-checkpoint": {
+        "kind": "secondary",
+        "n": 60,
+        "estimate": -0.0083,
+        "ci95": [
+          -0.075,
+          0.058333333333333334
+        ],
+        "ci90": [
+          -0.06666666666666667,
+          0.044444444444444446
+        ],
+        "p": 0.8484815151848482,
+        "p_holm": 0.8484815151848482,
+        "decision": "exploratory"
+      }
+    }
+  },
+  "cost": {
+    "fork": {
+      "tokens": [
+        1.2839563065363413,
+        1.2243481447993534,
+        1.3489348564595898
+      ],
+      "model_calls": [
+        1.476011457214465,
+        1.42121051702841,
+        1.534968384748036
+      ]
+    },
+    "fork-checkpoint": {
+      "tokens": [
+        0.9085430445642909,
+        0.8422955818846676,
+        0.981394443413627
+      ],
+      "model_calls": [
+        1.0773361976369495,
+        1.018262313226342,
+        1.1434977578475336
+      ]
+    },
+    "hybrid": {
+      "tokens": [
+        1.1919067117371516,
+        1.1272992249564888,
+        1.258112737413489
+      ],
+      "model_calls": [
+        1.3865019692087361,
+        1.3248350864681762,
+        1.4505335503707724
+      ]
+    },
+    "multi-agent": {
+      "tokens": [
+        1.7472118164217185,
+        1.5957606434935916,
+        1.9079393580872768
+      ],
+      "model_calls": [
+        2.651629072681704,
+        2.4639838294744583,
+        2.8318438810869964
+      ]
+    },
+    "single-verified": {
+      "tokens": [
+        0.9971413729222522,
+        0.9373435313890125,
+        1.0653004270289461
+      ],
+      "model_calls": [
+        1.1416040100250626,
+        1.089841665184131,
+        1.1963264598856351
+      ]
+    }
+  },
+  "cost_vs_default": {
+    "fork-checkpoint": {
+      "tokens": [
+        0.911147675982682,
+        0.8484395350562959,
+        0.9841064190461595
+      ]
+    }
+  },
+  "subsets": {
+    "conclusive truths: single-verified - single-agent": {
+      "n": 46,
+      "estimate": -0.0072,
+      "ci95": [
+        -0.07246376811594203,
+        0.05797101449275363
+      ]
+    },
+    "conclusive truths: hybrid - single-agent": {
+      "n": 46,
+      "estimate": -0.0725,
+      "ci95": [
+        -0.15217391304347827,
+        -3.620292471603771e-18
+      ]
+    },
+    "conclusive truths: multi-agent - single-agent": {
+      "n": 46,
+      "estimate": -0.1957,
+      "ci95": [
+        -0.31884057971014496,
+        -0.07971014492753624
+      ]
+    },
+    "conclusive truths: fork - single-agent": {
+      "n": 46,
+      "estimate": -0.0,
+      "ci95": [
+        -0.06521739130434782,
+        0.07246376811594203
+      ]
+    },
+    "conclusive truths: fork-checkpoint - single-agent": {
+      "n": 46,
+      "estimate": -0.0072,
+      "ci95": [
+        -0.07246376811594205,
+        0.05797101449275362
+      ]
+    },
+    "conclusive truths: hybrid - single-verified": {
+      "n": 46,
+      "estimate": -0.0652,
+      "ci95": [
+        -0.14492753623188406,
+        0.007246376811594207
+      ]
+    },
+    "conclusive truths: multi-agent - single-verified": {
+      "n": 46,
+      "estimate": -0.1884,
+      "ci95": [
+        -0.29710144927536236,
+        -0.08695652173913043
+      ]
+    },
+    "conclusive truths: fork - single-verified": {
+      "n": 46,
+      "estimate": 0.0072,
+      "ci95": [
+        -0.05797101449275362,
+        0.07246376811594203
+      ]
+    },
+    "conclusive truths: fork-checkpoint - single-verified": {
+      "n": 46,
+      "estimate": -0.0,
+      "ci95": [
+        -0.05797101449275363,
+        0.05797101449275362
+      ]
+    },
+    "conclusive truths: fork - fork-checkpoint": {
+      "n": 46,
+      "estimate": 0.0072,
+      "ci95": [
+        -0.06521739130434782,
+        0.07971014492753624
+      ]
+    },
+    "inconclusive or no-incident truths: single-verified - single-agent": {
+      "n": 14,
+      "estimate": 0.0714,
+      "ci95": [
+        -0.21428571428571427,
+        0.35714285714285715
+      ]
+    },
+    "inconclusive or no-incident truths: hybrid - single-agent": {
+      "n": 14,
+      "estimate": 0.0476,
+      "ci95": [
+        -0.1904761904761905,
+        0.2857142857142857
+      ]
+    },
+    "inconclusive or no-incident truths: multi-agent - single-agent": {
+      "n": 14,
+      "estimate": 0.1905,
+      "ci95": [
+        -0.09523809523809525,
+        0.4761904761904762
+      ]
+    },
+    "inconclusive or no-incident truths: fork - single-agent": {
+      "n": 14,
+      "estimate": 0.0714,
+      "ci95": [
+        -0.19047619047619047,
+        0.3333333333333333
+      ]
+    },
+    "inconclusive or no-incident truths: fork-checkpoint - single-agent": {
+      "n": 14,
+      "estimate": 0.119,
+      "ci95": [
+        -0.09523809523809525,
+        0.35714285714285715
+      ]
+    },
+    "inconclusive or no-incident truths: hybrid - single-verified": {
+      "n": 14,
+      "estimate": -0.0238,
+      "ci95": [
+        -0.21428571428571427,
+        0.16666666666666666
+      ]
+    },
+    "inconclusive or no-incident truths: multi-agent - single-verified": {
+      "n": 14,
+      "estimate": 0.119,
+      "ci95": [
+        -0.04761904761904763,
+        0.3095238095238095
+      ]
+    },
+    "inconclusive or no-incident truths: fork - single-verified": {
+      "n": 14,
+      "estimate": -0.0,
+      "ci95": [
+        -0.21428571428571427,
+        0.1904761904761905
+      ]
+    },
+    "inconclusive or no-incident truths: fork-checkpoint - single-verified": {
+      "n": 14,
+      "estimate": 0.0476,
+      "ci95": [
+        -0.16666666666666669,
+        0.2857142857142857
+      ]
+    },
+    "inconclusive or no-incident truths: fork - fork-checkpoint": {
+      "n": 14,
+      "estimate": -0.0476,
+      "ci95": [
+        -0.2857142857142857,
+        0.16666666666666669
+      ]
+    }
+  },
+  "floors": {
+    "always inconclusive, naming the missing source": 0.1,
+    "always no incident": 0.13333333333333333
+  }
+}
