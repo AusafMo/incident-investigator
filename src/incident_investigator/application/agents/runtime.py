@@ -65,18 +65,24 @@ class AgentRuntime:
         for name in (tuple(self.ROLES) if roles is None else roles):
             role = self.ROLES[name]
             guard = ToolGuard(ctx, name, max_calls=role.max_function_calls, submit_tool=self.SUBMIT_TOOL.get(name))
-            agent = Agent(
-                client_factory(role),
-                name=name,
-                instructions=instructions(name, ctx.data.missing_tools()),
-                tools=data_tools(ctx, name, set(role.data)) + state_tools(ctx, name, set(role.state)),
-                middleware=[guard, UsageTracker(ctx, name)],
-                default_options=dict(default_options or {}),
-            )
+            agent = self._build_agent(client_factory, name, role, guard, default_options)
             self.agents[name] = agent
             self._connect(name, role, agent)
             self.guards[name] = guard
             self.locks[name] = asyncio.Lock()
+
+    def _build_agent(self, client_factory: ClientFactory, name: str, role: Role, guard: ToolGuard,
+                     default_options: dict[str, Any] | None) -> Agent:
+        """The role's agent: its own instructions, and only its own tools."""
+        ctx = self.ctx
+        return Agent(
+            client_factory(role),
+            name=name,
+            instructions=instructions(name, ctx.data.missing_tools()),
+            tools=data_tools(ctx, name, set(role.data)) + state_tools(ctx, name, set(role.state)),
+            middleware=[guard, UsageTracker(ctx, name)],
+            default_options=dict(default_options or {}),
+        )
 
     def _connect(self, name: str, role: Role, agent: Agent) -> None:
         """Make the agent reachable. In process there is nothing to do."""

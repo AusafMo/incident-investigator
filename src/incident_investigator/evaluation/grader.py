@@ -29,6 +29,8 @@ from pydantic import BaseModel
 GROUND_TRUTH = Path("data/ground_truth")
 _EV = re.compile(r"ev:[a-z]+-[0-9a-f]{8}")
 MANIFEST = GROUND_TRUTH / "MANIFEST.sha256"
+# Every round's frozen manifest; an answer file listed in any of them must still match.
+MANIFESTS = (MANIFEST, GROUND_TRUTH / "MANIFEST-R4.sha256")
 CALIBRATED = {"MATCH": 1.0, "PASS": 1.0, "UNDECIDED_RIGHT": 0.5, "PARTIAL": 0.5, "SERVICE_ONLY": 0.25,
               "UNDECIDED_WRONG": 0.0, "CRASH": 0.0, "MISMATCH": -0.5, "FAIL": -0.5}
 
@@ -63,17 +65,21 @@ class Grade(BaseModel):
 
 
 def manifest_sha() -> str | None:
-    """The hash of the frozen answer-sheet manifest, recorded with every evaluation run."""
-    return hashlib.sha256(MANIFEST.read_bytes()).hexdigest() if MANIFEST.exists() else None
+    """The hash of the frozen answer-sheet manifests, recorded with every evaluation run: the round-3 manifest's hash
+    alone while it is the only one, otherwise each existing manifest's hash joined with '+'."""
+    present = [m for m in MANIFESTS if m.exists()]
+    return "+".join(hashlib.sha256(m.read_bytes()).hexdigest() for m in present) or None
 
 
 def check_frozen(path: Path) -> None:
-    """Refuse an answer file whose hash differs from the one frozen in MANIFEST.sha256 (if it is listed)."""
-    if MANIFEST.exists():
-        hashes = dict(reversed(line.split(None, 1)) for line in MANIFEST.read_text().splitlines() if line.strip())
+    """Refuse an answer file whose hash differs from the one frozen in any manifest that lists it."""
+    for manifest in MANIFESTS:
+        if not manifest.exists():
+            continue
+        hashes = dict(reversed(line.split(None, 1)) for line in manifest.read_text().splitlines() if line.strip())
         listed = hashes.get(path.name)
         if listed is not None and listed != hashlib.sha256(path.read_bytes()).hexdigest():
-            raise RuntimeError(f"answer file {path.name} changed after it was frozen (MANIFEST.sha256)")
+            raise RuntimeError(f"answer file {path.name} changed after it was frozen ({manifest.name})")
 
 
 def load_truth(scenario: str) -> dict[str, Any]:

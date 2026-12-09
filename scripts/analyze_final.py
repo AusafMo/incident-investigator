@@ -33,10 +33,15 @@ from pathlib import Path
 
 DELTA, ALPHA, RESAMPLES, SEED = 0.15, 0.05, 10_000, 20261120
 A, V, H, M, F, C = "single-agent", "single-verified", "hybrid", "multi-agent", "fork", "fork-checkpoint"
+T = "team-fork"
 # Contrasts per round. Round 1 (docs/EVAL_PROTOCOL.md) is the default and unchanged; round 3
 # (docs/EVAL_PROTOCOL_R3.md) adds the fork arm and compares the experiments with the shipped default.
 CONTRASTS = {1: ([(V, A), (H, A), (M, A)], [(H, V), (M, H)]),
-             3: ([(V, A), (H, A), (M, A), (F, A), (C, A)], [(H, V), (M, V), (F, V), (C, V), (F, C)])}
+             3: ([(V, A), (H, A), (M, A), (F, A), (C, A)], [(H, V), (M, V), (F, V), (C, V), (F, C)]),
+             # Round 4 (docs/EVAL_PROTOCOL_R4.md): the forked team against the multi-agent team and the default.
+             4: ([(T, M), (T, V)], [(M, V), (T, A), (V, A), (M, A)])}
+# The arm a round's default-change rule considers, and the protocol that states the rule.
+CANDIDATE = {3: (C, "EVAL_PROTOCOL_R3 §1"), 4: (T, "EVAL_PROTOCOL_R4 §1")}
 PRIMARY, SECONDARY = CONTRASTS[1]
 METRICS = [("score_strict", "Strict accuracy (primary)"), ("score_calibrated", "Calibrated score"),
            ("score", "Lenient score (legacy)")]
@@ -189,29 +194,37 @@ def floors(rows: list[dict]) -> tuple[dict, list[str]]:
     return result, lines + [""]
 
 
-def default_rule(fresh: dict, itb: dict) -> tuple[bool, list[str]]:
-    """EVAL_PROTOCOL_R3 §1: fork-checkpoint replaces single-verified only if every condition holds. A missing input
-    keeps the default."""
+def default_rule(fresh: dict, itb: dict, round_: int = 3) -> tuple[bool, list[str]]:
+    """The round's candidate replaces single-verified only if every condition holds (EVAL_PROTOCOL_R3 §1, R4 §1). A
+    missing input keeps the default."""
     try:
-        return _default_rule(fresh, itb)
+        return _default_rule(fresh, itb, round_)
     except (KeyError, TypeError, IndexError) as exc:
-        return False, ["# Default-change rule (EVAL_PROTOCOL_R3 §1)", "", f"- FAIL: input missing ({exc!r})", "",
+        return False, [f"# Default-change rule ({CANDIDATE[round_][1]})", "", f"- FAIL: input missing ({exc!r})", "",
                        "**Decision: keep single-verified.**"]
 
 
-def _default_rule(fresh: dict, itb: dict) -> tuple[bool, list[str]]:
-    cv = fresh["metrics"]["score_strict"][f"{C} - {V}"]
-    conclusive = fresh["subsets"][f"conclusive truths: {C} - {V}"]["estimate"]
-    itb_new = itb["subsets"][f"new ITBench scenarios: {C} - {V}"]["estimate"]
-    tokens = fresh["cost_vs_default"][C]["tokens"][0]
-    checks = [(f"C − V strict = {cv['estimate']:+.3f} ≥ +0.05", cv["estimate"] >= 0.05),
-              (f"its 95% CI lower bound {cv['ci95'][0]:+.3f} > 0", cv["ci95"][0] > 0),
-              (f"C − V on conclusive truths = {conclusive:+.3f} ≥ −0.05", conclusive >= -0.05),
-              (f"C − V on new ITBench scenarios = {itb_new:+.3f} ≥ −0.05", itb_new >= -0.05),
-              (f"C / V tokens = {tokens:.2f} ≤ 1.15", tokens <= 1.15)]
-    ok = all(passed for _, passed in checks)
-    lines = ["# Default-change rule (EVAL_PROTOCOL_R3 §1)", ""] + [f"- {'pass' if p else 'FAIL'}: {t}" for t, p in checks]
-    lines += ["", f"**Decision: {'change the default to fork-checkpoint' if ok else 'keep single-verified'}.**"]
+def _default_rule(fresh: dict, itb: dict, round_: int = 3) -> tuple[bool, list[str]]:
+    arm, source = CANDIDATE[round_]
+    x = {C: "C", T: "T"}[arm]
+    cv = fresh["metrics"]["score_strict"][f"{arm} - {V}"]
+    conclusive = fresh["subsets"][f"conclusive truths: {arm} - {V}"]["estimate"]
+    itb_new = itb["subsets"][f"new ITBench scenarios: {arm} - {V}"]["estimate"]
+    tokens = fresh["cost_vs_default"][arm]["tokens"][0]
+    accuracy = [(f"{x} − V strict = {cv['estimate']:+.3f} ≥ +0.05", cv["estimate"] >= 0.05),
+                (f"its 95% CI lower bound {cv['ci95'][0]:+.3f} > 0", cv["ci95"][0] > 0),
+                (f"{x} − V on conclusive truths = {conclusive:+.3f} ≥ −0.05", conclusive >= -0.05),
+                (f"{x} − V on new ITBench scenarios = {itb_new:+.3f} ≥ −0.05", itb_new >= -0.05)]
+    cost = (f"{x} / V tokens = {tokens:.2f} ≤ 1.15", tokens <= 1.15)
+    ok = all(passed for _, passed in accuracy + [cost])
+    lines = [f"# Default-change rule ({source})", ""] + [f"- {'pass' if p else 'FAIL'}: {t}" for t, p in accuracy + [cost]]
+    if ok:
+        decision = f"change the default to {arm}"
+    elif round_ >= 4 and all(passed for _, passed in accuracy):
+        decision = f"keep single-verified; offer {arm} as an opt-in for accuracy at its cost"
+    else:
+        decision = "keep single-verified"
+    lines += ["", f"**Decision: {decision}.**"]
     return ok, lines
 
 
@@ -263,10 +276,11 @@ def analyse(batches: list[Path], round_: int = 1) -> tuple[dict, str]:
             result.setdefault("cost", {})[arm] = {"tokens": tok}
     if round_ >= 3:
         lines.append("")
-        if C in arms and V in arms and (tok := cost_ratio(rows, C, lambda r: r["input_tokens"] + r["output_tokens"],
-                                                         rng, ref=V)):
-            result["cost_vs_default"] = {C: {"tokens": tok}}
-            lines += [f"Tokens (input + output, crashes excluded), {C} / {V}: {tok[0]:.2f} [{tok[1]:.2f}, {tok[2]:.2f}].", ""]
+        cand = CANDIDATE.get(round_, (C, ""))[0]
+        if cand in arms and V in arms and (tok := cost_ratio(rows, cand, lambda r: r["input_tokens"] + r["output_tokens"],
+                                                            rng, ref=V)):
+            result["cost_vs_default"] = {cand: {"tokens": tok}}
+            lines += [f"Tokens (input + output, crashes excluded), {cand} / {V}: {tok[0]:.2f} [{tok[1]:.2f}, {tok[2]:.2f}].", ""]
         result["subsets"], more = split_contrasts(rows, primary + secondary, rng)
         lines += more
         result["floors"], more = floors(rows)
@@ -283,7 +297,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.default_rule:
         fresh, itb = (json.loads(p.read_text()) for p in args.default_rule)
-        _, lines = default_rule(fresh, itb)
+        _, lines = default_rule(fresh, itb, args.round if args.round >= 3 else 3)
         text = "\n".join(lines) + "\n"
         (args.out or args.default_rule[0].with_name("default-rule.md")).write_text(text)
         print(text)

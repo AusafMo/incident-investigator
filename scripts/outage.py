@@ -25,6 +25,10 @@ PROVIDER = re.compile(r"\b(APIError|APIConnectionError|APITimeoutError|APIStatus
                       r"ServiceResponseException|ServiceInvalidResponseError|ChatClientException)\b|"
                       r"Error code: (?:429|5\d\d)\b")
 VOID_SHARE = 0.05
+# A request longer than the model's context window is the arm's own failure (round 4: the forked team's shared
+# history), not the provider's, so it never voids a batch.
+CONTEXT = re.compile(r"context.length|context_length|maximum context|too many tokens|input is too long|"
+                     r"prompt is too long", re.I)
 
 
 def hit(run_dir: Path, row: dict) -> str | None:
@@ -43,6 +47,8 @@ def hit(run_dir: Path, row: dict) -> str | None:
         texts += [f.get("error", "") for f in json.loads(state.read_text()).get("failures", [])
                   if f.get("what") not in DATA_TOOLS]  # a source's own failure is not the provider's
     for text in texts:
+        if CONTEXT.search(text or ""):
+            continue
         if m := PROVIDER.search(text or ""):
             return m.group(0)
     return None
