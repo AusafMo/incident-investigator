@@ -48,6 +48,19 @@ What's inside:
 - **A pre-registered evaluation** on 30 held-out incidents, designed and reviewed by a second AI model (see [About the review](docs/EVAL_RESULTS.md))
   ([EVAL_RESULTS.md](docs/EVAL_RESULTS.md)).
 
+## Install as a package
+
+```bash
+pip install incident-investigator            # core: one investigator + critic, connectors, console, SDK
+export LLM_API_KEY=... LLM_MODEL=...         # any OpenAI-compatible endpoint (LLM_BASE_URL); LLM_MODEL has no default
+investigator investigate dev-01              # a bundled demo world (dev-01..03): no infrastructure needed
+investigator investigate --live --alert alert.json   # your own sources, configured in .env (docs/CONNECTORS.md)
+```
+
+Extras: `[server]` (tracing, the live Kubernetes credential check), `[experiments]` (multi-agent team, team-fork,
+hybrid, fork). The recorded demo runs, the scored scenarios and `investigator eval` need a clone of this repository
+or the Docker image; the package carries only the demo worlds. Python API: [docs/SDK.md](docs/SDK.md).
+
 ## Self-hosting
 
 `docker compose up -d` runs the console from the included `Dockerfile` and `compose.yaml`. Docker setup, optional
@@ -59,10 +72,10 @@ access control (required before exposing it beyond localhost) and every setting:
 ```bash
 uv run investigator investigate dev-01             # one investigation; report under runs/<id>/
 uv run investigator investigate dev-01 --system single-agent
-uv run investigator investigate dev-01 --system hybrid  # one investigator + workers + verifier
+uv run investigator investigate dev-01 --system hybrid  # experiment ([experiments] extra; in the dev install)
 uv run investigator investigate --live --alert alert.json  # an alert against the live sources in .env
 uv run investigator console                        # opens the console at http://127.0.0.1:8765
-uv run investigator eval --batch mine --repeats 1  # scored scenarios, both systems, graded
+uv run investigator eval --batch mine --repeats 1  # scored scenarios, single-verified and single-agent, graded
 
 # from Python: docs/SDK.md (pip install incident-investigator; [server] and [experiments] are extras)
 

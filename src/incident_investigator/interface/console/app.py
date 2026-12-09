@@ -143,7 +143,11 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
         """Whether live investigations can run (an LLM key is set), or the site is replay-only."""
         live = settings.live_ready
         return {"live": live, "model": settings.llm_model, "thinking": settings.llm_thinking,
-                "reason": None if live else "LLM_API_KEY or LLM_MODEL is not set, so the site can replay recorded runs but not start new ones."}
+                "reason": None if live else (
+                    "LLM_API_KEY or LLM_MODEL is not set, so the site can replay recorded runs but not start new ones."
+                    if DEMO_RUNS.exists() else
+                    "LLM_API_KEY or LLM_MODEL is not set, so no investigation can start. The recorded demo runs and "
+                    "results ship with the repository and the Docker image, not the pip package.")}
 
     @app.get("/api/scenarios")
     async def scenarios() -> list[dict]:

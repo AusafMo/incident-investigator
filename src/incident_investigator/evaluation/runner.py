@@ -62,6 +62,9 @@ def unsealed(settings: Settings, caps: BudgetCaps | None = None) -> list[str]:
 
 
 def scored_scenarios() -> list[str]:
+    if not SCENARIOS.is_dir():
+        raise SystemExit("eval runs the scored scenarios in the repository's data/scenarios: run it from a clone of "
+                         "the repository (a pip install has only the demo worlds dev-01..03).")
     return sorted(p.name for p in SCENARIOS.iterdir() if p.name.startswith("sc-"))
 
 
