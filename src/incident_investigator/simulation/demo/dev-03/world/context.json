@@ -1,0 +1,27 @@
+{
+  "services": [
+    {
+      "name": "search-api",
+      "owner": "search",
+      "tier": 2,
+      "repo": "example/search-api",
+      "depends_on": [
+        "search-index"
+      ]
+    },
+    {
+      "name": "search-index",
+      "owner": "search",
+      "tier": 2,
+      "repo": "example/search-index",
+      "depends_on": []
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "search-api": {
+      "latency_p99_ms": 300
+    }
+  },
+  "runbooks": {}
+}

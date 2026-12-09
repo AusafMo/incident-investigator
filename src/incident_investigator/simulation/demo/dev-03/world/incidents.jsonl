@@ -1,0 +1,2 @@
+{"id": "INC-2033", "title": "search-api latency spike", "date": "2026-09-21T03:00:00Z", "services": ["search-api"], "summary": "p99 spiked for 10 minutes.", "root_cause": "A noisy neighbour saturated CPU on the shared node."}
+{"id": "INC-2101", "title": "search-api slow responses", "date": "2026-10-26T03:00:00Z", "services": ["search-api"], "summary": "p99 rose for several minutes.", "root_cause": "Long GC pauses after a heap-size change."}

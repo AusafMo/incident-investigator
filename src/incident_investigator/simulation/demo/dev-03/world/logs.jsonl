@@ -1,0 +1,34 @@
+{"ts": "2026-11-20T03:13:00Z", "service": "search-api", "level": "WARN", "message": "GC pause 1.4s (G1 Evacuation Pause)", "labels": {}}
+{"ts": "2026-11-20T03:17:00Z", "service": "search-api", "level": "WARN", "message": "GC pause 1.4s (G1 Evacuation Pause)", "labels": {}}
+{"ts": "2026-11-20T03:10:00Z", "service": "search-index", "level": "INFO", "message": "index refresh started", "labels": {}}
+{"ts": "2026-11-20T03:24:00Z", "service": "search-index", "level": "INFO", "message": "index refresh finished", "labels": {}}
+{"ts": "2026-11-20T03:00:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:01:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:02:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:03:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:04:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:05:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:06:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:07:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:08:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:09:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:10:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:11:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:12:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:13:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:14:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:15:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:16:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:17:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:18:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:19:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:20:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:21:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:22:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:23:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:24:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:25:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:26:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:27:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:28:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}
+{"ts": "2026-11-20T03:29:00Z", "service": "search-api", "level": "INFO", "message": "query ok", "labels": {}}

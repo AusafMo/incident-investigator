@@ -1,0 +1,16 @@
+[
+  {
+    "source": "traces",
+    "kind": "timeout",
+    "times": 1,
+    "coverage": 0.6,
+    "match": {}
+  },
+  {
+    "source": "traces",
+    "kind": "partial",
+    "times": null,
+    "coverage": 0.6,
+    "match": {}
+  }
+]

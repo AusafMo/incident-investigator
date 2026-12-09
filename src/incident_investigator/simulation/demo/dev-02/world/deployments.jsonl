@@ -1,0 +1,2 @@
+{"id": 320, "service": "pricing-svc", "ref": "v3.2.0", "sha": "738edc90dd57", "created_at": "2026-11-18T14:40:00Z", "creator": "ci-bot", "description": "price display rework", "statuses": [{"state": "in_progress", "at": "2026-11-18T14:41:00Z"}, {"state": "success", "at": "2026-11-18T14:50:00Z"}]}
+{"id": 314, "service": "pricing-svc", "ref": "v3.1.4", "sha": "2fad3f288708", "created_at": "2026-11-13T19:40:00Z", "creator": "ci-bot", "description": "", "statuses": [{"state": "in_progress", "at": "2026-11-13T19:41:00Z"}, {"state": "success", "at": "2026-11-13T19:50:00Z"}]}

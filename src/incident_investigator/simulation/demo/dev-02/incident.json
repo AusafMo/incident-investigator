@@ -1,0 +1,16 @@
+{
+  "id": "INC-4433",
+  "title": "Revenue dashboard 18% below forecast",
+  "description": "Finance reports yesterday's revenue on the dashboard is 18% below forecast. No alerts fired.",
+  "severity": "SEV3",
+  "impact_started_at": "2026-11-19T02:00:00Z",
+  "declared_at": "2026-11-19T09:00:00Z",
+  "affected_services": [
+    "revenue-dashboard"
+  ],
+  "reports": [
+    "Finance: the revenue dashboard shows yesterday 18% below forecast and below last week's same day."
+  ],
+  "error_signature": null,
+  "alerts": []
+}

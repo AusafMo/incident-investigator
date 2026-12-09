@@ -1,0 +1,62 @@
+{
+  "services": [
+    {
+      "name": "web-checkout",
+      "owner": "web",
+      "tier": 1,
+      "repo": "example/web-checkout",
+      "depends_on": [
+        "payments-api"
+      ]
+    },
+    {
+      "name": "payments-api",
+      "owner": "payments",
+      "tier": 1,
+      "repo": "example/payments-api",
+      "depends_on": [
+        "payments-db",
+        "psp-gateway"
+      ]
+    },
+    {
+      "name": "payments-db",
+      "owner": "data",
+      "tier": 1,
+      "repo": "example/payments-db",
+      "depends_on": []
+    },
+    {
+      "name": "psp-gateway",
+      "owner": "payments",
+      "tier": 1,
+      "repo": "example/psp-gateway",
+      "depends_on": []
+    }
+  ],
+  "slos": {
+    "payments-api": "99.9% of charges succeed"
+  },
+  "baselines": {
+    "web-checkout": {
+      "http_error_rate_pct": 0.3,
+      "latency_p99_ms": 450
+    },
+    "payments-api": {
+      "db_pool_in_use": 4.5,
+      "db_pool_max": 50,
+      "http_error_rate_pct": 0.2,
+      "latency_p99_ms": 380
+    },
+    "payments-db": {
+      "query_latency_p99_ms": 7,
+      "active_connections": 5
+    },
+    "psp-gateway": {
+      "latency_p99_ms": 450
+    }
+  },
+  "runbooks": {
+    "payments-api": "Check pool saturation first, then PSP latency, then DB."
+  }
+}

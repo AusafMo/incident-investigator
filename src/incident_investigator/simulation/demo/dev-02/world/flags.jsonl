@@ -1,0 +1,1 @@
+{"flag": "eu_rounding_v2", "service": "pricing-svc", "at": "2026-11-17T08:40:00Z", "action": "rollout", "rollout_percent": 30, "note": "new EU rounding rules"}

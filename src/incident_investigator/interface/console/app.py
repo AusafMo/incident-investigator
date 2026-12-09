@@ -22,14 +22,24 @@ from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 from incident_investigator.infrastructure.run_store import list_runs, read_events
 from incident_investigator.interface.console import alertmanager, auth
+from incident_investigator.simulation import scenarios
 
-SCENARIOS = Path("data/scenarios")
 ITBENCH = Path("data/itbench")
 # Recorded runs shipped with the repo, so the site can replay real investigations with no API key.
 DEMO_RUNS = Path("data/demo-runs")
 STATIC = files("incident_investigator.interface.console") / "static"
 # Demo sets. The held-out evaluation worlds (hx-*) are never offered: no one should see them before the final run.
-SETS = (("Synthetic", SCENARIOS, ("sc-", "dev-")), ("ITBench-Lite (real telemetry)", ITBENCH, ("itb-",)))
+SETS = (("Synthetic", None, ("sc-", "dev-")), ("ITBench-Lite (real telemetry)", ITBENCH, ("itb-",)))
+
+
+def _listed(root: Path | None, prefixes: tuple[str, ...]) -> list[Path]:
+    """A set's scenario directories. The synthetic set (root None) comes from the repository's data/scenarios and
+    the demo worlds shipped in the package."""
+    if root is None:
+        return scenarios.available(prefixes)
+    if not root.exists():
+        return []
+    return sorted(p for p in root.iterdir() if p.name.startswith(prefixes) and (p / "incident.json").exists())
 
 
 class StartRun(BaseModel):
@@ -107,8 +117,9 @@ def summarise_results(batch: Path, itbench_batch: Path) -> dict:
 
 def scenario_dir(name: str) -> Path | None:
     for _, root, prefixes in SETS:
-        if name.startswith(prefixes) and (root / name / "incident.json").exists():
-            return root / name
+        for d in _listed(root, prefixes):
+            if d.name == name:
+                return d
     return None
 
 
@@ -138,9 +149,7 @@ def build_app(settings: Settings | None = None, *, follow_timeout: float = 600.0
     async def scenarios() -> list[dict]:
         out = []
         for label, root, prefixes in SETS:
-            if not root.exists():
-                continue
-            for d in sorted(p for p in root.iterdir() if p.name.startswith(prefixes) and (p / "incident.json").exists()):
+            for d in _listed(root, prefixes):
                 inc = json.loads((d / "incident.json").read_text())
                 out.append({"name": d.name, "set": label, "incident_id": inc["id"], "title": inc["title"],
                             "severity": inc["severity"], "description": inc.get("description", ""),

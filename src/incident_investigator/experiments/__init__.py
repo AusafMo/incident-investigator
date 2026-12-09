@@ -18,6 +18,6 @@ try:
     import agent_framework_a2a  # noqa: F401
 except ModuleNotFoundError as exc:
     raise ExperimentsNotInstalled(
-        "The multi-agent, hybrid and fork systems are experiments and need the experiments extra: "
+        "The multi-agent, team-fork, hybrid and fork systems are experiments and need the experiments extra: "
         "pip install 'incident-investigator[experiments]' (or uv sync --extra experiments).",
         name="agent_framework_a2a") from exc

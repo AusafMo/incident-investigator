@@ -2,6 +2,17 @@
 name = "incident-investigator"
 version = "0.1.0"
 description = "Self-hostable AI incident investigator: one investigator plus an independent verifier, over your observability and change sources"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["incident-response", "sre", "root-cause-analysis", "observability", "ai-agents", "on-call"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: System Administrators",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Monitoring",
+]
 requires-python = ">=3.13"
 dependencies = [
     "agent-framework-core==1.26.0",
@@ -19,7 +30,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# The experimental systems (multi-agent team over A2A, hybrid, fork): incident_investigator.experiments.
+# The experimental systems (multi-agent team over A2A, team-fork, hybrid, fork): incident_investigator.experiments.
 experiments = ["agent-framework-a2a==1.0.0b261112"]
 # Agent traces (MAF's OpenTelemetry instrumentation) written to runs/traces.jsonl by the CLI and console.
 otel = ["opentelemetry-sdk==1.45.2"]

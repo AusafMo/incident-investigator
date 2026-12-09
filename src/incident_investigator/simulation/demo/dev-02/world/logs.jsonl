@@ -1,0 +1,11 @@
+{"ts": "2026-11-18T02:02:00Z", "service": "analytics-etl", "level": "INFO", "message": "nightly run started", "labels": {}}
+{"ts": "2026-11-19T02:02:00Z", "service": "analytics-etl", "level": "INFO", "message": "nightly run started", "labels": {}}
+{"ts": "2026-11-18T02:16:00Z", "service": "analytics-etl", "level": "INFO", "message": "nightly run finished on schedule", "labels": {}}
+{"ts": "2026-11-19T02:16:00Z", "service": "analytics-etl", "level": "INFO", "message": "nightly run finished on schedule", "labels": {}}
+{"ts": "2026-11-19T02:15:00Z", "service": "analytics-etl", "level": "WARN", "message": "batch=orders skipped 41207 rows: ArrowInvalid: Could not convert '12.50' with type str: tried to convert to double", "labels": {}}
+{"ts": "2026-11-18T16:20:00Z", "service": "pricing-svc", "level": "INFO", "message": "serving prices", "labels": {}}
+{"ts": "2026-11-18T23:00:00Z", "service": "pricing-svc", "level": "INFO", "message": "serving prices", "labels": {}}
+{"ts": "2026-11-19T04:00:00Z", "service": "pricing-svc", "level": "INFO", "message": "serving prices", "labels": {}}
+{"ts": "2026-11-19T07:00:00Z", "service": "orders-api", "level": "INFO", "message": "order created", "labels": {}}
+{"ts": "2026-11-19T08:00:00Z", "service": "orders-api", "level": "INFO", "message": "order created", "labels": {}}
+{"ts": "2026-11-19T08:30:00Z", "service": "orders-api", "level": "INFO", "message": "order created", "labels": {}}

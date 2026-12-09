@@ -1,0 +1,1 @@
+{"id": "INC-1980", "title": "Revenue dip on dashboard", "date": "2026-05-03T09:00:00Z", "services": ["analytics-etl", "revenue-dashboard"], "summary": "Dashboard showed low revenue for a morning.", "root_cause": "The nightly ETL ran late after a warehouse outage."}

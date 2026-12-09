@@ -1,0 +1,22 @@
+{
+  "id": "INC-4440",
+  "title": "search-api latency spike (self-resolved)",
+  "description": "search-api p99 latency rose above 2s for about nine minutes overnight, then recovered.",
+  "severity": "SEV3",
+  "impact_started_at": "2026-11-20T03:12:00Z",
+  "declared_at": "2026-11-20T03:30:00Z",
+  "affected_services": [
+    "search-api"
+  ],
+  "reports": [],
+  "error_signature": null,
+  "alerts": [
+    {
+      "name": "search_latency_p99_high",
+      "service": "search-api",
+      "summary": "p99 > 2s",
+      "fired_at": "2026-11-20T03:12:00Z",
+      "resolved_at": "2026-11-20T03:21:00Z"
+    }
+  ]
+}

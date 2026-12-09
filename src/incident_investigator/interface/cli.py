@@ -11,19 +11,18 @@ from incident_investigator.application.systems import SYSTEMS, runner_for
 from incident_investigator.config import Settings
 from incident_investigator.domain.budget import BudgetCaps
 
-SCENARIOS = Path("data/scenarios")
 HOST_HELP = ("Bind address (default 127.0.0.1). Use 0.0.0.0 in a container or to listen on every interface; "
              "set CONSOLE_AUTH_TOKEN or CONSOLE_AUTH_USERNAME/PASSWORD first, as the console has no auth otherwise.")
 
 
 def scenario_path(name: str) -> Path:
-    path = Path(name)
-    if path.exists():
-        return path
-    candidate = SCENARIOS / name
-    if candidate.exists():
-        return candidate
-    raise SystemExit(f"Scenario not found: {name}. Available: {', '.join(sorted(p.name for p in SCENARIOS.iterdir()))}")
+    from incident_investigator.simulation import scenarios
+
+    if found := scenarios.find(name):
+        return found
+    names = ", ".join(p.name for p in scenarios.available()) or "none"
+    raise SystemExit(f"Scenario not found: {name}. Available here: {names}. For your own systems, use --live --alert "
+                     f"(docs/CONNECTORS.md).")
 
 
 def _cap_args(p: argparse.ArgumentParser) -> None:
@@ -37,13 +36,16 @@ def _cap_args(p: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="investigator", description="Multi-agent incident investigation.")
+    parser = argparse.ArgumentParser(prog="investigator", description=(
+        "Self-hostable AI incident investigator: one investigator plus an independent verifier, over your "
+        "observability and change sources. Try it on a bundled demo world: investigator investigate dev-01"))
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command")
 
     inv = sub.add_parser("investigate", help="Investigate one scenario (or, with --live, one alert) and write a "
                                              "report under runs/.")
-    inv.add_argument("scenario", nargs="?", help="Scenario name under data/scenarios, or a path")
+    inv.add_argument("scenario", nargs="?", help="Demo world (dev-01, dev-02, dev-03), a name under data/scenarios, "
+                                                 "or a path")
     inv.add_argument("--live", action="store_true",
                      help="Investigate --alert against the live sources configured in .env (docs/CONNECTORS.md)")
     inv.add_argument("--alert", help="With --live: an incident JSON file, or an Alertmanager webhook payload")
@@ -52,10 +54,10 @@ def build_parser() -> argparse.ArgumentParser:
     inv.add_argument("--rounds", type=int, default=3, help="Round cap (multi-agent)")
     inv.add_argument("--tool-calls", type=int, default=40, help="Tool-call cap")
 
-    ev = sub.add_parser("eval", help="Run the scored scenarios on both systems and grade them.")
+    ev = sub.add_parser("eval", help="Run scored scenarios (repository data) on one or more systems and grade them.")
     ev.add_argument("--batch", required=True, help="Batch name; results go to docs/eval/<batch>/")
     ev.add_argument("--scenarios", help="Comma-separated scenario names (default: all sc-*)")
-    ev.add_argument("--systems", default="multi-agent,single-agent", help=f"Comma-separated: {', '.join(SYSTEMS)}")
+    ev.add_argument("--systems", default="single-verified,single-agent", help=f"Comma-separated: {', '.join(SYSTEMS)}")
     ev.add_argument("--repeats", type=int, default=1)
     ev.add_argument("--concurrency", type=int, default=4)
     ev.add_argument("--shuffle-seed", help="Shuffle the jobs inside each repeat with this seed (default: fixed order)")
@@ -71,13 +73,18 @@ def build_parser() -> argparse.ArgumentParser:
     itb.add_argument("scenarios", nargs="*", type=int, help="ITBench SRE scenario numbers (import, run)")
     itb.add_argument("--wanted", type=int, default=12, help="select: how many scenarios to keep")
     itb.add_argument("--batch", default="itbench", help="run: results go to docs/itbench/<batch>/")
-    itb.add_argument("--systems", default="multi-agent", help=f"Comma-separated: {', '.join(SYSTEMS)}")
+    itb.add_argument("--systems", default="single-verified", help=f"Comma-separated: {', '.join(SYSTEMS)}")
     itb.add_argument("--repeats", type=int, default=1)
     itb.add_argument("--concurrency", type=int, default=2)
     itb.add_argument("--shuffle-seed", help="Shuffle the jobs inside each repeat with this seed (default: fixed order)")
     itb.add_argument("--first-repeat", type=int, default=1, help="Number of the first repeat (to run one repeat per batch)")
     itb.add_argument("--sealed", action="store_true", help="As for eval")
     _cap_args(itb)
+
+    enq = sub.add_parser("enqueue", help="Queue scenario investigations for worker processes.")
+    enq.add_argument("scenarios", nargs="+", help="Scenario names or paths")
+    enq.add_argument("--system", choices=list(SYSTEMS), default="single-verified")
+    enq.add_argument("--queue", default="runs/queue")
 
     wk = sub.add_parser("worker", help="Process queued investigations; run several for multiple replicas.")
     wk.add_argument("--id", default=None, help="Worker id (default: host-pid)")

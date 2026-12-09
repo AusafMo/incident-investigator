@@ -1,0 +1,1 @@
+{"id": "INC-3870", "title": "Payments pool exhaustion", "date": "2026-07-21T09:50:00Z", "services": ["payments-api", "payments-db"], "summary": "Charges timed out as the pool saturated during a sale.", "root_cause": "Slow refund reports held DB connections for seconds each."}

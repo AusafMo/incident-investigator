@@ -155,8 +155,11 @@ class Investigator:
         return (await self.run(incident, **kwargs)).report
 
     async def run_scenario(self, scenario: str | Path, **kwargs: Any) -> RunResult:
-        """Investigate a simulated scenario world (data/scenarios/<name>): no infrastructure needed."""
-        return await investigate(Path(scenario), self.settings, system=self.system,
+        """Investigate a simulated scenario world: a bundled demo world (dev-01..03), a name under data/scenarios, or
+        a path. No infrastructure needed."""
+        from incident_investigator.simulation import scenarios
+
+        return await investigate(scenarios.find(str(scenario)) or Path(scenario), self.settings, system=self.system,
                                  client_factory=self.client_factory, caps=self.caps, **kwargs)
 
     async def investigate_scenario(self, scenario: str | Path, **kwargs: Any) -> Report:

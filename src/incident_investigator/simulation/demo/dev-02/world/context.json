@@ -1,0 +1,82 @@
+{
+  "services": [
+    {
+      "name": "orders-api",
+      "owner": "commerce",
+      "tier": 1,
+      "repo": "example/orders-api",
+      "depends_on": [
+        "pricing-svc",
+        "events-bus"
+      ]
+    },
+    {
+      "name": "pricing-svc",
+      "owner": "commerce",
+      "tier": 1,
+      "repo": "example/pricing-svc",
+      "depends_on": []
+    },
+    {
+      "name": "payments-api",
+      "owner": "payments",
+      "tier": 1,
+      "repo": "example/payments-api",
+      "depends_on": []
+    },
+    {
+      "name": "events-bus",
+      "owner": "platform",
+      "tier": 1,
+      "repo": "example/events-bus",
+      "depends_on": []
+    },
+    {
+      "name": "analytics-etl",
+      "owner": "data",
+      "tier": 2,
+      "repo": "example/analytics-etl",
+      "depends_on": [
+        "events-bus",
+        "warehouse"
+      ]
+    },
+    {
+      "name": "warehouse",
+      "owner": "data",
+      "tier": 2,
+      "repo": "example/warehouse",
+      "depends_on": []
+    },
+    {
+      "name": "revenue-dashboard",
+      "owner": "finance",
+      "tier": 3,
+      "repo": "example/revenue-dashboard",
+      "depends_on": [
+        "warehouse"
+      ]
+    }
+  ],
+  "slos": {},
+  "baselines": {
+    "orders-api": {
+      "orders_per_hour": 1200,
+      "http_error_rate_pct": 0.2
+    },
+    "pricing-svc": {
+      "http_error_rate_pct": 0.1,
+      "latency_p99_ms": 60
+    },
+    "payments-api": {
+      "captured_amount_per_hour": 61000
+    },
+    "analytics-etl": {
+      "rows_loaded_per_run": 234000,
+      "rows_skipped_ratio": 0.0
+    }
+  },
+  "runbooks": {
+    "analytics-etl": "Nightly at 02:00 UTC; loads order events into the warehouse."
+  }
+}
