@@ -224,6 +224,16 @@ recall identical for all 6. H, M and F are not claimed to replay (row 16).
   descriptively, with C's result on the same scenario and repeat beside each group. It reads events only and changes
   no run or score; on the preliminary batch it reproduces the recorded 18/20.
 
+- **A3. Stopped by the user during ITBench repeat 3 (written before the pooled ITBench results were computed).**
+  The run was stopped by the user at 77 of 96 runs of `r3-itb-3`, after `r3-fresh-1..3` (complete, 1080 runs, 0
+  provider hits), `r3-itb-1` and `r3-itb-2` (complete, 0 provider hits). `r3-hx-1` was not run. Following §3 ("stopping
+  after a complete repeat leaves a balanced design"), ITBench is analysed on repeats 1 and 2 only; the 77 runs of
+  repeat 3 are kept in the run directory but used nowhere. The fresh-set analysis and every fresh-set decision are
+  unaffected. Default-rule condition 3 is computed on the two ITBench repeats. The hx regression comparison is not
+  available for round 3. Analysis lines as run:
+  `analyze_final.py docs/itbench/r3-itb-1 docs/itbench/r3-itb-2 --round 3 --out docs/itbench/r3-itb-analysis.md`;
+  the fresh and default-rule lines unchanged.
+
 ## Freeze record
 
 Beacon: drand quicknet round `34655776` (about 20 minutes after this commit).
