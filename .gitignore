@@ -17,5 +17,9 @@ data/scenarios/hy-*/
 data/ground_truth/hy-*.json
 data/scenarios/hz-*/
 data/ground_truth/hz-*.json
+data/scenarios/hv-*/
+data/ground_truth/hv-*.json
+data/scenarios/hw-*/
+data/ground_truth/hw-*.json
 
 .claude/
