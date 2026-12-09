@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     # One cache directory per run (llm_cache_dir/<run_id>). Repeats of a scenario, and systems that share a first
     # request, otherwise overwrite each other's recordings and only the last one replays. Evaluation batches set it.
     llm_cache_per_run: bool = False
+    # Fix PRs (D-56, docs/FIX_PROTOCOL.md): "dry-run" writes the gate's plan and patch to the run folder and the report;
+    # "off" skips it. Opening draft PRs is not offered until a gate passes the protocol's bar.
+    fix_prs: Literal["off", "dry-run"] = "dry-run"
     # Wall-time limit for one agent invocation (its tool loop, or one delegated task). Separate from the run's wall
     # cap: a system that splits work across agents gets this limit per agent, so the evaluation raises it to the
     # run cap to leave the run cap as the only time limit for every system.

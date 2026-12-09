@@ -169,7 +169,8 @@ async def run(system: str, variant: str, tmp_path: Path) -> dict:
         "outputs": {
             "events": _digest(events),
             "report.json": _digest(_normalise(json.loads((d / "report.json").read_text()))),
-            "report.md": _digest((d / "report.md").read_text()),
+            # The fix-PR dry run (D-56) appends its own section; everything before it must not change.
+            "report.md": _digest((d / "report.md").read_text().split("\n## Proposed fix (dry run)")[0]),
             "state.json": _digest(_normalise(json.loads((d / "state.json").read_text()))),
             "slack.json": _digest(_normalise(json.loads((d / "slack.json").read_text()))),
         },

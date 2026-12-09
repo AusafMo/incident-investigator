@@ -151,13 +151,24 @@ async def investigate(
         await kb.record_run(report, run_id=run_id, system=system, critic_approved=state.critic_approved,
                             services=world.incident.affected_services, title=world.incident.title)
     store_out.write_json("report.json", report.model_dump(mode="json"))
-    store_out.write_text("report.md", to_markdown(report))
+    store_out.write_text("report.md", to_markdown(report) + _fix_section(settings, store_out, report, state,
+                                                                          world.incident.impact_started_at, bus))
     store_out.write_json("state.json", state.snapshot())
     store_out.write_json("slack.json", upstreams.slack.messages)
     store_out.write_json("faults.json", upstreams.injector.log)
     store_out.close()
     bus.close()
     return RunResult(run_id=run_id, run_dir=store_out.dir, report=report, ctx=ctx)
+
+
+def _fix_section(settings: Settings, store_out, report: Report, state, impact_started_at, bus) -> str:
+    """The fix-PR dry run (D-56): plan and patch in the run folder, and a section for report.md."""
+    if settings.fix_prs == "off":
+        return ""
+    from incident_investigator.application.fix.dry_run import plan_and_write
+
+    _, section = plan_and_write(store_out, report, state.ledger.evidence, impact_started_at, bus.events)
+    return section
 
 
 def store_dir_for(settings: Settings, run_id: str):
@@ -227,7 +238,8 @@ async def investigate_live(
         await kb.record_run(report, run_id=run_id, system=system, critic_approved=state.critic_approved,
                             services=incident.affected_services, title=incident.title)
     store_out.write_json("report.json", report.model_dump(mode="json"))
-    store_out.write_text("report.md", to_markdown(report))
+    store_out.write_text("report.md", to_markdown(report) + _fix_section(settings, store_out, report, state,
+                                                                          incident.impact_started_at, bus))
     store_out.write_json("state.json", state.snapshot())
     store_out.close()
     bus.close()

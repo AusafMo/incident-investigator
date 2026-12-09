@@ -36,18 +36,27 @@ class FixPlan:
 
 
 def invert_patch(patch: str) -> str:
-    """The inverse of a unified-diff hunk: removed lines come back, added lines go, hunk headers swap sides."""
-    out = []
+    """The inverse of a unified-diff hunk: removed lines come back, added lines go, hunk headers swap sides. Within a
+    run of changed lines the removals come first, as diff tools write them."""
+    out: list[str] = []
+    minus: list[str] = []
+    plus: list[str] = []
+
+    def flush() -> None:
+        out.extend(minus + plus)
+        minus.clear()
+        plus.clear()
+
     for line in patch.splitlines():
-        if line.startswith("@@"):
-            m = re.match(r"@@ -(\S+) \+(\S+) @@(.*)", line)
-            out.append(f"@@ -{m.group(2)} +{m.group(1)} @@{m.group(3)}" if m else line)
-        elif line.startswith("-"):
-            out.append("+" + line[1:])
+        if line.startswith("-"):
+            plus.append("+" + line[1:])
         elif line.startswith("+"):
-            out.append("-" + line[1:])
+            minus.append("-" + line[1:])
         else:
-            out.append(line)
+            flush()
+            m = re.match(r"@@ -(\S+) \+(\S+) @@(.*)", line) if line.startswith("@@") else None
+            out.append(f"@@ -{m.group(2)} +{m.group(1)} @@{m.group(3)}" if m else line)
+    flush()
     return "\n".join(out)
 
 
@@ -103,10 +112,10 @@ def plan_fix(report: Report, evidence: Mapping[str, Evidence | Mapping[str, Any]
         return FixPlan(3, **plan, why="a schema change is undone by a new forward migration")
     if _commits(culprit) == 1:
         return FixPlan(1, **plan, patch={r["filename"]: invert_patch(r.get("patch", "")) for r in culprit.records},
-                       why=f"revert the single commit of {head}")
+                       why=f"{head} is a single commit")
     config = [r for r in culprit.records if r["filename"].lower().endswith(CONFIG_SUFFIXES)]
     if config:
         return FixPlan(2, **{**plan, "files": [r["filename"] for r in config]},
                        patch={r["filename"]: invert_patch(r.get("patch", "")) for r in config},
-                       why=f"undo the config change in {head}, keep its other commits")
+                       why=f"only the config files of {head}; its other commits stay")
     return FixPlan(3, **plan, why=f"{head} has several commits and no config file to undo")

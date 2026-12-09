@@ -85,7 +85,8 @@ uv run investigator worker &  uv run investigator worker &  wait
 ```
 
 Each run writes `runs/<run_id>/`: `events.jsonl` (everything that happened), `report.json` / `report.md`,
-`state.json` (final shared state), `slack.json` (messages posted) and `faults.json` (injected tool failures).
+`state.json` (final shared state), `slack.json` (messages posted), `faults.json` (injected tool failures) and
+`fix.json` / `fix.patch` (the fix-PR dry run).
 Agent and tool spans (OpenTelemetry GenAI conventions) go to `runs/traces.jsonl`.
 
 ### Configuration (`.env`)
@@ -101,6 +102,7 @@ Agent and tool spans (OpenTelemetry GenAI conventions) go to `runs/traces.jsonl`
 | `FIRECRAWL_API_KEY` | — | Optional: gated web search for unfamiliar errors (2 searches per run) |
 | `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID` | — | Optional: post to real Slack; otherwise a local synthetic Slack |
 | `KB_DIR` | — | Optional: a persistent knowledge base (JSON stub of a document store); runs write results and lessons back. Unset: a read-only copy per run |
+| `FIX_PRS` | `dry-run` | Fix PRs (D-56): after a critic-approved cause in a repository change, write the planned fix and its patch to `runs/<id>/fix.json`, `fix.patch` and the report. Nothing is sent to GitHub; opening draft PRs is not supported yet ([docs/FIX_PROTOCOL.md](docs/FIX_PROTOCOL.md)). `off` skips it |
 
 ## The investigation site
 

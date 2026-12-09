@@ -32,8 +32,9 @@ def deploys(*refs_at):
 
 
 def test_invert_patch_swaps_lines_and_hunk_sides():
-    assert invert_patch(PATCH) == "+HTTP_CLIENT_TIMEOUT_MS=3000\n-HTTP_CLIENT_TIMEOUT_MS=150"
-    assert invert_patch("@@ -4,7 +4,6 @@ db:\n ctx\n-a\n+b") == "@@ -4,6 +4,7 @@ db:\n ctx\n+a\n-b"
+    assert invert_patch(PATCH) == "-HTTP_CLIENT_TIMEOUT_MS=150\n+HTTP_CLIENT_TIMEOUT_MS=3000"
+    assert invert_patch("@@ -4,7 +4,6 @@ db:\n ctx\n-a\n+b\n tail") == "@@ -4,6 +4,7 @@ db:\n ctx\n-b\n+a\n tail"
+    assert invert_patch(invert_patch("@@ -1 +1 @@\n-a\n+b")) == "@@ -1 +1 @@\n-a\n+b"
 
 
 def test_single_commit_release_is_a_revert():
