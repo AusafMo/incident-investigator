@@ -41,3 +41,23 @@ def test_no_critic_means_no_pr():
     store = Store()
     _, section = plan_and_write(store, report(), {"a": diff()}, datetime(2027, 1, 21, 21, tzinfo=UTC), [])
     assert json.loads(store.files["fix.json"])["pr"] is False and "No fix PR" in section and "fix.patch" not in store.files
+
+
+async def test_a_failing_planner_does_not_cost_the_run_its_files(tmp_path, monkeypatch):
+    from incident_investigator.application.fix import dry_run
+    from incident_investigator.application.service import investigate
+    from tests.application.harness import offline_settings
+    from tests.application.test_orchestrator import factory, multi_routes
+    from tests.worlds import write_world
+
+    def boom(*args, **kwargs):
+        raise ValueError("odd evidence")
+
+    monkeypatch.setattr(dry_run, "plan_and_write", boom)
+    settings = offline_settings(tmp_path)
+    result = await investigate(write_world(tmp_path / "w"), settings, system="multi-agent",
+                               client_factory=factory(multi_routes()))
+    d = result.run_dir
+    assert {"report.json", "report.md", "state.json", "slack.json", "faults.json"} <= {p.name for p in d.iterdir()}
+    assert json.loads((d / "fix.json").read_text())["error"] == "ValueError: odd evidence"
+    assert "the fix planner failed" in (d / "report.md").read_text()

@@ -70,3 +70,12 @@ def test_tiers_from_the_diff():
     assert plan.tier == 2 and plan.files == ["config/database.yaml"] and list(plan.patch) == ["config/database.yaml"]
     code = diff(commits=2, files=(("src/a.py", "-x\n+y"),))
     assert plan_fix(report(), {"a": code}, IMPACT, critic_verdict="approve").tier == 3
+
+
+def test_files_that_do_not_invert_go_to_tier_3():
+    added = diff(files=(("src/new.py", "+x"),))
+    added["records"][0]["status"] = "added"
+    assert plan_fix(report(), {"a": added}, IMPACT, critic_verdict="approve").tier == 3
+    nopatch = diff()
+    nopatch["records"][0]["patch"] = ""
+    assert plan_fix(report(), {"a": nopatch}, IMPACT, critic_verdict="approve").tier == 3

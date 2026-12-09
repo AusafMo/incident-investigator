@@ -78,6 +78,15 @@ Two departures from the text above were found on the first run and corrected to 
 - **Fix truth (scorer).** The scorer took a culprit release from any answer sheet that names one, which made 18
   worlds fixable instead of the 14 with a repository category. It now follows the text: only the 14.
 
+## Amendment A2 (code review after the results; no number changed)
+
+- Tiers 1 and 2 now require every culprit file to be `modified` with a patch; an added, removed or renamed file, or
+  a file GitHub sent without a patch (binary or very large), goes to tier 3, since it does not invert into a correct
+  revert. Re-scored: `summary.json` is byte-identical.
+- Tier 2 as coded takes every config file of the release, not only "the cited lines". Tier 2 never occurred here.
+- A patch file applies with `git apply` only when its hunks carry `@@` headers. Real GitHub patches do; some
+  simulated env-file patches do not, so their `fix.patch` is for reading, not applying.
+
 ## Results (`docs/eval/fix-gate-r3/`)
 
 | Arm | PRs | Wrong (protocol) | Wrong share, 95% upper | Recall on the 14 fixable worlds | Tier 1 / 3 |

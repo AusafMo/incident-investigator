@@ -110,6 +110,10 @@ def plan_fix(report: Report, evidence: Mapping[str, Evidence | Mapping[str, Any]
     plan = dict(service=service, base=str(base), head=str(head), evidence_id=culprit.id, files=files)
     if any("migration" in f.lower() for f in files):
         return FixPlan(3, **plan, why="a schema change is undone by a new forward migration")
+    if not all(r.get("status") == "modified" and r.get("patch") for r in culprit.records):
+        # An added, removed or renamed file, or a diff GitHub sent without a patch (binary or too large), does not
+        # invert into a correct revert.
+        return FixPlan(3, **plan, why="the release adds, removes or renames files, or a file's patch is missing")
     if _commits(culprit) == 1:
         return FixPlan(1, **plan, patch={r["filename"]: invert_patch(r.get("patch", "")) for r in culprit.records},
                        why=f"{head} is a single commit")

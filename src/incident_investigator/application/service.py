@@ -167,7 +167,11 @@ def _fix_section(settings: Settings, store_out, report: Report, state, impact_st
         return ""
     from incident_investigator.application.fix.dry_run import plan_and_write
 
-    _, section = plan_and_write(store_out, report, state.ledger.evidence, impact_started_at, bus.events)
+    try:
+        _, section = plan_and_write(store_out, report, state.ledger.evidence, impact_started_at, bus.events)
+    except Exception as exc:  # the dry run must never cost a finished investigation its files
+        store_out.write_json("fix.json", {"mode": "dry-run", "pr": False, "error": f"{type(exc).__name__}: {exc}"})
+        return f"\n## Proposed fix (dry run)\n\nNo fix PR: the fix planner failed ({type(exc).__name__}).\n"
     return section
 
 
