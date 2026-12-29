@@ -15,7 +15,7 @@ proposed fix (dry run): config/database.yaml   pool_size: 10 -> 50
 - **Cited evidence.** A fact is rejected unless it cites a result a tool returned in this run.
 - **Independent critic.** It re-checks the evidence and can challenge or reject the cause.
 - **Computed confidence.** A fixed formula scores the evidence; the model does not pick its own probability.
-- **Says when it can't tell.** Inconclusive is a valid answer, with what is missing.
+- **Can answer "inconclusive" or "no incident".** It does so less often than it should; see Limitations.
 - **Reads, never changes.** It proposes fixes as patches in the report and never applies them.
 
 ## Quick start
@@ -75,6 +75,8 @@ too small to be sure. The multi-agent team cost more and did no better, so it sh
 
 - Alpha. Measured on simulated incidents and ITBench snapshots, not yet on live production incidents.
 - About four in ten real-telemetry incidents are still not diagnosed correctly. Treat a report as a lead, not a verdict.
+- Weak on false alarms: when nothing was broken or the data could not settle it, 11 of 42 generated runs were correct,
+  usually because it named a cause anyway. With a real cause, 128 of 138 were correct.
 - Fix proposals are dry run only: in testing, too many pointed at the wrong change to open pull requests
   ([why](docs/FIX_PROTOCOL.md)).
 - Feature flags and tickets have no live connector yet. Workers scale on one host only.
@@ -87,6 +89,10 @@ uv run pytest -q    # offline, no key needed
 
 [Architecture](docs/ARCHITECTURE.md) · [Self-hosting and settings](docs/SELF_HOSTING.md) ·
 [Feedback and shadow mode](docs/FEEDBACK.md) · [Dataset](docs/DATASET.md)
+
+## Authorship
+
+Designed and directed by the author. An AI coding agent wrote most of the code.
 
 ## License
 
