@@ -95,6 +95,7 @@ to the container). Empty values count as unset.
 | `CONSOLE_AUTH_USERNAME`, `CONSOLE_AUTH_PASSWORD` | unset | See [Access control](#access-control). |
 | `RUNS_DIR` | `runs` | Investigations, reports and traces. In the container this is the `runs` volume at `/app/runs`. |
 | `KB_DIR` | unset | A persistent knowledge-base directory. Unset: each run gets a read-only one seeded from its scenario. |
+| `FIX_PRS` | `dry-run` | After a critic-approved cause that lives in a repository, write the planned fix to `fix.json`, `fix.patch` and the report. Nothing is sent to GitHub ([FIX_PROTOCOL.md](FIX_PROTOCOL.md)). `off` skips it. |
 
 ### Example endpoints
 

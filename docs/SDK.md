@@ -4,11 +4,16 @@ The investigator is a Python package as well as a service. The same code runs be
 workers and the SDK: each investigation is written under `runs/<run_id>/` (events, report, state), whichever way it
 was started.
 
+The package is not on PyPI yet; install it from the repository:
+
+```bash
+pip install "incident-investigator @ git+https://github.com/AusafMo/incident-investigator"
 ```
-pip install incident-investigator                 # core: the default system (single-verified), simulated and live sources
-pip install "incident-investigator[server]"       # + agent traces (OpenTelemetry) and the live Kubernetes credential check
-pip install "incident-investigator[experiments]"  # + the experimental systems: multi-agent (A2A), hybrid, fork
-```
+
+That is the core: the default system (`single-verified`), simulated and live sources, and the demo worlds `dev-01..03`.
+Extras go in brackets after the name: `[server]` adds agent traces (OpenTelemetry) and the live Kubernetes credential
+check; `[experiments]` adds the experimental systems (multi-agent over A2A, team-fork, hybrid, fork). `investigator eval`
+and the recorded demo runs need a clone.
 
 With uv, from a checkout: `uv sync` installs core plus the development group (which includes every extra);
 `uv sync --no-dev --extra server` installs what the Docker image runs.

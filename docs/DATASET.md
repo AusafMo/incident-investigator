@@ -94,3 +94,19 @@ Skipped:
 | `tests/interface/test_console_auth.py` | 12 |
 | `tests/interface/test_feedback.py` | 11 |
 | `tests/test_sdk.py` | 5 |
+
+## Regenerating the held-out worlds
+
+The generated worlds (`hx-*`, `hy-*`, `hz-*`, `sx-*`) are not committed. The seed regenerates `hx-01..30` byte for byte,
+and `data/ground_truth/MANIFEST.sha256` checks the answer sheets:
+
+```bash
+uv run python scripts/scenarios/heldout.py --seed ab3f229fc9ae3d4142b59da53f34f8ac7e6adaf6
+uv run python scripts/scenarios/validate.py
+```
+
+**Commit ids in the round 1 and 2 evaluation docs.** The history was cleaned of unrelated files after that evaluation,
+which rewrote every commit. Ids quoted in `EVAL_PROTOCOL.md`, `EVAL_RESULTS.md`, `FINAL_REVIEW.md` and the recorded
+runs' `meta.json` (for example the seed `ab3f229…`) are from the original history and do not exist here. You can still
+check that the seed regenerates the worlds and that the answer sheets match the manifest; you cannot check from this
+repository that the seed commit was made before the run.
