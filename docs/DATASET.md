@@ -110,3 +110,5 @@ which rewrote every commit. Ids quoted in `EVAL_PROTOCOL.md`, `EVAL_RESULTS.md`,
 runs' `meta.json` (for example the seed `ab3f229…`) are from the original history and do not exist here. You can still
 check that the seed regenerates the worlds and that the answer sheets match the manifest; you cannot check from this
 repository that the seed commit was made before the run.
+
+Round 3 ids changed separately: [COMMIT_IDS.md](COMMIT_IDS.md).
